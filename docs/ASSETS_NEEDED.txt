@@ -1,7 +1,7 @@
 GRANDMA RELOADS - NEEDED ASSETS
 ================================
 Viewport: 1920x1080 (stretch mode canvas_items). Sprites: PNG with transparency.
-Sound effects: WAV (or OGG). Music: OGG (set to loop on import).
+Sound effects: WAV, OGG or MP3. Music: OGG (set to loop on import). Godot cannot load FLAC.
 Dimensions are suggestions sized to match existing assets; any size with the same
 aspect ratio works, since scale is adjustable in the scene.
 Until an asset exists, the game uses the placeholder named in the last column.

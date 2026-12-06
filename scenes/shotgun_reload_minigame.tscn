@@ -8,7 +8,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/placeholders/PlaceholderGun1.png" id="6_gun"]
 [ext_resource type="Texture2D" path="res://assets/sprites/MusketBullet.png" id="7_round"]
 [ext_resource type="Texture2D" path="res://assets/sprites/placeholders/target.png" id="8_box"]
-[ext_resource type="AudioStream" path="res://assets/sounds/old-flintlock-primer-gun-clicking.flac" id="9_insert"]
+[ext_resource type="AudioStream" path="res://assets/sounds/ram-rod-slide-in.mp3" id="9_insert"]
 [ext_resource type="AudioStream" path="res://assets/sounds/pistol-trigger.mp3" id="10_finish"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_chamber"]
