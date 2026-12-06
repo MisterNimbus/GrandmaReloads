@@ -6,6 +6,11 @@ extends DropZone
 signal chamber_filled
 
 var filled: bool = false
+## Off while the gun is closed; rounds dropped here are then rejected.
+var accepting: bool = true:
+	set(value):
+		accepting = value
+		input_pickable = value # No "Chamber" tooltip while the gun is closed
 
 @onready var loaded_visual: CanvasItem = get_node_or_null("LoadedVisual")
 @onready var empty_visual: CanvasItem = get_node_or_null("EmptyVisual")
@@ -22,7 +27,7 @@ func set_filled(value: bool) -> void:
 		empty_visual.visible = not filled
 
 func _can_accept(_item: InteractableItem) -> bool:
-	return not filled
+	return accepting and not filled
 
 func _process_accepted_item(item: InteractableItem) -> void:
 	set_filled(true)

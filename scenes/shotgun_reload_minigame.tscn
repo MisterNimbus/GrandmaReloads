@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/chamber_minigame.gd" id="1_mg"]
+[ext_resource type="Script" path="res://scripts/shotgun_minigame.gd" id="1_mg"]
 [ext_resource type="Script" path="res://scripts/chamber_zone.gd" id="2_zone"]
 [ext_resource type="Script" path="res://scripts/ammo_spawner.gd" id="3_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/items/shotgun_shell.tscn" id="4_item"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/placeholders/target.png" id="8_box"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ram-rod-slide-in.mp3" id="9_insert"]
 [ext_resource type="AudioStream" path="res://assets/sounds/pistol-trigger.mp3" id="10_finish"]
+[ext_resource type="Script" path="res://scripts/swipe_zone.gd" id="11_swipe"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_chamber"]
 radius = 28.0
@@ -17,11 +18,18 @@ radius = 28.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_box"]
 size = Vector2(200, 200)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_swipe"]
+size = Vector2(700, 600)
+
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_wall"]
 distance = 19.0
 
-[node name="ShotgunMinigame" type="CanvasLayer" node_paths=PackedStringArray("instruction_label")]
+[node name="ShotgunMinigame" type="CanvasLayer" node_paths=PackedStringArray("swipe_zone", "gun_visual", "instruction_label")]
 script = ExtResource("1_mg")
+swipe_zone = NodePath("SwipeZone")
+gun_visual = NodePath("GunVisual")
+auto_finish = false
+spent_round_texture = ExtResource("7_round")
 insert_sound = ExtResource("9_insert")
 finish_sound = ExtResource("10_finish")
 instruction_label = NodePath("InstructionLabel")
@@ -36,6 +44,13 @@ texture = ExtResource("5_table")
 position = Vector2(960, 480)
 scale = Vector2(3, 3)
 texture = ExtResource("6_gun")
+
+[node name="SwipeZone" type="Area2D" parent="."]
+position = Vector2(960, 480)
+script = ExtResource("11_swipe")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SwipeZone"]
+shape = SubResource("RectangleShape2D_swipe")
 
 [node name="Chamber1" type="Area2D" parent="."]
 position = Vector2(900, 480)
@@ -98,14 +113,14 @@ horizontal_alignment = 1
 [node name="InstructionLabel" type="Label" parent="."]
 offset_left = 40.0
 offset_top = 40.0
-offset_right = 640.0
-offset_bottom = 90.0
+offset_right = 1240.0
+offset_bottom = 140.0
 
 [node name="TooltipLabel" type="Label" parent="."]
 offset_left = 40.0
-offset_top = 100.0
+offset_top = 150.0
 offset_right = 640.0
-offset_bottom = 150.0
+offset_bottom = 200.0
 
 [node name="BottomBoundary" type="StaticBody2D" parent="."]
 position = Vector2(0, 1080)

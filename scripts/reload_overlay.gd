@@ -13,8 +13,13 @@ signal minigame_closed
 var rounds_loaded: int = 0
 
 ## Called by WeaponManager right after the minigame is added. Override to show the gun's state.
-func setup(_current_ammo: int, _max_ammo: int) -> void:
+func setup(_gun: Gun) -> void:
 	pass
+
+## Chamber-by-chamber result (true = live round) applied to the gun when the minigame closes,
+## finished or not. Empty = not used (finish fills the gun; early close uses rounds_loaded).
+func result_chambers() -> Array[bool]:
+	return []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

@@ -104,6 +104,22 @@ func try_fire() -> bool:
 	_fire()
 	return true
 
+## Secondary trigger (right mouse). Guns that don't use it ignore it.
+func try_fire_alt() -> bool:
+	return false
+
+## One bool per chamber/barrel (true = live round). Reload minigames read and write this.
+## Default: the first current_ammo chambers are loaded; override for guns where position matters.
+func chamber_state() -> Array[bool]:
+	var state: Array[bool] = []
+	for i in max_ammo:
+		state.append(i < current_ammo)
+	return state
+
+func set_chamber_state(state: Array[bool]) -> void:
+	current_ammo = mini(state.count(true), max_ammo)
+	ammo_changed.emit(current_ammo, max_ammo)
+
 func _fire() -> void:
 	current_ammo -= 1
 	can_shoot = false

@@ -33,10 +33,18 @@ assets/sprites/minigames/shotgun/barrels_open.png | 256x512 | Shotgun broken ope
 assets/sprites/minigames/shotgun/shell.png        | 32x64   | Single shotgun shell (draggable) | ColorRect
 assets/sprites/minigames/shotgun/shell_box.png    | 256x128 | Open box/pouch of shells that spawns shells | ColorRect
 
+assets/sprites/minigames/shotgun/gun_closed.png   | 512x256 | Whole shotgun closed, side view (what you swipe down on) | PlaceholderGun1 (tilts when opened)
+assets/sprites/minigames/shotgun/gun_open.png     | 512x256 | Same shotgun broken open, barrels tipped down, chambers visible | PlaceholderGun1 tilted
+assets/sprites/minigames/shotgun/spent_shell.png  | 32x64   | Fired shell popping out (assign to spent_round_texture) | MusketBullet.png
+assets/sprites/minigames/smoke_puff.png           | 64x64   | Soft smoke puff particle, white/grey, fades well (smoke_texture) | default square particles
+
 --- REVOLVER RELOAD MINIGAME ---
 assets/sprites/minigames/revolver/cylinder_open.png | 384x384 | Revolver cylinder swung out, front view, 6 empty chambers | ColorRect
 assets/sprites/minigames/revolver/cartridge.png     | 24x64   | Single revolver cartridge (draggable) | ColorRect
 assets/sprites/minigames/revolver/cartridge_tray.png | 256x128 | Tray/pile of cartridges that spawns cartridges | ColorRect
+
+assets/sprites/minigames/revolver/gun_frame.png      | 512x384 | Revolver side view with the cylinder window empty/closed (GunVisual) | PlaceholderGun2.png
+assets/sprites/minigames/revolver/spent_casing.png   | 24x64   | Fired brass casing falling out (spent_round_texture) | MusketBullet.png
 
 --- UI ---
 assets/ui/menu_background.png   | 1920x1080 | Main menu backdrop | plain default background
@@ -58,6 +66,10 @@ assets/sounds/shell-insert.wav     | 0.2-0.4 s | Shell sliding into a barrel | n
 assets/sounds/barrel-close.wav     | 0.3-0.6 s | Shotgun snapping shut | none
 assets/sounds/cartridge-insert.wav | 0.2-0.4 s | Cartridge dropping into a chamber | none
 assets/sounds/cylinder-close.wav   | 0.3-0.6 s | Revolver cylinder clicking shut | none
+assets/sounds/shotgun-break-open.wav | 0.3-0.6 s | Shotgun action breaking open (open_sound) | none
+assets/sounds/shell-eject.wav       | 0.2-0.5 s | Shells popping out of the barrels (eject_sound) | none
+assets/sounds/cylinder-swing-out.wav | 0.2-0.5 s | Cylinder flicked out (swing_out_sound) | none
+assets/sounds/casings-drop.wav      | 0.5-1.0 s | Six casings clattering out onto a table (dump_sound) | none
 
 --- AUDIO: TARGETS & GAME FLOW ---
 assets/sounds/bottle-break.wav  | 0.3-1.0 s | Glass shattering | none

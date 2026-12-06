@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/chamber_minigame.gd" id="1_mg"]
+[ext_resource type="Script" path="res://scripts/revolver_minigame.gd" id="1_mg"]
 [ext_resource type="Script" path="res://scripts/chamber_zone.gd" id="2_zone"]
 [ext_resource type="Script" path="res://scripts/ammo_spawner.gd" id="3_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/items/revolver_cartridge.tscn" id="4_item"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/placeholders/target.png" id="8_box"]
 [ext_resource type="AudioStream" path="res://assets/sounds/ram-rod-slide-in.mp3" id="9_insert"]
 [ext_resource type="AudioStream" path="res://assets/sounds/pistol-trigger.mp3" id="10_finish"]
+[ext_resource type="Script" path="res://scripts/swipe_zone.gd" id="11_swipe"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_chamber"]
 radius = 28.0
@@ -17,11 +18,18 @@ radius = 28.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_box"]
 size = Vector2(200, 200)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_swipe"]
+size = Vector2(1000, 600)
+
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_wall"]
 distance = 19.0
 
-[node name="RevolverMinigame" type="CanvasLayer" node_paths=PackedStringArray("instruction_label")]
+[node name="RevolverMinigame" type="CanvasLayer" node_paths=PackedStringArray("swipe_zone", "cylinder", "instruction_label")]
 script = ExtResource("1_mg")
+swipe_zone = NodePath("SwipeZone")
+cylinder = NodePath("Cylinder")
+auto_finish = false
+spent_round_texture = ExtResource("7_round")
 insert_sound = ExtResource("9_insert")
 finish_sound = ExtResource("10_finish")
 instruction_label = NodePath("InstructionLabel")
@@ -33,126 +41,140 @@ scale = Vector2(1.890625, 1.890625)
 texture = ExtResource("5_table")
 
 [node name="GunVisual" type="Sprite2D" parent="."]
-position = Vector2(960, 480)
+position = Vector2(1150, 480)
 scale = Vector2(3, 3)
 texture = ExtResource("6_gun")
 
-[node name="Chamber1" type="Area2D" parent="."]
-position = Vector2(1070, 480)
+[node name="SwipeZone" type="Area2D" parent="."]
+position = Vector2(960, 480)
+script = ExtResource("11_swipe")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SwipeZone"]
+shape = SubResource("RectangleShape2D_swipe")
+
+[node name="Cylinder" type="Node2D" parent="."]
+position = Vector2(1150, 480)
+
+[node name="CylinderVisual" type="Sprite2D" parent="Cylinder"]
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("8_box")
+
+[node name="Chamber1" type="Area2D" parent="Cylinder"]
+position = Vector2(110, 0)
 script = ExtResource("2_zone")
 zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Chamber1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cylinder/Chamber1"]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="EmptyVisual" type="Sprite2D" parent="Chamber1"]
+[node name="EmptyVisual" type="Sprite2D" parent="Cylinder/Chamber1"]
 self_modulate = Color(1, 1, 1, 0.25)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="LoadedVisual" type="Sprite2D" parent="Chamber1"]
+[node name="LoadedVisual" type="Sprite2D" parent="Cylinder/Chamber1"]
 visible = false
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="Chamber2" type="Area2D" parent="."]
-position = Vector2(1015, 575)
+[node name="Chamber2" type="Area2D" parent="Cylinder"]
+position = Vector2(55, 95)
 script = ExtResource("2_zone")
 zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Chamber2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cylinder/Chamber2"]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="EmptyVisual" type="Sprite2D" parent="Chamber2"]
+[node name="EmptyVisual" type="Sprite2D" parent="Cylinder/Chamber2"]
 self_modulate = Color(1, 1, 1, 0.25)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="LoadedVisual" type="Sprite2D" parent="Chamber2"]
+[node name="LoadedVisual" type="Sprite2D" parent="Cylinder/Chamber2"]
 visible = false
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="Chamber3" type="Area2D" parent="."]
-position = Vector2(905, 575)
+[node name="Chamber3" type="Area2D" parent="Cylinder"]
+position = Vector2(-55, 95)
 script = ExtResource("2_zone")
 zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Chamber3"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cylinder/Chamber3"]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="EmptyVisual" type="Sprite2D" parent="Chamber3"]
+[node name="EmptyVisual" type="Sprite2D" parent="Cylinder/Chamber3"]
 self_modulate = Color(1, 1, 1, 0.25)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="LoadedVisual" type="Sprite2D" parent="Chamber3"]
+[node name="LoadedVisual" type="Sprite2D" parent="Cylinder/Chamber3"]
 visible = false
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="Chamber4" type="Area2D" parent="."]
-position = Vector2(850, 480)
+[node name="Chamber4" type="Area2D" parent="Cylinder"]
+position = Vector2(-110, 0)
 script = ExtResource("2_zone")
 zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Chamber4"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cylinder/Chamber4"]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="EmptyVisual" type="Sprite2D" parent="Chamber4"]
+[node name="EmptyVisual" type="Sprite2D" parent="Cylinder/Chamber4"]
 self_modulate = Color(1, 1, 1, 0.25)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="LoadedVisual" type="Sprite2D" parent="Chamber4"]
+[node name="LoadedVisual" type="Sprite2D" parent="Cylinder/Chamber4"]
 visible = false
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="Chamber5" type="Area2D" parent="."]
-position = Vector2(905, 385)
+[node name="Chamber5" type="Area2D" parent="Cylinder"]
+position = Vector2(-55, -95)
 script = ExtResource("2_zone")
 zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Chamber5"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cylinder/Chamber5"]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="EmptyVisual" type="Sprite2D" parent="Chamber5"]
+[node name="EmptyVisual" type="Sprite2D" parent="Cylinder/Chamber5"]
 self_modulate = Color(1, 1, 1, 0.25)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="LoadedVisual" type="Sprite2D" parent="Chamber5"]
+[node name="LoadedVisual" type="Sprite2D" parent="Cylinder/Chamber5"]
 visible = false
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="Chamber6" type="Area2D" parent="."]
-position = Vector2(1015, 385)
+[node name="Chamber6" type="Area2D" parent="Cylinder"]
+position = Vector2(55, -95)
 script = ExtResource("2_zone")
 zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Chamber6"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Cylinder/Chamber6"]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="EmptyVisual" type="Sprite2D" parent="Chamber6"]
+[node name="EmptyVisual" type="Sprite2D" parent="Cylinder/Chamber6"]
 self_modulate = Color(1, 1, 1, 0.25)
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
-[node name="LoadedVisual" type="Sprite2D" parent="Chamber6"]
+[node name="LoadedVisual" type="Sprite2D" parent="Cylinder/Chamber6"]
 visible = false
 scale = Vector2(0.8, 0.8)
 texture = ExtResource("7_round")
 
 [node name="AmmoSpawner" type="Area2D" parent="."]
-position = Vector2(1500, 820)
+position = Vector2(1620, 850)
 script = ExtResource("3_spawner")
 item_scene = ExtResource("4_item")
 
@@ -174,14 +196,14 @@ horizontal_alignment = 1
 [node name="InstructionLabel" type="Label" parent="."]
 offset_left = 40.0
 offset_top = 40.0
-offset_right = 640.0
-offset_bottom = 90.0
+offset_right = 1240.0
+offset_bottom = 140.0
 
 [node name="TooltipLabel" type="Label" parent="."]
 offset_left = 40.0
-offset_top = 100.0
+offset_top = 150.0
 offset_right = 640.0
-offset_bottom = 150.0
+offset_bottom = 200.0
 
 [node name="BottomBoundary" type="StaticBody2D" parent="."]
 position = Vector2(0, 1080)

@@ -14,6 +14,9 @@ Spawn points are every `Marker2D` child of `scenes/target_manager.tscn`. Add mor
 1. Create a scene from `scenes/gun_base.tscn` (or a `Node2D` with a script that `extends Gun`). Set a unique `gun_id`, `display_name`, `max_ammo`, `damage`, `fire_delay`, optional `ignition_delay` and `spread_radius` (more than 0 hits every target in that radius), the textures and sounds.
 2. Reload minigame:
    - **Drop rounds into chambers:** copy `scenes/revolver_reload_minigame.tscn`, keep one `ChamberZone` per round (`max_ammo`), and set each zone's `accepted_item_ids` and the `AmmoSpawner`'s `item_scene` to a round scene (copy `scenes/items/revolver_cartridge.tscn` with a new `item_id`).
+   - **Gesture steps around loading** (break open, swing out, close...): extend `ChamberMinigame` like `scripts/shotgun_minigame.gd` / `scripts/revolver_minigame.gd`. Add a `SwipeZone` (Area2D + shape) over the gun and react to its `swiped(direction, speed)` signal; set `auto_finish = false` and call `close_and_finish()` on the closing gesture. Helpers: `set_prompt()`, `set_chambers_accepting()`, `set_chambers_visible()`, `eject_round()` (spent round + optional smoke).
+   - **Guns where it matters which chamber is loaded** (e.g. the shotgun's barrels): override `chamber_state()` / `set_chamber_state()` on the gun. ChamberZones map to chambers in scene order.
+   - **Secondary trigger:** override `try_fire_alt()` (right mouse, action `shoot_alt`).
    - **Something different:** make a `CanvasLayer` scene with a script that `extends ReloadMinigame` and call `finish_minigame()` when done. For partial reloads, set `partial_reload = true` and keep `rounds_loaded` up to date.
    - Assign the minigame scene to the gun's `reload_minigame_scene`.
 3. Instance the gun under `WeaponManager` in `scenes/main.tscn` and add it to the `weapons` array.

@@ -18,6 +18,7 @@ signal reload_completed(duration: float) ## Seconds a fully completed reload too
 
 @export_category("Input Actions")
 @export var shoot_action: String = "shoot"
+@export var shoot_alt_action: String = "shoot_alt"
 @export var reload_action: String = "reload"
 @export var next_weapon_action: String = "next_weapon"
 @export var prev_weapon_action: String = "prev_weapon"
@@ -85,6 +86,8 @@ func _input(event: InputEvent) -> void:
 
 	if event.is_action_pressed(shoot_action):
 		current_gun.try_fire()
+	elif event.is_action_pressed(shoot_alt_action):
+		current_gun.try_fire_alt()
 	elif event.is_action_pressed(reload_action):
 		current_gun.request_reload()
 	elif event.is_action_pressed(next_weapon_action):
@@ -140,7 +143,7 @@ func _on_reload_requested(_gun_id: String) -> void:
 	_reload_started_msec = Time.get_ticks_msec()
 	current_gun.hide() # Hands are busy reloading
 	add_child(active_minigame)
-	active_minigame.setup(current_gun.current_ammo, current_gun.max_ammo)
+	active_minigame.setup(current_gun)
 	active_minigame.reload_finished.connect(_on_minigame_finished)
 	active_minigame.minigame_closed.connect(_close_minigame.bind(false)) # Early exit (R / Esc)
 
@@ -151,18 +154,22 @@ func _on_weapon_switched(crosshair: Texture2D) -> void:
 	if crosshair:
 		Input.set_custom_mouse_cursor(crosshair, Input.CURSOR_ARROW, crosshair.get_size() / 2.0)
 
-## finished = the minigame was completed (full reload). Otherwise partial-reload
-## minigames hand over the rounds already loaded.
+## finished = the minigame was completed. Minigames that report result_chambers() set the
+## gun's chambers exactly; otherwise finish fills the gun and partial ones hand over rounds_loaded.
 func _close_minigame(finished: bool) -> void:
 	if not is_instance_valid(active_minigame):
 		active_minigame = null
 		return
 	if is_instance_valid(current_gun):
 		current_gun.show()
-		if finished:
+		var result := active_minigame.result_chambers()
+		if not result.is_empty():
+			current_gun.set_chamber_state(result)
+		elif finished:
 			current_gun.complete_reload()
-			reload_completed.emit((Time.get_ticks_msec() - _reload_started_msec) / 1000.0)
 		elif active_minigame.partial_reload and active_minigame.rounds_loaded > 0:
 			current_gun.complete_reload(active_minigame.rounds_loaded)
+		if finished:
+			reload_completed.emit((Time.get_ticks_msec() - _reload_started_msec) / 1000.0)
 	active_minigame.queue_free()
 	active_minigame = null
