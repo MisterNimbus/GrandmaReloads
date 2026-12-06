@@ -1,6 +1,7 @@
 class_name SwipeZone
 extends Area2D
-## Press the left mouse inside this area and drag: emits `swiped` once the drag is long enough.
+## Press the left mouse inside this area and drag: emits `swiped` each time the drag covers
+## min_distance, so a held drag can chain swipes (down, then up...) without letting go.
 ## direction is one of Vector2i.LEFT/RIGHT/UP/DOWN (dominant axis); speed is px/s over the drag.
 ## Reload minigames use it for gestures like "swipe down to break the shotgun open".
 
@@ -38,7 +39,8 @@ func _input(event: InputEvent) -> void:
 		if delta.length() < min_distance:
 			return
 		var seconds := maxf((Time.get_ticks_msec() - _start_msec) / 1000.0, 0.001)
-		_dragging = false
+		# Keep tracking from here so one held drag can chain gestures (e.g. down then up).
+		_begin(pos)
 		swiped.emit(_direction_of(delta), delta.length() / seconds)
 
 func _begin(pos: Vector2) -> void:
