@@ -13,5 +13,6 @@ func _input_event(viewport: Viewport, event: InputEvent, _shape_idx: int) -> voi
 		return
 	get_parent().add_child(item)
 	item.global_position = viewport.get_mouse_position()
-	item.is_dragged = true
+	# Picking runs a physics tick after _input; if the click was already released, don't stick the round to the cursor.
+	item.is_dragged = Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	viewport.set_input_as_handled()

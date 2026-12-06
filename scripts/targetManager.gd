@@ -87,10 +87,13 @@ func _on_weapon_manager_gun_fired(damage: int, spread_radius: float) -> void:
 	query.collide_with_areas = false
 
 	var hit_count := 0
+	# A concave target is split into several shapes and can appear once per shape.
+	var already_hit := {}
 	for result in get_world_2d().direct_space_state.intersect_shape(query, 32):
 		var target = result.collider
-		if not target is Target or target.broken:
+		if not target is Target or target.broken or already_hit.has(target):
 			continue
+		already_hit[target] = true
 		target.hit(damage)
 		hit_count += 1
 		if spread_radius <= 0.0:
