@@ -6,6 +6,7 @@ class_name MuzzleLoader
 @export var muzzle_particles: Array[GPUParticles2D] = []
 
 func _init() -> void:
+	display_name = "Muzzleloader"
 	gun_id = "muzzle_loader"
 	max_ammo = 1
 	damage = 50

@@ -1,7 +1,13 @@
 extends Node2D
 class_name WeaponManager
+## Owns the player's guns: switching, firing input, and opening reload minigames.
+## To add a gun: instance its scene under WeaponManager in main.tscn, add it to `weapons`,
+## and add its gun_id to the levels that should have it.
 
 signal gun_fired(damage: int, spread_radius: float)
+signal weapon_changed(gun: Gun)
+signal ammo_changed(current: int, max_ammo: int) ## Only for the active gun
+signal out_of_ammo ## Active gun clicked while empty
 
 @export_category("Weapon Setup")
 ## Expand this array in the Inspector and drag your Gun nodes here
@@ -15,118 +21,137 @@ signal gun_fired(damage: int, spread_radius: float)
 @export var next_weapon_action: String = "next_weapon"
 @export var prev_weapon_action: String = "prev_weapon"
 
+## Off during intro/countdown/end; the level controller turns it on.
+var input_enabled: bool = false
+
 var active_minigame: ReloadMinigame
 var active_weapon_index: int = -1
 var current_gun: Gun
 
 func _ready() -> void:
-	# 1. Clean the array to permanently remove any <empty> slots left in the Inspector
+	# Clean the array to remove any <empty> slots left in the Inspector
 	var valid_weapons: Array[Gun] = []
 	for weapon in weapons:
 		if is_instance_valid(weapon):
 			valid_weapons.append(weapon)
-			
 	weapons = valid_weapons
 
 	if weapons.is_empty():
 		push_warning("WeaponManager has no valid weapons assigned!")
 		return
 
-	# 2. Connect signals and hide all weapons initially
 	for weapon in weapons:
 		weapon.fired.connect(_on_gun_fired)
 		weapon.out_of_ammo.connect(_on_out_of_ammo)
 		weapon.reload_requested.connect(_on_reload_requested)
 		weapon.weapon_switched.connect(_on_weapon_switched)
+		weapon.ammo_changed.connect(_on_gun_ammo_changed.bind(weapon))
 		weapon.unequip()
-	
-	# 3. Safely clamp the starting index so it can never be out of bounds
+
 	starting_weapon_index = clampi(starting_weapon_index, 0, weapons.size() - 1)
 	equip_weapon(starting_weapon_index)
 
+## Keeps only guns whose gun_id is listed (in their existing order) and equips the first.
+func set_allowed_weapons(ids: Array[String]) -> void:
+	var allowed: Array[Gun] = []
+	for weapon in weapons:
+		if weapon.gun_id in ids:
+			allowed.append(weapon)
+		else:
+			weapon.unequip()
+			weapon.process_mode = Node.PROCESS_MODE_DISABLED
+	if allowed.is_empty():
+		push_warning("No weapons match this level's weapon_ids: " + str(ids))
+		return
+	weapons = allowed
+	if is_instance_valid(current_gun):
+		current_gun.unequip()
+	active_weapon_index = -1
+	current_gun = null
+	equip_weapon(0)
+
 func _input(event: InputEvent) -> void:
-	if not is_instance_valid(current_gun): 
+	if not input_enabled or not is_instance_valid(current_gun):
 		return
 	if is_instance_valid(active_minigame):
 		return
-		
+
 	if event.is_action_pressed(shoot_action):
 		current_gun.try_fire()
 	elif event.is_action_pressed(reload_action):
 		current_gun.request_reload()
-		
-	# Weapon switching logic (e.g., mouse scroll wheel)
 	elif event.is_action_pressed(next_weapon_action):
 		_switch_weapon(1)
 	elif event.is_action_pressed(prev_weapon_action):
 		_switch_weapon(-1)
 
-# Handles cycling through the array safely
 func _switch_weapon(direction: int) -> void:
-	if weapons.size() <= 1: 
+	if weapons.size() <= 1:
 		return
-	
-	var new_index = (active_weapon_index + direction) % weapons.size()
-	
-	# Wrap around to the end of the array if scrolling backwards past 0
-	if new_index < 0:
-		new_index = weapons.size() - 1
-		
-	equip_weapon(new_index)
+	equip_weapon(posmod(active_weapon_index + direction, weapons.size()))
 
 func equip_weapon(index: int) -> void:
-	# Safety check: Does this index actually exist?
 	if index < 0 or index >= weapons.size():
 		return
-		
 	var next_gun = weapons[index]
 	if not is_instance_valid(next_gun):
 		return
-
-	# Hide the old gun before swapping
 	if active_weapon_index != -1 and is_instance_valid(current_gun):
 		current_gun.unequip()
-		
 	active_weapon_index = index
 	current_gun = next_gun
+	weapon_changed.emit(current_gun)
 	current_gun.equip()
+
+func is_minigame_open() -> bool:
+	return is_instance_valid(active_minigame)
+
+## Closes any open reload minigame (e.g. when time runs out), keeping partially loaded rounds.
+func force_close_minigame() -> void:
+	_close_minigame(false)
+	Input.set_default_cursor_shape(Input.CURSOR_ARROW)
 
 # --- Signal Callbacks ---
 
 func _on_gun_fired(damage: int, spread: float) -> void:
-	# Emit the manager's signal so your hit detection / level script can process the shot
 	gun_fired.emit(damage, spread)
 
+func _on_gun_ammo_changed(current: int, max_ammo: int, gun: Gun) -> void:
+	if gun == current_gun:
+		ammo_changed.emit(current, max_ammo)
+
 func _on_out_of_ammo() -> void:
-	# Trigger UI elements (e.g., flashing "PRESS R")
-	pass
+	out_of_ammo.emit()
 
 func _on_reload_requested(_gun_id: String) -> void:
 	if is_instance_valid(active_minigame):
 		return
-		
-	if current_gun.reload_minigame_scene:        
-		active_minigame = current_gun.reload_minigame_scene.instantiate()
-		add_child(active_minigame)
-		
-		# Connect both signals
-		active_minigame.reload_finished.connect(_on_minigame_finished)
-		active_minigame.minigame_closed.connect(_close_minigame) # Triggers early exit
-	else:
+	if not current_gun.reload_minigame_scene:
 		push_warning("No minigame assigned to " + current_gun.name)
+		return
+	active_minigame = current_gun.reload_minigame_scene.instantiate()
+	add_child(active_minigame)
+	active_minigame.setup(current_gun.current_ammo, current_gun.max_ammo)
+	active_minigame.reload_finished.connect(_on_minigame_finished)
+	active_minigame.minigame_closed.connect(_close_minigame.bind(false)) # Early exit (R / Esc)
 
 func _on_minigame_finished() -> void:
-	if is_instance_valid(current_gun):
-		current_gun.complete_reload() 
-	_close_minigame()
+	_close_minigame(true)
 
 func _on_weapon_switched(crosshair: Texture2D) -> void:
 	if crosshair:
 		Input.set_custom_mouse_cursor(crosshair, Input.CURSOR_ARROW, crosshair.get_size() / 2.0)
 
-func _close_minigame() -> void:
-	get_tree().paused = false 
-	
-	if is_instance_valid(active_minigame):
-		active_minigame.queue_free()
+## finished = the minigame was completed (full reload). Otherwise partial-reload
+## minigames hand over the rounds already loaded.
+func _close_minigame(finished: bool) -> void:
+	if not is_instance_valid(active_minigame):
 		active_minigame = null
+		return
+	if is_instance_valid(current_gun):
+		if finished:
+			current_gun.complete_reload()
+		elif active_minigame.partial_reload and active_minigame.rounds_loaded > 0:
+			current_gun.complete_reload(active_minigame.rounds_loaded)
+	active_minigame.queue_free()
+	active_minigame = null

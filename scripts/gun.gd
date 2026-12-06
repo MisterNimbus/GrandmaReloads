@@ -6,9 +6,12 @@ signal fired(damage: int, spread_radius: float) ## Emitted when the projectile a
 signal out_of_ammo
 signal reload_requested(gun_id: String)
 signal weapon_switched(crosshair: Texture2D)
+signal ammo_changed(current: int, max_ammo: int)
 
 @export_category("Gun Stats")
 @export var gun_id: String = "base_gun"
+## Name shown in the HUD.
+@export var display_name: String = "Gun"
 @export var max_ammo: int = 6
 @export var damage: int = 10
 @export var ignition_delay: float = 0.0 ## Set > 0.0 for Muzzleloader delay
@@ -84,6 +87,7 @@ func _process(_delta: float) -> void:
 func equip() -> void:
 	show()
 	weapon_switched.emit(crosshair_texture)
+	ammo_changed.emit(current_ammo, max_ammo)
 
 func unequip() -> void:
 	hide()
@@ -103,6 +107,7 @@ func try_fire() -> bool:
 func _fire() -> void:
 	current_ammo -= 1
 	can_shoot = false
+	ammo_changed.emit(current_ammo, max_ammo)
 	
 	# 1. Trigger pull (instant)
 	trigger_pulled.emit()
@@ -152,5 +157,10 @@ func request_reload() -> void:
 	if current_ammo < max_ammo:
 		reload_requested.emit(gun_id)
 
-func complete_reload() -> void:
-	current_ammo = max_ammo
+## amount = -1 fills the gun; otherwise adds that many rounds (capped at max_ammo).
+func complete_reload(amount: int = -1) -> void:
+	if amount < 0:
+		current_ammo = max_ammo
+	else:
+		current_ammo = mini(current_ammo + amount, max_ammo)
+	ammo_changed.emit(current_ammo, max_ammo)
