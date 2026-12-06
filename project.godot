@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="GrandmaReloads"
-run/main_scene="uid://d0kr0pb8duyc7"
+run/main_scene="res://scenes/ui/main_menu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
