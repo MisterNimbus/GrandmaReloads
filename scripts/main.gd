@@ -21,6 +21,7 @@ const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 @onready var sfx_player: AudioStreamPlayer = $SfxPlayer
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var target_manager: Node2D = $TargetManager
+@onready var pause_menu: PauseMenu = $PauseMenu
 
 var state: State = State.INTRO
 var level: LevelData
@@ -65,6 +66,12 @@ func _process(delta: float) -> void:
 	_align_background(delta)
 	if state == State.PLAYING:
 		hud.set_time(level_timer.time_left)
+
+func _unhandled_input(event: InputEvent) -> void:
+	# Esc with a reload open is consumed by the minigame (it closes instead).
+	if event.is_action_pressed("ui_cancel") and state == State.PLAYING and not pause_menu.visible and not weapon_manager.is_minigame_open():
+		get_viewport().set_input_as_handled()
+		pause_menu.open()
 
 func _start_countdown() -> void:
 	state = State.COUNTDOWN
