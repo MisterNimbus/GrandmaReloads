@@ -10,7 +10,7 @@ offset_left = 24.0
 offset_top = 16.0
 offset_right = 424.0
 offset_bottom = 60.0
-text = "Targets: 0"
+text = "Score: 0"
 
 [node name="TimeLabel" type="Label" parent="."]
 anchors_preset = 5

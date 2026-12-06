@@ -5,7 +5,8 @@ class_name TargetManager
 
 signal target_destroyed(points: int, at: Vector2)
 ## Emitted once per shot with how many targets it destroyed or damaged.
-signal shot_resolved(hit_count: int)
+## kills = positions of the targets this shot destroyed.
+signal shot_resolved(hit_count: int, kills: Array[Vector2])
 
 ## Hit radius for guns without spread.
 const POINT_HIT_RADIUS := 4.0
@@ -13,6 +14,8 @@ const POINT_HIT_RADIUS := 4.0
 var _spawn_markers: Array[Marker2D] = []
 ## Timer -> TargetSpawn
 var _timers: Dictionary = {}
+var _resolving_shot: bool = false
+var _shot_kills: Array[Vector2] = []
 
 func _ready() -> void:
 	# Every Marker2D child is a spawn point, so more can be added in the editor.
@@ -76,6 +79,8 @@ func _random_interval(entry: TargetSpawn) -> float:
 	return randf_range(entry.interval.x, maxf(entry.interval.x, entry.interval.y))
 
 func _on_target_destroyed(points: int, at: Vector2) -> void:
+	if _resolving_shot:
+		_shot_kills.append(at)
 	target_destroyed.emit(points, at)
 
 # Hit detection: a circle at the crosshair. Spread guns hit every target inside it.
@@ -89,6 +94,8 @@ func _on_weapon_manager_gun_fired(damage: int, spread_radius: float) -> void:
 	query.collide_with_areas = false
 
 	var hit_count := 0
+	_resolving_shot = true
+	_shot_kills = []
 	# A concave target is split into several shapes and can appear once per shape.
 	var already_hit := {}
 	for result in get_world_2d().direct_space_state.intersect_shape(query, 32):
@@ -100,4 +107,5 @@ func _on_weapon_manager_gun_fired(damage: int, spread_radius: float) -> void:
 		hit_count += 1
 		if spread_radius <= 0.0:
 			break
-	shot_resolved.emit(hit_count)
+	_resolving_shot = false
+	shot_resolved.emit(hit_count, _shot_kills)

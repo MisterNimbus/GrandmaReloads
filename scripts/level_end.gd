@@ -36,11 +36,11 @@ func _ready() -> void:
 	elif passed:
 		title_label.text = "Level passed!"
 	else:
-		title_label.text = "Time's up - not enough targets"
+		title_label.text = "Time's up - not enough points"
 
 	_show_stars(stars)
-	targets_label.text = "Targets: %d   (1 star: %d, 2 stars: %d, 3 stars: %d)" % [
-		r.get("targets", 0), thresholds.x, thresholds.y, thresholds.z]
+	targets_label.text = "Score: %d   (1 star: %d, 2 stars: %d, 3 stars: %d)" % [
+		r.get("score", 0), thresholds.x, thresholds.y, thresholds.z]
 
 	var badges: Dictionary = r.get("badges", {})
 	var avg_reload: float = r.get("avg_reload", -1.0)
@@ -61,7 +61,7 @@ func _ready() -> void:
 			label.modulate.a = unearned_alpha
 		badge_list.add_child(label)
 
-	best_label.text = "Best: %d / 3 stars, %d targets" % [r.get("best_stars", 0), r.get("best_targets", 0)]
+	best_label.text = "Best: %d / 3 stars, %d points" % [r.get("best_stars", 0), r.get("best_score", 0)]
 	new_best_label.visible = r.get("new_best", false)
 
 	banner.texture = passed_banner if passed else failed_banner

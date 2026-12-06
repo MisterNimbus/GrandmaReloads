@@ -50,8 +50,8 @@ func _build_level_buttons() -> void:
 		var row := VBoxContainer.new()
 
 		var button := Button.new()
-		button.text = "%s  -  %d / 3 stars  -  Best: %d targets" % [
-			GameState.levels[index].level_name, best.stars, best.targets]
+		button.text = "%s  -  %d / 3 stars  -  Best: %d points" % [
+			GameState.levels[index].level_name, best.stars, best.score]
 		if locked:
 			button.text = "%s  -  Locked" % GameState.levels[index].level_name
 		button.disabled = locked

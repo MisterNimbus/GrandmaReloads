@@ -23,11 +23,11 @@ const BADGES := {
 var levels: Array[LevelData] = []
 var current_level_index: int = 0
 var unlocked_level_count: int = 1
-## Filled by finish_level(). Keys: level_index, targets, stars, passed, hits_for_stars,
+## Filled by finish_level(). Keys: level_index, score, stars, passed, hits_for_stars,
 ## shots, hits, accuracy, avg_reload (-1 = no reloads), shots_per_minute,
-## badges {key: bool}, best_stars, best_targets, new_best
+## badges {key: bool}, best_stars, best_score, new_best
 var last_result: Dictionary = {}
-## level index -> {"stars": int, "targets": int, "badges": {key: bool}}
+## level index -> {"stars": int, "score": int, "badges": {key: bool}}
 var _best: Dictionary = {}
 
 func _ready() -> void:
@@ -49,13 +49,13 @@ func start_level(index: int) -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
-## targets = targets destroyed, shots = shots fired, hits = shots that hit something,
+## score = points scored, shots = shots fired, hits = shots that hit something,
 ## reload_times = seconds of each completed reload.
-func finish_level(targets: int, shots: int, hits: int, reload_times: Array[float]) -> void:
+func finish_level(score: int, shots: int, hits: int, reload_times: Array[float]) -> void:
 	var level := current_level()
 	var stars := 0
 	for threshold in [level.hits_for_stars.x, level.hits_for_stars.y, level.hits_for_stars.z]:
-		if targets >= threshold:
+		if score >= threshold:
 			stars += 1
 
 	var accuracy := float(hits) / shots if shots > 0 else 0.0
@@ -73,9 +73,9 @@ func finish_level(targets: int, shots: int, hits: int, reload_times: Array[float
 	}
 
 	var best := get_best(current_level_index)
-	var new_best: bool = stars > best.stars or (stars == best.stars and targets > best.targets)
+	var new_best: bool = stars > best.stars or (stars == best.stars and score > best.score)
 	best.stars = maxi(best.stars, stars)
-	best.targets = maxi(best.targets, targets)
+	best.score = maxi(best.score, score)
 	for key in badges:
 		best.badges[key] = best.badges.get(key, false) or badges[key]
 	_best[current_level_index] = best
@@ -85,7 +85,7 @@ func finish_level(targets: int, shots: int, hits: int, reload_times: Array[float
 
 	last_result = {
 		"level_index": current_level_index,
-		"targets": targets,
+		"score": score,
 		"stars": stars,
 		"passed": stars >= 1,
 		"hits_for_stars": level.hits_for_stars,
@@ -96,7 +96,7 @@ func finish_level(targets: int, shots: int, hits: int, reload_times: Array[float
 		"shots_per_minute": shots_per_minute,
 		"badges": badges,
 		"best_stars": best.stars,
-		"best_targets": best.targets,
+		"best_score": best.score,
 		"new_best": new_best,
 	}
 	_save()
@@ -106,11 +106,15 @@ func finish_level(targets: int, shots: int, hits: int, reload_times: Array[float
 func has_next_level() -> bool:
 	return current_level_index + 1 < levels.size()
 
-## Returns {"stars": int, "targets": int, "badges": {key: bool}} (zeros if never played).
+## Returns {"stars": int, "score": int, "badges": {key: bool}} (zeros if never played).
 func get_best(index: int) -> Dictionary:
 	if _best.has(index):
-		return _best[index].duplicate(true)
-	return {"stars": 0, "targets": 0, "badges": {}}
+		var best: Dictionary = _best[index].duplicate(true)
+		if not best.has("score"): # Saves from before scoring counted targets
+			best.score = best.get("targets", 0)
+			best.erase("targets")
+		return best
+	return {"stars": 0, "score": 0, "badges": {}}
 
 func go_to_menu() -> void:
 	get_tree().paused = false

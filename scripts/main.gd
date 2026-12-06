@@ -25,7 +25,11 @@ const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 
 var state: State = State.INTRO
 var level: LevelData
-var targets_destroyed: int = 0
+var score: int = 0
+## Combo state (see Gun.combo_window): current count, the gun building it, time of its last hit.
+var combo: int = 0
+var _combo_gun: Gun
+var _last_combo_hit: float = -INF
 var shots_fired: int = 0
 var hits: int = 0
 var reload_times: Array[float] = []
@@ -51,7 +55,6 @@ func _ready() -> void:
 	weapon_manager.out_of_ammo.connect(hud.show_reload_prompt)
 	weapon_manager.gun_fired.connect(_on_gun_fired)
 	target_manager.shot_resolved.connect(_on_shot_resolved)
-	target_manager.target_destroyed.connect(_on_target_destroyed)
 	weapon_manager.reload_completed.connect(_on_reload_completed)
 	level_timer.timeout.connect(_on_time_up)
 	hud.intro_confirmed.connect(_start_countdown)
@@ -60,7 +63,7 @@ func _ready() -> void:
 	weapon_manager.set_allowed_weapons(level.weapon_ids)
 	target_manager.configure(level)
 
-	hud.set_targets(targets_destroyed, level.hits_for_stars.x)
+	hud.set_score(score, level.hits_for_stars.x)
 	hud.set_time(level.time_limit)
 	hud.show_intro(level)
 
@@ -80,8 +83,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_F9:
 			level_timer.start(level_timer.time_left + 30.0)
 		elif event.keycode == KEY_F10:
-			targets_destroyed = maxi(targets_destroyed, level.hits_for_stars.x)
-			hud.set_targets(targets_destroyed, level.hits_for_stars.x)
+			score = maxi(score, level.hits_for_stars.x)
+			hud.set_score(score, level.hits_for_stars.x)
 			level_timer.stop()
 			_on_time_up()
 
@@ -114,7 +117,7 @@ func _on_time_up() -> void:
 	hud.show_center_text("Time!")
 	_play_sfx(time_up_sound)
 	await get_tree().create_timer(end_delay, false).timeout
-	GameState.finish_level(targets_destroyed, shots_fired, hits, reload_times)
+	GameState.finish_level(score, shots_fired, hits, reload_times)
 
 # --- Scoring ---
 
@@ -122,16 +125,41 @@ func _on_gun_fired(_damage: int, _spread: float) -> void:
 	if state == State.PLAYING:
 		shots_fired += 1
 
-func _on_shot_resolved(hit_count: int) -> void:
-	if state == State.PLAYING and hit_count > 0:
-		hits += 1
-
-func _on_target_destroyed(_points: int, at: Vector2) -> void:
+## Scores one shot using the firing gun's rules: points_per_target, multi-kill and combo.
+func _on_shot_resolved(hit_count: int, kills: Array[Vector2]) -> void:
 	if state != State.PLAYING:
 		return
-	targets_destroyed += 1
-	hud.set_targets(targets_destroyed, level.hits_for_stars.x)
-	hud.show_hit_popup("+1", at)
+	if hit_count > 0:
+		hits += 1
+	var gun := weapon_manager.last_fired_gun
+	if gun == null:
+		return
+	var multiplier := 1
+	var tag := ""
+
+	if gun != _combo_gun: # Firing another gun breaks the chain
+		combo = 0
+		_combo_gun = gun
+	if gun.combo_window > 0.0:
+		var now := level.time_limit - level_timer.time_left # Stops while paused
+		if hit_count == 0:
+			combo = 0
+		else:
+			combo = combo + 1 if combo > 0 and now - _last_combo_hit < gun.combo_window else 1
+			_last_combo_hit = now
+			multiplier = mini(combo, maxi(gun.max_combo_multiplier, 1))
+			if combo > 1:
+				tag += " Combo x%d" % multiplier
+
+	if kills.size() >= 2 and gun.multi_kill_multiplier > 1:
+		multiplier *= gun.multi_kill_multiplier
+		tag += " Multi x%d" % gun.multi_kill_multiplier
+
+	var each := gun.points_per_target * multiplier
+	for at in kills:
+		score += each
+		hud.show_hit_popup("+%d%s" % [each, tag], at)
+	hud.set_score(score, level.hits_for_stars.x)
 
 func _on_reload_completed(duration: float) -> void:
 	if state == State.PLAYING:

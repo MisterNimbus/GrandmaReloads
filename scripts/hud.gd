@@ -34,8 +34,8 @@ func set_time(seconds_left: float) -> void:
 	var total := ceili(maxf(seconds_left, 0.0))
 	time_label.text = "%d:%02d" % [total / 60, total % 60]
 
-func set_targets(destroyed: int, to_pass: int) -> void:
-	score_label.text = "Targets: %d (pass %d)" % [destroyed, to_pass]
+func set_score(score: int, to_pass: int) -> void:
+	score_label.text = "Score: %d (pass %d)" % [score, to_pass]
 
 func set_weapons(guns: Array[Gun], active: Gun) -> void:
 	var lines: PackedStringArray = []
@@ -65,7 +65,7 @@ func show_hit_popup(text: String, at: Vector2) -> void:
 
 func show_intro(level: LevelData) -> void:
 	intro_title.text = level.level_name
-	intro_goal.text = "Destroy %d targets in %d seconds
+	intro_goal.text = "Score %d points in %d seconds
 (%d for 2 stars, %d for 3 stars)" % [
 		level.hits_for_stars.x, int(level.time_limit), level.hits_for_stars.y, level.hits_for_stars.z]
 	intro_note.text = level.new_weapon_note

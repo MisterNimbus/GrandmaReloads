@@ -12,7 +12,7 @@ interval = Vector2(1.5, 3)
 [resource]
 script = ExtResource("1_level")
 level_name = "Level 1"
-hits_for_stars = Vector3i(2, 4, 6)
+hits_for_stars = Vector3i(4, 8, 12)
 target_accuracy = 0.75
 target_shots_per_minute = 6.0
 target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle")])

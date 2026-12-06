@@ -23,6 +23,16 @@ enum Chamber { EMPTY, LIVE, SPENT }
 ## Radius in pixels around the crosshair that gets hit. 0 = single target.
 @export var spread_radius: float = 0.0
 
+@export_category("Scoring")
+## Points for each target this gun destroys.
+@export var points_per_target: int = 1
+## When one shot destroys 2+ targets, each one's points are multiplied by this (shotgun).
+@export var multi_kill_multiplier: int = 1
+## Combo: hitting shots less than this many seconds apart build a combo; 0 = no combo.
+## Points are multiplied by the combo count (capped at max_combo_multiplier). A miss resets it.
+@export var combo_window: float = 0.0
+@export var max_combo_multiplier: int = 3
+
 @export_category("Recoil")
 @export var recoil_distance: float = 15.0 ## How far back it kicks per shot
 @export var max_recoil_distance: float = 30.0 ## Max accumulation for automatic rapid fire

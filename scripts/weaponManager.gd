@@ -27,6 +27,8 @@ signal reload_completed(duration: float) ## Seconds a fully completed reload too
 var input_enabled: bool = false
 
 var active_minigame: ReloadMinigame
+## The gun behind the latest gun_fired (it can differ from current_gun after a quick switch).
+var last_fired_gun: Gun
 var active_weapon_index: int = -1
 var current_gun: Gun
 var _reload_started_msec: int = 0
@@ -44,7 +46,7 @@ func _ready() -> void:
 		return
 
 	for weapon in weapons:
-		weapon.fired.connect(_on_gun_fired)
+		weapon.fired.connect(_on_gun_fired.bind(weapon))
 		weapon.out_of_ammo.connect(_on_out_of_ammo)
 		weapon.reload_requested.connect(_on_reload_requested)
 		weapon.weapon_switched.connect(_on_weapon_switched)
@@ -123,7 +125,8 @@ func force_close_minigame() -> void:
 
 # --- Signal Callbacks ---
 
-func _on_gun_fired(damage: int, spread: float) -> void:
+func _on_gun_fired(damage: int, spread: float, gun: Gun) -> void:
+	last_fired_gun = gun
 	gun_fired.emit(damage, spread)
 
 func _on_gun_ammo_changed(current: int, max_ammo: int, gun: Gun) -> void:

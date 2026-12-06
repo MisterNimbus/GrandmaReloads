@@ -5,7 +5,8 @@ extends Resource
 @export var level_name: String = "Level"
 ## Seconds the player has.
 @export var time_limit: float = 60.0
-## Targets destroyed needed for 1, 2 and 3 stars. Reaching x passes the level.
+## Score needed for 1, 2 and 3 stars. Reaching x passes the level. Each destroyed target scores the
+## firing gun's points_per_target, times its multi-kill / combo multipliers (see Gun "Scoring").
 @export var hits_for_stars: Vector3i = Vector3i(5, 8, 12)
 
 @export_group("Badges (soft criteria, shown but don't affect stars)")

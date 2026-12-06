@@ -14,6 +14,7 @@ func _init() -> void:
 	damage = 25
 	fire_delay = 0.3 # Short, so both barrels can go off in quick succession
 	spread_radius = 75.0 # Pixels around the crosshair that take damage
+	multi_kill_multiplier = 2 # Bunched-up targets hit by one shot count double
 
 func try_fire() -> bool:
 	return _try_barrel(LEFT)
