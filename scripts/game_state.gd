@@ -73,7 +73,7 @@ func finish_level(targets: int, shots: int, hits: int, reload_times: Array[float
 	}
 
 	var best := get_best(current_level_index)
-	var new_best := stars > best.stars or (stars == best.stars and targets > best.targets)
+	var new_best: bool = stars > best.stars or (stars == best.stars and targets > best.targets)
 	best.stars = maxi(best.stars, stars)
 	best.targets = maxi(best.targets, targets)
 	for key in badges:

@@ -45,7 +45,7 @@ func _build_level_buttons() -> void:
 	for child in level_buttons.get_children():
 		child.queue_free()
 	for index in GameState.levels.size():
-		var locked := index >= GameState.unlocked_level_count
+		var locked: bool = index >= GameState.unlocked_level_count
 		var best := GameState.get_best(index)
 		var row := VBoxContainer.new()
 

@@ -1,4 +1,5 @@
 extends Node2D
+class_name TargetManager
 ## Spawns targets from the current level's TargetSpawn list and resolves shots.
 ## Contains no per-target-type code: target behaviour lives in each Target's launch().
 
@@ -49,10 +50,11 @@ func spawn(entry: TargetSpawn) -> void:
 	if _spawn_markers.is_empty():
 		push_warning("TargetManager has no Marker2D spawn points")
 		return
-	var target := entry.scene.instantiate()
-	if not target is Target:
+	var node := entry.scene.instantiate()
+	var target := node as Target
+	if target == null:
 		push_warning("TargetSpawn scene root must extend Target: " + entry.scene.resource_path)
-		target.queue_free()
+		node.queue_free()
 		return
 	for key in entry.property_overrides:
 		target.set(key, entry.property_overrides[key])

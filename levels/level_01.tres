@@ -1,22 +1,18 @@
-[gd_resource type="Resource" script_class="LevelData" format=3]
+[gd_resource type="Resource" script_class="LevelData" format=3 uid="uid://dl0w2pephf0mh"]
 
-[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
-[ext_resource type="Script" path="res://scripts/target_spawn.gd" id="2_spawn"]
-[ext_resource type="PackedScene" path="res://scenes/bottle.tscn" id="3_bottle"]
+[ext_resource type="Script" uid="uid://0ow2wlvrae28" path="res://scripts/level_data.gd" id="1_level"]
+[ext_resource type="Script" uid="uid://0i5lk580vmxo" path="res://scripts/target_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" uid="uid://e3itc5mgm56t" path="res://scenes/bottle.tscn" id="3_bottle"]
 
 [sub_resource type="Resource" id="Resource_bottle"]
 script = ExtResource("2_spawn")
 scene = ExtResource("3_bottle")
-interval = Vector2(1.5, 3.0)
+interval = Vector2(1.5, 3)
 
 [resource]
 script = ExtResource("1_level")
 level_name = "Level 1"
-time_limit = 60.0
-hits_for_stars = Vector3i(5, 8, 12)
-target_accuracy = 0.6
-target_avg_reload_time = 10.0
-target_shots_per_minute = 10.0
-weapon_ids = Array[String](["muzzleloader"])
-new_weapon_note = ""
+hits_for_stars = Vector3i(2, 4, 6)
+target_accuracy = 0.75
+target_shots_per_minute = 6.0
 target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle")])

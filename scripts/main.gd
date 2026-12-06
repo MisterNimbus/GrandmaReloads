@@ -20,7 +20,7 @@ const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 @onready var level_timer: Timer = $LevelTimer
 @onready var sfx_player: AudioStreamPlayer = $SfxPlayer
 @onready var weapon_manager: WeaponManager = $WeaponManager
-@onready var target_manager: Node2D = $TargetManager
+@onready var target_manager: TargetManager = $TargetManager
 @onready var pause_menu: PauseMenu = $PauseMenu
 
 var state: State = State.INTRO

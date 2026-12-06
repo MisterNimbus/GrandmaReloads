@@ -58,13 +58,13 @@ empty_click_sound = ExtResource("6_ya4ey")
 offset_right = 40.0
 offset_bottom = 23.0
 
-[node name="LevelTimer" type="Timer" parent="."]
+[node name="LevelTimer" type="Timer" parent="." unique_id=849822002]
 one_shot = true
 
-[node name="SfxPlayer" type="AudioStreamPlayer" parent="."]
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="." unique_id=281979069]
 
-[node name="Hud" parent="." instance=ExtResource("30_hud")]
+[node name="Hud" parent="." unique_id=2042507122 instance=ExtResource("30_hud")]
 
-[node name="PauseMenu" parent="." instance=ExtResource("31_pause")]
+[node name="PauseMenu" parent="." unique_id=72854826 instance=ExtResource("31_pause")]
 
 [connection signal="gun_fired" from="WeaponManager" to="TargetManager" method="_on_weapon_manager_gun_fired"]
