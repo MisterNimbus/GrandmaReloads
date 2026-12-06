@@ -20,8 +20,6 @@ extends Node2D
 @export var show_tracer: bool = true
 @export var tracer_lifetime: float = 0.12
 @export var tracer_width: float = 3.0
-## Distance from the gun's pivot to its muzzle, along the aim direction.
-@export var muzzle_distance: float = 180.0
 
 var _marks: Array[Dictionary] = []
 
@@ -36,7 +34,7 @@ func add_shot(at: Vector2, radius: float, hit: bool, gun: Gun) -> void:
 		pellets.append(at)
 	var muzzle := at
 	if is_instance_valid(gun):
-		muzzle = gun.global_position + Vector2.from_angle(gun.global_rotation) * muzzle_distance
+		muzzle = gun.global_position + Vector2.from_angle(gun.global_rotation) * gun.muzzle_distance
 	_marks.append({"at": at, "radius": radius, "pellets": pellets, "hit": hit,
 		"muzzle": muzzle, "age": 0.0})
 	queue_redraw()

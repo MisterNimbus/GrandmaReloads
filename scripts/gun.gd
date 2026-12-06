@@ -44,6 +44,8 @@ enum Chamber { EMPTY, LIVE, SPENT }
 @export var view_model_left_texture: Texture2D
 @export var view_model_right_texture: Texture2D
 @export var crosshair_texture: Texture2D 
+## Distance from the gun's pivot to the muzzle along the aim (tracers start here).
+@export var muzzle_distance: float = 180.0
 ## Shifts the sprite so it rotates from the stock/grip rather than the center
 @export var sprite_offset: Vector2 = Vector2.ZERO
 
