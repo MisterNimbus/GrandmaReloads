@@ -5,7 +5,7 @@
 2. Give it a `Sprite2D`, a `CollisionPolygon2D` or `CollisionShape2D`, optionally `BreakParticles` (GPUParticles2D, one_shot) and a `VisibleOnScreenNotifier2D`. The base class uses these for the break effect and off-screen cleanup.
 3. Set `collision_layer` to the same as the other targets (layer 4, value 8) so it can be shot.
 4. Override `launch(spawn_point, toward_center)` to start its movement. Override `_on_destroyed()` only if you want a different break effect.
-5. Set `points` (score) and `health` (damage needed; guns deal 10–50) in the Inspector.
+5. Set `health` (damage needed; guns deal 10–50) in the Inspector. (`points` exists but currently does not affect the rating; every destroyed target counts as 1 toward the stars.)
 6. In each level `.tres` where it should appear, add a `TargetSpawn` to `target_spawns` with the scene, its spawn `interval`, and any `property_overrides` (e.g. `{"flight_speed": 700.0}`).
 
 Spawn points are every `Marker2D` child of `scenes/target_manager.tscn`. Add more in the editor.
@@ -21,3 +21,6 @@ Spawn points are every `Marker2D` child of `scenes/target_manager.tscn`. Add mor
 
 ## Add a level
 Create `levels/level_NN.tres` (duplicate an existing one) and add its path to `LEVEL_PATHS` in `scripts/game_state.gd`.
+
+## Tune ratings
+Each level `.tres` has `hits_for_stars` (targets destroyed for 1/2/3 stars, where 1 star = pass) and three badge goals: `target_accuracy` (0–1), `target_avg_reload_time` (seconds, completed reloads only) and `target_shots_per_minute`. Badges never change stars. Badge names are in `GameState.BADGES`.

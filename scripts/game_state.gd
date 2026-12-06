@@ -13,12 +13,22 @@ const LEVEL_PATHS: Array[String] = [
 	"res://levels/level_05.tres",
 ]
 
+## Soft criteria shown as badges. Key -> display name.
+const BADGES := {
+	"accuracy": "Accuracy",
+	"reload": "Reload speed",
+	"tempo": "Shots per minute",
+}
+
 var levels: Array[LevelData] = []
 var current_level_index: int = 0
 var unlocked_level_count: int = 1
-## Keys: level_index, score, quota, passed, shots, hits, best, new_best
+## Filled by finish_level(). Keys: level_index, targets, stars, passed, hits_for_stars,
+## shots, hits, accuracy, avg_reload (-1 = no reloads), shots_per_minute,
+## badges {key: bool}, best_stars, best_targets, new_best
 var last_result: Dictionary = {}
-var _best_scores: Dictionary = {}
+## level index -> {"stars": int, "targets": int, "badges": {key: bool}}
+var _best: Dictionary = {}
 
 func _ready() -> void:
 	for path in LEVEL_PATHS:
@@ -39,23 +49,54 @@ func start_level(index: int) -> void:
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_SCENE)
 
-func finish_level(score: int, shots: int, hits: int) -> void:
+## targets = targets destroyed, shots = shots fired, hits = shots that hit something,
+## reload_times = seconds of each completed reload.
+func finish_level(targets: int, shots: int, hits: int, reload_times: Array[float]) -> void:
 	var level := current_level()
-	var passed := score >= level.score_quota
-	var previous_best := get_best_score(current_level_index)
-	var new_best := score > previous_best
-	if new_best:
-		_best_scores[current_level_index] = score
-	if passed:
+	var stars := 0
+	for threshold in [level.hits_for_stars.x, level.hits_for_stars.y, level.hits_for_stars.z]:
+		if targets >= threshold:
+			stars += 1
+
+	var accuracy := float(hits) / shots if shots > 0 else 0.0
+	var avg_reload := -1.0
+	if not reload_times.is_empty():
+		var total := 0.0
+		for t in reload_times:
+			total += t
+		avg_reload = total / reload_times.size()
+	var shots_per_minute := shots / maxf(level.time_limit / 60.0, 0.001)
+	var badges := {
+		"accuracy": shots > 0 and accuracy >= level.target_accuracy,
+		"reload": avg_reload >= 0.0 and avg_reload <= level.target_avg_reload_time,
+		"tempo": shots_per_minute >= level.target_shots_per_minute,
+	}
+
+	var best := get_best(current_level_index)
+	var new_best := stars > best.stars or (stars == best.stars and targets > best.targets)
+	best.stars = maxi(best.stars, stars)
+	best.targets = maxi(best.targets, targets)
+	for key in badges:
+		best.badges[key] = best.badges.get(key, false) or badges[key]
+	_best[current_level_index] = best
+
+	if stars >= 1:
 		unlocked_level_count = clampi(maxi(unlocked_level_count, current_level_index + 2), 1, levels.size())
+
 	last_result = {
 		"level_index": current_level_index,
-		"score": score,
-		"quota": level.score_quota,
-		"passed": passed,
+		"targets": targets,
+		"stars": stars,
+		"passed": stars >= 1,
+		"hits_for_stars": level.hits_for_stars,
 		"shots": shots,
 		"hits": hits,
-		"best": maxi(score, previous_best),
+		"accuracy": accuracy,
+		"avg_reload": avg_reload,
+		"shots_per_minute": shots_per_minute,
+		"badges": badges,
+		"best_stars": best.stars,
+		"best_targets": best.targets,
 		"new_best": new_best,
 	}
 	_save()
@@ -65,8 +106,11 @@ func finish_level(score: int, shots: int, hits: int) -> void:
 func has_next_level() -> bool:
 	return current_level_index + 1 < levels.size()
 
-func get_best_score(index: int) -> int:
-	return _best_scores.get(index, 0)
+## Returns {"stars": int, "targets": int, "badges": {key: bool}} (zeros if never played).
+func get_best(index: int) -> Dictionary:
+	if _best.has(index):
+		return _best[index].duplicate(true)
+	return {"stars": 0, "targets": 0, "badges": {}}
 
 func go_to_menu() -> void:
 	get_tree().paused = false
@@ -75,8 +119,8 @@ func go_to_menu() -> void:
 func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("progress", "unlocked_level_count", unlocked_level_count)
-	for index in _best_scores:
-		config.set_value("progress", "best_%d" % index, _best_scores[index])
+	for index in _best:
+		config.set_value("best", "level_%d" % index, _best[index])
 	config.save(SAVE_PATH)
 
 func _load() -> void:
@@ -84,7 +128,8 @@ func _load() -> void:
 	if config.load(SAVE_PATH) != OK:
 		return
 	unlocked_level_count = clampi(config.get_value("progress", "unlocked_level_count", 1), 1, maxi(levels.size(), 1))
+	# Old points-based "best_N" keys are ignored.
 	for index in levels.size():
-		var best: int = config.get_value("progress", "best_%d" % index, 0)
-		if best > 0:
-			_best_scores[index] = best
+		var best = config.get_value("best", "level_%d" % index, null)
+		if best is Dictionary:
+			_best[index] = best

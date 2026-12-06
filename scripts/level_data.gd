@@ -5,8 +5,16 @@ extends Resource
 @export var level_name: String = "Level"
 ## Seconds the player has.
 @export var time_limit: float = 60.0
-## Points needed by the time the timer ends to pass.
-@export var score_quota: int = 100
+## Targets destroyed needed for 1, 2 and 3 stars. Reaching x passes the level.
+@export var hits_for_stars: Vector3i = Vector3i(5, 8, 12)
+
+@export_group("Badges (soft criteria, shown but don't affect stars)")
+## Accuracy badge: shots that hit / shots fired, 0..1.
+@export_range(0.0, 1.0) var target_accuracy: float = 0.6
+## Reload badge: average completed reload must take at most this many seconds.
+@export var target_avg_reload_time: float = 8.0
+## Tempo badge: shots fired per minute must be at least this.
+@export var target_shots_per_minute: float = 10.0
 ## Gun.gun_id values available in this level, e.g. "muzzleloader", "shotgun", "revolver".
 @export var weapon_ids: Array[String] = ["muzzleloader"]
 ## Shown on the intro card, e.g. "New: Shotgun". Leave empty for none.

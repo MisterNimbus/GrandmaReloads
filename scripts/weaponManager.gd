@@ -8,6 +8,7 @@ signal gun_fired(damage: int, spread_radius: float)
 signal weapon_changed(gun: Gun)
 signal ammo_changed(current: int, max_ammo: int) ## Only for the active gun
 signal out_of_ammo ## Active gun clicked while empty
+signal reload_completed(duration: float) ## Seconds a fully completed reload took
 
 @export_category("Weapon Setup")
 ## Expand this array in the Inspector and drag your Gun nodes here
@@ -27,6 +28,7 @@ var input_enabled: bool = false
 var active_minigame: ReloadMinigame
 var active_weapon_index: int = -1
 var current_gun: Gun
+var _reload_started_msec: int = 0
 
 func _ready() -> void:
 	# Clean the array to remove any <empty> slots left in the Inspector
@@ -135,6 +137,8 @@ func _on_reload_requested(_gun_id: String) -> void:
 		push_warning("No minigame assigned to " + current_gun.name)
 		return
 	active_minigame = current_gun.reload_minigame_scene.instantiate()
+	_reload_started_msec = Time.get_ticks_msec()
+	current_gun.hide() # Hands are busy reloading
 	add_child(active_minigame)
 	active_minigame.setup(current_gun.current_ammo, current_gun.max_ammo)
 	active_minigame.reload_finished.connect(_on_minigame_finished)
@@ -154,8 +158,10 @@ func _close_minigame(finished: bool) -> void:
 		active_minigame = null
 		return
 	if is_instance_valid(current_gun):
+		current_gun.show()
 		if finished:
 			current_gun.complete_reload()
+			reload_completed.emit((Time.get_ticks_msec() - _reload_started_msec) / 1000.0)
 		elif active_minigame.partial_reload and active_minigame.rounds_loaded > 0:
 			current_gun.complete_reload(active_minigame.rounds_loaded)
 	active_minigame.queue_free()

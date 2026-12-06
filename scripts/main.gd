@@ -25,9 +25,10 @@ const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 
 var state: State = State.INTRO
 var level: LevelData
-var score: int = 0
+var targets_destroyed: int = 0
 var shots_fired: int = 0
 var hits: int = 0
+var reload_times: Array[float] = []
 var initial_background_center: Vector2
 
 func _ready() -> void:
@@ -51,6 +52,7 @@ func _ready() -> void:
 	weapon_manager.gun_fired.connect(_on_gun_fired)
 	target_manager.shot_resolved.connect(_on_shot_resolved)
 	target_manager.target_destroyed.connect(_on_target_destroyed)
+	weapon_manager.reload_completed.connect(_on_reload_completed)
 	level_timer.timeout.connect(_on_time_up)
 	hud.intro_confirmed.connect(_start_countdown)
 
@@ -58,7 +60,7 @@ func _ready() -> void:
 	weapon_manager.set_allowed_weapons(level.weapon_ids)
 	target_manager.configure(level)
 
-	hud.set_score(score, level.score_quota)
+	hud.set_targets(targets_destroyed, level.hits_for_stars.x)
 	hud.set_time(level.time_limit)
 	hud.show_intro(level)
 
@@ -78,8 +80,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.keycode == KEY_F9:
 			level_timer.start(level_timer.time_left + 30.0)
 		elif event.keycode == KEY_F10:
-			score = maxi(score, level.score_quota)
-			hud.set_score(score, level.score_quota)
+			targets_destroyed = maxi(targets_destroyed, level.hits_for_stars.x)
+			hud.set_targets(targets_destroyed, level.hits_for_stars.x)
 			level_timer.stop()
 			_on_time_up()
 
@@ -112,7 +114,7 @@ func _on_time_up() -> void:
 	hud.show_center_text("Time!")
 	_play_sfx(time_up_sound)
 	await get_tree().create_timer(end_delay, false).timeout
-	GameState.finish_level(score, shots_fired, hits)
+	GameState.finish_level(targets_destroyed, shots_fired, hits, reload_times)
 
 # --- Scoring ---
 
@@ -124,12 +126,16 @@ func _on_shot_resolved(hit_count: int) -> void:
 	if state == State.PLAYING and hit_count > 0:
 		hits += 1
 
-func _on_target_destroyed(points: int, at: Vector2) -> void:
+func _on_target_destroyed(_points: int, at: Vector2) -> void:
 	if state != State.PLAYING:
 		return
-	score += points
-	hud.set_score(score, level.score_quota)
-	hud.show_points(points, at)
+	targets_destroyed += 1
+	hud.set_targets(targets_destroyed, level.hits_for_stars.x)
+	hud.show_hit_popup("+1", at)
+
+func _on_reload_completed(duration: float) -> void:
+	if state == State.PLAYING:
+		reload_times.append(duration)
 
 func _on_weapon_changed(gun: Gun) -> void:
 	hud.set_weapons(weapon_manager.weapons, gun)

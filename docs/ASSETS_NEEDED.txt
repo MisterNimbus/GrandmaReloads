@@ -71,3 +71,10 @@ assets/sounds/ui-click.wav      | <0.2 s | Menu button click | none
 --- MUSIC (optional) ---
 assets/music/menu.ogg     | 60-120 s loop | Main menu music | none
 assets/music/gameplay.ogg | 60-120 s loop | In-level music, should sit under gunfire | none
+
+--- RATING (stars and badges) ---
+assets/ui/icons/star_filled.png | 128x128 | Earned star (end screen, level select) | text "N / 3 stars"
+assets/ui/icons/star_empty.png  | 128x128 | Unearned star outline | text
+assets/ui/icons/badge_accuracy.png | 64x64 | Badge: accuracy goal met | text "Accuracy" (faded when unearned)
+assets/ui/icons/badge_reload.png   | 64x64 | Badge: fast average reload | text "Reload speed"
+assets/ui/icons/badge_tempo.png    | 64x64 | Badge: shots per minute goal met | text "Shots per minute"

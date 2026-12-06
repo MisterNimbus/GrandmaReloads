@@ -4,6 +4,8 @@ extends Control
 ## Optional art (see docs/ASSETS_NEEDED.txt). Leave empty to use the text title.
 @export var background: Texture2D
 @export var logo: Texture2D
+## Opacity of badges not yet earned in level select.
+@export var unearned_alpha: float = 0.35
 
 @onready var background_rect: TextureRect = $Background
 @onready var title_label: Label = $Center/VBox/Title
@@ -43,9 +45,28 @@ func _build_level_buttons() -> void:
 	for child in level_buttons.get_children():
 		child.queue_free()
 	for index in GameState.levels.size():
+		var locked := index >= GameState.unlocked_level_count
+		var best := GameState.get_best(index)
+		var row := VBoxContainer.new()
+
 		var button := Button.new()
-		var best := GameState.get_best_score(index)
-		button.text = "%s  -  Best: %d" % [GameState.levels[index].level_name, best]
-		button.disabled = index >= GameState.unlocked_level_count
+		button.text = "%s  -  %d / 3 stars  -  Best: %d targets" % [
+			GameState.levels[index].level_name, best.stars, best.targets]
+		if locked:
+			button.text = "%s  -  Locked" % GameState.levels[index].level_name
+		button.disabled = locked
 		button.pressed.connect(GameState.start_level.bind(index))
-		level_buttons.add_child(button)
+		row.add_child(button)
+
+		# Badges earned on this level at any time; unearned (or locked) ones are faded.
+		var badges := HBoxContainer.new()
+		badges.alignment = BoxContainer.ALIGNMENT_CENTER
+		badges.add_theme_constant_override("separation", 24)
+		for key in GameState.BADGES:
+			var label := Label.new()
+			label.text = GameState.BADGES[key]
+			if locked or not best.badges.get(key, false):
+				label.modulate.a = unearned_alpha
+			badges.add_child(label)
+		row.add_child(badges)
+		level_buttons.add_child(row)
