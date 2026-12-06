@@ -6,6 +6,8 @@ extends DropZone
 
 signal chamber_filled
 
+const GROUP := "chamber_zones"
+
 ## Optional: scene (root extends EjectedRound) thrown out of this chamber by eject_round().
 ## Lets each chamber have its own art and direction, e.g. left/right shotgun barrels.
 @export var ejected_round_scene: PackedScene
@@ -27,6 +29,7 @@ var accepting: bool = true:
 
 func _ready() -> void:
 	super._ready()
+	add_to_group(GROUP)
 	set_state(state)
 
 func is_live() -> bool:
@@ -48,8 +51,18 @@ func get_eject_velocity() -> Vector2:
 		return Vector2.ZERO
 	return Vector2.from_angle(deg_to_rad(eject_angle_degrees)) * eject_speed
 
-func _can_accept(_item: InteractableItem) -> bool:
-	return accepting and state == Gun.Chamber.EMPTY
+func _can_accept(item: InteractableItem) -> bool:
+	if not accepting or state != Gun.Chamber.EMPTY:
+		return false
+	# Dropped between chambers: only the nearest free one takes it.
+	var my_distance := global_position.distance_squared_to(item.global_position)
+	for node in get_tree().get_nodes_in_group(GROUP):
+		var other := node as ChamberZone
+		if other == null or other == self or not other.accepting or other.state != Gun.Chamber.EMPTY:
+			continue
+		if other.overlaps_body(item) and other.global_position.distance_squared_to(item.global_position) < my_distance:
+			return false
+	return true
 
 func _process_accepted_item(item: InteractableItem) -> void:
 	set_state(Gun.Chamber.LIVE)
