@@ -1,29 +1,128 @@
 class_name Main
 extends Node
+## Level controller: intro card -> 3-2-1 -> timed play -> time up -> end screen.
+## Reads the current LevelData from GameState and configures the managers from it.
+
+enum State { INTRO, COUNTDOWN, PLAYING, ENDED }
+
+const PLAYFIELD := Rect2(0, 0, 1920, 1080)
+
+## Optional sounds (see docs/ASSETS_NEEDED.txt).
+@export var countdown_sound: AudioStream
+@export var time_up_sound: AudioStream
+## Seconds "Time!" stays on screen before the end screen.
+@export var end_delay: float = 1.5
+
 @onready var tooltip_label: Label = $TooltipLabel
 @onready var background: TextureRect = $Background
 @onready var viewport_rect: Rect2 = background.get_viewport_rect()
+@onready var hud: Hud = $Hud
+@onready var level_timer: Timer = $LevelTimer
+@onready var sfx_player: AudioStreamPlayer = $SfxPlayer
+@onready var weapon_manager: WeaponManager = $WeaponManager
+@onready var target_manager: Node2D = $TargetManager
 
-const PLAYFIELD := Rect2(0,0, 1920, 1080)
+var state: State = State.INTRO
+var level: LevelData
+var score: int = 0
+var shots_fired: int = 0
+var hits: int = 0
 var initial_background_center: Vector2
 
 func _ready() -> void:
-	# Find all items in the scene and wire up their hover signals
 	for node in get_tree().get_nodes_in_group("interactables"):
 		if node is InteractableItem:
 			node.hover_started.connect(_on_item_hovered)
 			node.hover_ended.connect(_clear_tooltip)
-			
-	
-	# Allign background image to the center	
-	var centered_x: float = (viewport_rect.size.x - background.size.x) / 2.0
-	var centered_y: float = (viewport_rect.size.y - background.size.y) / 2.0
-	background.position.x = centered_x
-	background.position.y = centered_y
+
+	# Align background image to the center
+	background.position = (viewport_rect.size - background.size) / 2.0
 	initial_background_center = background.position
 
+	level = GameState.current_level()
+	if level == null:
+		push_error("No level loaded; check GameState.LEVEL_PATHS")
+		return
+
+	weapon_manager.weapon_changed.connect(_on_weapon_changed)
+	weapon_manager.ammo_changed.connect(hud.set_ammo)
+	weapon_manager.out_of_ammo.connect(hud.show_reload_prompt)
+	weapon_manager.gun_fired.connect(_on_gun_fired)
+	target_manager.shot_resolved.connect(_on_shot_resolved)
+	target_manager.target_destroyed.connect(_on_target_destroyed)
+	level_timer.timeout.connect(_on_time_up)
+	hud.intro_confirmed.connect(_start_countdown)
+
+	weapon_manager.input_enabled = false
+	weapon_manager.set_allowed_weapons(level.weapon_ids)
+	target_manager.configure(level)
+
+	hud.set_score(score, level.score_quota)
+	hud.set_time(level.time_limit)
+	hud.show_intro(level)
+
 func _process(delta: float) -> void:
-	_allign_background(delta)
+	_align_background(delta)
+	if state == State.PLAYING:
+		hud.set_time(level_timer.time_left)
+
+func _start_countdown() -> void:
+	state = State.COUNTDOWN
+	for n in [3, 2, 1]:
+		hud.show_center_text(str(n))
+		_play_sfx(countdown_sound)
+		await get_tree().create_timer(1.0, false).timeout
+	hud.show_center_text("Go!")
+	_start_playing()
+	await get_tree().create_timer(0.5, false).timeout
+	if state == State.PLAYING:
+		hud.hide_center_text()
+
+func _start_playing() -> void:
+	state = State.PLAYING
+	weapon_manager.input_enabled = true
+	target_manager.start()
+	level_timer.start(level.time_limit)
+
+func _on_time_up() -> void:
+	if state != State.PLAYING:
+		return
+	state = State.ENDED
+	weapon_manager.input_enabled = false
+	weapon_manager.force_close_minigame()
+	target_manager.stop()
+	hud.set_time(0.0)
+	hud.show_center_text("Time!")
+	_play_sfx(time_up_sound)
+	await get_tree().create_timer(end_delay, false).timeout
+	GameState.finish_level(score, shots_fired, hits)
+
+# --- Scoring ---
+
+func _on_gun_fired(_damage: int, _spread: float) -> void:
+	if state == State.PLAYING:
+		shots_fired += 1
+
+func _on_shot_resolved(hit_count: int) -> void:
+	if state == State.PLAYING and hit_count > 0:
+		hits += 1
+
+func _on_target_destroyed(points: int, at: Vector2) -> void:
+	if state != State.PLAYING:
+		return
+	score += points
+	hud.set_score(score, level.score_quota)
+	hud.show_points(points, at)
+
+func _on_weapon_changed(gun: Gun) -> void:
+	hud.set_weapons(weapon_manager.weapons, gun)
+
+# --- Helpers ---
+
+func _play_sfx(stream: AudioStream) -> void:
+	if stream:
+		sfx_player.stream = stream
+		sfx_player.play()
 
 func _on_item_hovered(hover_name: String) -> void:
 	tooltip_label.text = hover_name
@@ -31,9 +130,9 @@ func _on_item_hovered(hover_name: String) -> void:
 func _clear_tooltip(_item = null) -> void:
 	tooltip_label.text = ""
 
-func _allign_background(delta: float) -> void:
+func _align_background(delta: float) -> void:
 	var mouse_pos: Vector2 = get_viewport().get_mouse_position()
-	var mouse_offset = ((mouse_pos - viewport_rect.get_center()) / (viewport_rect.size/  2.0)).clamp(Vector2(-1, -1), Vector2(1, 1))
-	var background_offset : Vector2 = background.size - viewport_rect.size
+	var mouse_offset = ((mouse_pos - viewport_rect.get_center()) / (viewport_rect.size / 2.0)).clamp(Vector2(-1, -1), Vector2(1, 1))
+	var background_offset: Vector2 = background.size - viewport_rect.size
 	var target_pos: Vector2 = initial_background_center - mouse_offset * background_offset / 2.0
 	background.position = background.position.lerp(target_pos, 1.0 - exp(-5.0 * delta))

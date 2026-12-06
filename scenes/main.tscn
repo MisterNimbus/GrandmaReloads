@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://2c7aagkoedke" path="res://assets/sprites/placeholders/Crosshair2.png" id="10_a8y0u"]
 [ext_resource type="Texture2D" uid="uid://d3rk28oanghj7" path="res://assets/sprites/placeholders/Crosshair0.png" id="12_trceg"]
 [ext_resource type="Texture2D" uid="uid://got676v7pv7o" path="res://assets/sprites/background.png" id="21_yc10j"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="30_hud"]
 
 [node name="Main" type="Node2D" unique_id=770980598]
 script = ExtResource("1_o5qli")
@@ -56,5 +57,12 @@ empty_click_sound = ExtResource("6_ya4ey")
 [node name="TooltipLabel" type="Label" parent="." unique_id=725458332]
 offset_right = 40.0
 offset_bottom = 23.0
+
+[node name="LevelTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="SfxPlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="Hud" parent="." instance=ExtResource("30_hud")]
 
 [connection signal="gun_fired" from="WeaponManager" to="TargetManager" method="_on_weapon_manager_gun_fired"]
