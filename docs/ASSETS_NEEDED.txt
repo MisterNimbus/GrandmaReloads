@@ -1,0 +1,73 @@
+GRANDMA RELOADS - NEEDED ASSETS
+================================
+Viewport: 1920x1080 (stretch mode canvas_items). Sprites: PNG with transparency.
+Sound effects: WAV (or OGG). Music: OGG (set to loop on import).
+Dimensions are suggestions sized to match existing assets; any size with the same
+aspect ratio works, since scale is adjustable in the scene.
+Until an asset exists, the game uses the placeholder named in the last column.
+All styling (colors, fonts, panels) goes in one file you own: assets/ui/ui_theme.tres
+
+Format: PATH | DIMENSIONS / LENGTH | WHAT IT SHOULD RESEMBLE | CURRENT PLACEHOLDER
+
+--- GUNS (view models; same framing as assets/sprites/Muzzleloader/*) ---
+assets/sprites/Shotgun/straight.png | 500x500 | Double-barrel shotgun held by the player's hands, pointing straight up/forward | placeholders/PlaceholderGun1.png
+assets/sprites/Shotgun/left.png     | 500x500 | Same shotgun, angled toward the left side of the screen | placeholders/PlaceholderGun1.png
+assets/sprites/Shotgun/right.png    | 500x500 | Same shotgun, angled toward the right side of the screen | placeholders/PlaceholderGun1.png
+assets/sprites/Revolver/straight.png | 500x500 | Revolver held in the player's hand, pointing straight up/forward | placeholders/PlaceholderGun2.png
+assets/sprites/Revolver/left.png     | 500x500 | Same revolver, angled left | placeholders/PlaceholderGun2.png
+assets/sprites/Revolver/right.png    | 500x500 | Same revolver, angled right | placeholders/PlaceholderGun2.png
+
+--- CROSSHAIRS (mouse cursor; centre = hotspot) ---
+assets/sprites/crosshairs/muzzleloader.png | 64x64 | Precise crosshair for the single-shot muzzleloader | placeholders/Crosshair1.png
+assets/sprites/crosshairs/shotgun.png      | 150x150 | Wide ring showing the shotgun spread (75 px radius = full image width) | placeholders/Crosshair0.png
+assets/sprites/crosshairs/revolver.png     | 64x64 | Small crosshair for the revolver | placeholders/Crosshair2.png
+
+--- TARGETS ---
+assets/sprites/targets/bottle.png       | 64x128 | Glass bottle (thrown, spinning) | placeholders/bottle.png
+assets/sprites/targets/drone.png        | 128x64 | Small hovering drone, side/three-quarter view | placeholders/target.png
+assets/sprites/targets/glass_shard.png  | 8x8   | Glass shard particle for bottle break | engine default particle
+assets/sprites/targets/drone_debris.png | 8x8   | Metal/plastic debris particle for drone break | engine default particle
+
+--- SHOTGUN RELOAD MINIGAME ---
+assets/sprites/minigames/shotgun/barrels_open.png | 256x512 | Shotgun broken open, seen from the breech end, with two empty chambers visible | ColorRect
+assets/sprites/minigames/shotgun/shell.png        | 32x64   | Single shotgun shell (draggable) | ColorRect
+assets/sprites/minigames/shotgun/shell_box.png    | 256x128 | Open box/pouch of shells that spawns shells | ColorRect
+
+--- REVOLVER RELOAD MINIGAME ---
+assets/sprites/minigames/revolver/cylinder_open.png | 384x384 | Revolver cylinder swung out, front view, 6 empty chambers | ColorRect
+assets/sprites/minigames/revolver/cartridge.png     | 24x64   | Single revolver cartridge (draggable) | ColorRect
+assets/sprites/minigames/revolver/cartridge_tray.png | 256x128 | Tray/pile of cartridges that spawns cartridges | ColorRect
+
+--- UI ---
+assets/ui/menu_background.png   | 1920x1080 | Main menu backdrop | plain default background
+assets/ui/logo.png              | 1024x256  | "Grandma Reloads" title/logo | Label text
+assets/ui/icons/ammo_muzzleloader.png | 32x32 | Ammo pip: lead ball | Label text "1/1"
+assets/ui/icons/ammo_shotgun.png      | 32x32 | Ammo pip: shotgun shell | Label text
+assets/ui/icons/ammo_revolver.png     | 32x32 | Ammo pip: revolver cartridge | Label text
+assets/ui/icons/gun_muzzleloader.png  | 128x64 | HUD weapon-list icon, side silhouette | Label text
+assets/ui/icons/gun_shotgun.png       | 128x64 | HUD weapon-list icon, side silhouette | Label text
+assets/ui/icons/gun_revolver.png      | 128x64 | HUD weapon-list icon, side silhouette | Label text
+assets/ui/banner_passed.png     | 800x200 | End-screen "Level passed" banner | Label text
+assets/ui/banner_failed.png     | 800x200 | End-screen "Level failed / time's up" banner | Label text
+assets/ui/fonts/ (optional)     | .ttf/.otf | UI font of your choice | Godot default font
+
+--- AUDIO: WEAPONS & RELOAD ---
+assets/sounds/shotgun-fire.wav     | 0.8-1.5 s | Shotgun blast | none
+assets/sounds/revolver-fire.wav    | 0.5-1.0 s | Revolver shot | none
+assets/sounds/shell-insert.wav     | 0.2-0.4 s | Shell sliding into a barrel | none
+assets/sounds/barrel-close.wav     | 0.3-0.6 s | Shotgun snapping shut | none
+assets/sounds/cartridge-insert.wav | 0.2-0.4 s | Cartridge dropping into a chamber | none
+assets/sounds/cylinder-close.wav   | 0.3-0.6 s | Revolver cylinder clicking shut | none
+
+--- AUDIO: TARGETS & GAME FLOW ---
+assets/sounds/bottle-break.wav  | 0.3-1.0 s | Glass shattering | none
+assets/sounds/drone-hit.wav     | 0.3-1.0 s | Drone hit / sparks / crash | none
+assets/sounds/countdown-beep.wav | 0.1-0.3 s | 3-2-1 tick | none
+assets/sounds/time-up.wav       | 1-2 s | Round-over horn/bell | none
+assets/sounds/level-pass.wav    | 1-3 s | Short victory stinger | none
+assets/sounds/level-fail.wav    | 1-3 s | Short failure stinger | none
+assets/sounds/ui-click.wav      | <0.2 s | Menu button click | none
+
+--- MUSIC (optional) ---
+assets/music/menu.ogg     | 60-120 s loop | Main menu music | none
+assets/music/gameplay.ogg | 60-120 s loop | In-level music, should sit under gunfire | none
