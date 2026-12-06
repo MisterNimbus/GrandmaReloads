@@ -19,13 +19,11 @@ func _ready() -> void:
 	fired.connect(_on_fired)
 
 func _on_trigger_pulled() -> void:
-	print("Trigger Pulled! Muzzle particles array size: ", muzzle_particles.size()) # ADD THIS LINE
 	for particle in flash_pan_particles:
 		if is_instance_valid(particle):
 			particle.restart()
 
 func _on_fired(_dmg: int, _spread: float) -> void:
-	print("Gun fired! Muzzle particles array size: ", muzzle_particles.size()) # ADD THIS LINE
 	
 	for particle in muzzle_particles:
 		if is_instance_valid(particle):

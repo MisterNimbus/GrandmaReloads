@@ -28,11 +28,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_allign_background(delta)
 
-func _on_item_hovered(item: InteractableItem) -> void:
-	tooltip_label.text = item.hover_name
-
-func _on_zone_hovered(zone_name: String) -> void:
-	tooltip_label.text = zone_name
+func _on_item_hovered(hover_name: String) -> void:
+	tooltip_label.text = hover_name
 
 func _clear_tooltip(_item = null) -> void:
 	tooltip_label.text = ""

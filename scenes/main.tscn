@@ -58,6 +58,3 @@ offset_right = 40.0
 offset_bottom = 23.0
 
 [connection signal="gun_fired" from="WeaponManager" to="TargetManager" method="_on_weapon_manager_gun_fired"]
-[connection signal="fired" from="WeaponManager/MuzzleLoader" to="WeaponManager" method="_on_muzzle_loader_fired"]
-[connection signal="fired" from="WeaponManager/Revolver" to="WeaponManager" method="_on_revolver_fired"]
-[connection signal="fired" from="WeaponManager/Shotgun" to="WeaponManager" method="_on_shotgun_fired"]

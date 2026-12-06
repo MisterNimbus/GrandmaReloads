@@ -33,7 +33,7 @@
 
 | File | Responsibility |
 |---|---|
-| `scripts/level_data.gd` (new) | `LevelData` resource definition |
+| `scripts/level_data.gd`, `scripts/target_spawn.gd` (new) | `LevelData` and `TargetSpawn` resource definitions |
 | `levels/level_01.tres` … `level_05.tres` (new) | Per-level tuning |
 | `scripts/game_state.gd` (new, autoload `GameState`) | Level list, current level, last result, unlocks, best scores, save/load, scene switching |
 | `scripts/target.gd`, `bottle.gd`, `drone.gd` | Points/health, `destroyed` signal, break visuals |
@@ -81,11 +81,16 @@ class_name LevelData extends Resource
 @export var score_quota: int
 @export var weapon_ids: Array[String]  # matches Gun.gun_id: "muzzle_loader", "shotgun", "revolver"
 @export var new_weapon_note: String    # "" = no note on the intro card
-@export var bottle_interval: Vector2   # x = min, y = max seconds between bottles
-@export var drones_enabled: bool
-@export var drone_interval: Vector2
-@export var drone_speed: float
+@export var target_spawns: Array[TargetSpawn]   # one entry per target kind active in this level
 ```
+```gdscript
+class_name TargetSpawn extends Resource      # scripts/target_spawn.gd
+@export var scene: PackedScene               # any scene whose root extends Target
+@export var interval: Vector2 = Vector2(1, 3) # x = min, y = max seconds between spawns
+@export var first_delay: float = 0.0
+@export var property_overrides: Dictionary = {}  # applied with target.set(key, value) before launch, e.g. {"flight_speed": 250.0}
+```
+**Extensibility rule:** adding a target kind = new scene + script extending `Target` that overrides `launch()`, then add a `TargetSpawn` to levels. TargetManager must contain no per-type code.
 ```gdscript
 # autoload GameState
 const MAIN_SCENE := "res://scenes/main.tscn"
@@ -107,13 +112,13 @@ Save file: `user://save.cfg`, section `progress`, keys `unlocked_level_count` an
 - [ ] **Step 1:** Write `level_data.gd` and `game_state.gd` as above.
 - [ ] **Step 2:** Create the 5 level files in the Inspector (all placeholder values):
 
-| file | name | time | quota | weapons | note | bottle | drones | drone int. | drone speed |
-|---|---|---|---|---|---|---|---|---|---|
-| 01 | Level 1 | 60 | 100 | muzzle_loader | "" | (1.5, 3.0) | off | — | 200 |
-| 02 | Level 2 | 75 | 200 | + shotgun | "New: Shotgun" | (1.2, 2.5) | on | (8, 12) | 200 |
-| 03 | Level 3 | 90 | 300 | + revolver | "New: Revolver" | (1.0, 2.2) | on | (6, 10) | 220 |
-| 04 | Level 4 | 90 | 400 | all | "" | (0.8, 1.8) | on | (5, 8) | 250 |
-| 05 | Level 5 | 90 | 500 | all | "" | (0.6, 1.5) | on | (4, 7) | 280 |
+| file | name | time | quota | weapons | note | bottle interval | drone interval (flight_speed) |
+|---|---|---|---|---|---|---|---|
+| 01 | Level 1 | 60 | 100 | muzzle_loader | "" | (1.5, 3.0) | none |
+| 02 | Level 2 | 75 | 200 | + shotgun | "New: Shotgun" | (1.2, 2.5) | (8, 12) (200) |
+| 03 | Level 3 | 90 | 300 | + revolver | "New: Revolver" | (1.0, 2.2) | (6, 10) (220) |
+| 04 | Level 4 | 90 | 400 | all | "" | (0.8, 1.8) | (5, 8) (250) |
+| 05 | Level 5 | 90 | 500 | all | "" | (0.6, 1.5) | (4, 7) (280) |
 
 - [ ] **Step 3:** Create the empty theme and register the autoload and theme in Project Settings.
 - [ ] **Step 4: Verify.** F5: the game still runs unchanged, and the Remote scene tree shows the `GameState` autoload with 5 levels.
@@ -135,6 +140,7 @@ signal destroyed(points: int, at: Vector2)
 var broken: bool = false           # moved up from bottle/drone
 func hit(damage: float) -> void     # ignore if broken; health -= damage; if health <= 0: broken = true, emit destroyed, call _on_destroyed()
 func _on_destroyed() -> void        # virtual; bottle/drone move their existing break code here (hide sprite, disable collision, freeze, particles, queue_free)
+func launch(spawn_point: Vector2, toward_center: float) -> void  # virtual; toward_center = +1 from left edge, -1 from right. Bottle: throw_bottle; Drone: builds its own route (move generate_drone_route into drone.gd)
 # Gun
 @export var spread_radius: float = 0.0   # fired.emit(damage, spread_radius) in base _fire
 # TargetManager
@@ -159,9 +165,10 @@ const POINT_HIT_RADIUS := 4.0
 **Interfaces — Produces:**
 ```gdscript
 # TargetManager
-func configure(level: LevelData) -> void   # stores intervals, drones_enabled, drone_speed (set on each spawned drone's flight_speed)
-func start() -> void                       # starts timers (drone timer only if drones_enabled)
-func stop() -> void                        # stops both timers; existing targets stay
+func configure(level: LevelData) -> void   # creates one one-shot Timer child per TargetSpawn (remove Bottle_Timer/Drone_Timer and bottle_scene/drone_scene from the scene)
+func start() -> void                       # starts every timer with first_delay (or a random interval if 0)
+func stop() -> void                        # stops all timers; existing targets stay
+func spawn(entry: TargetSpawn) -> void     # instance, apply property_overrides, add_child, set position at random marker, connect destroyed, call launch()
 # Gun
 signal ammo_changed(current: int, max_ammo: int)  # emitted on equip(), after ammo decrement in _fire(), and in complete_reload()
 func complete_reload(amount: int = -1) -> void    # -1 = fill to max_ammo; else current = min(current + amount, max_ammo)
@@ -180,11 +187,11 @@ func setup(current_ammo: int, max_ammo: int) -> void   # virtual no-op in base
 ```
 Partial-reload rule (in WeaponManager): when a minigame closes **without** `reload_finished` and `partial_reload and rounds_loaded > 0`, call `current_gun.complete_reload(rounds_loaded)`. On `reload_finished`, call `complete_reload()` (full). Call `setup(current_gun.current_ammo, current_gun.max_ammo)` right after instancing the minigame. `_input` returns early when `not input_enabled`.
 
-- [ ] **Step 1:** In `targetManager.gd`, remove the auto-start in `_ready` and the hardcoded `randf_range(1.0, …)`/`(8.0, …)`. Use the configured `Vector2` intervals.
+- [ ] **Step 1:** Rewrite `targetManager.gd` spawning as above (generic, no `TargetType` enum branches; delete the enum from `target.gd`). Spawn markers: keep the existing six, but collect them as all `Marker2D` children so more can be added in the editor.
 - [ ] **Step 2:** Make the `gun.gd` changes above.
 - [ ] **Step 3:** Make the `weaponManager.gd` and `reload_overlay.gd` changes above.
 - [ ] **Step 4:** Add temporary wiring in `main.gd._ready`: `configure(GameState.current_level())`, `set_allowed_weapons(...)`, `input_enabled = true`, `start()`. Task 7 replaces this.
-- [ ] **Step 5: Verify.** F5 (level 1): only the muzzleloader is available (Q/E do nothing) and no drones appear. Set `current_level_index = 2` in the Remote inspector or temporarily in code: all 3 guns, with drones.
+- [ ] **Step 5: Verify.** F5 (level 1): only the muzzleloader is available (Q/E do nothing) and no drones appear (no drone TargetSpawn in level 1). Set `current_level_index = 2` in the Remote inspector or temporarily in code: all 3 guns, with drones.
 - [ ] **Step 6: Commit** `[feature]: level-configured spawning and weapon availability`.
 
 ---
@@ -339,7 +346,7 @@ In `main.gd._unhandled_input`, `ui_cancel` toggles pause only when `state == PLA
 
 ---
 
-### Task 10: Debug keys and test build
+### Task 10: Debug keys, test build, extension guide
 
 **Files:**
 - Modify: `scripts/main.gd`
@@ -349,6 +356,7 @@ In `main.gd._unhandled_input`, `ui_cancel` toggles pause only when `state == PLA
   - `KEY_F9` → add 30 s to `LevelTimer` (restart it with `time_left + 30`).
   - `KEY_F10` → set `score = level.score_quota` and end the level immediately.
 - [ ] **Step 2:** Add a Windows Desktop export preset through Project → Export, exporting to `build/GrandmaReloads.exe`, and add `build/` to `.gitignore`. Export templates must be installed; if they're missing, ask the user to install them via Editor → Manage Export Templates.
+- [ ] **Step 2b:** Write `docs/EXTENDING.md` (short): how to add a gun (scene from `gun_base.tscn`, unique `gun_id`, stats, reload minigame: reuse `ChamberMinigame` with N `ChamberZone`s or write a `ReloadMinigame` subclass, add under WeaponManager in `main.tscn` + `weapons` array, add id to levels) and how to add a target (scene extending `Target`, override `launch()`/`_on_destroyed()`, set `points`/`health`, add a `TargetSpawn` to levels).
 - [ ] **Step 3: Verify.**
   - Full run: menu → levels 1–5 using F10 → "All levels complete!".
   - Export, launch the `.exe` and play level 1 normally. F9/F10 do nothing in a release export.
