@@ -1,11 +1,15 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/interactableItem.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/sided_item.gd" id="1_item"]
 [ext_resource type="Texture2D" path="res://assets/sprites/Shotgun/reload/DoubleBarreledReloadMinigame.png" id="2_sheet"]
 
 [sub_resource type="AtlasTexture" id="Atlas_shell"]
 atlas = ExtResource("2_sheet")
 region = Rect2(338, 5292, 45, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_shell_left"]
+atlas = ExtResource("2_sheet")
+region = Rect2(106, 5788, 45, 64)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_item"]
 radius = 40.0
@@ -19,6 +23,8 @@ mass = 0.05
 script = ExtResource("1_item")
 item_id = "shotgun_shell"
 hover_name = "Shell"
+left_texture = SubResource("Atlas_shell_left")
+right_texture = SubResource("Atlas_shell")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_item")

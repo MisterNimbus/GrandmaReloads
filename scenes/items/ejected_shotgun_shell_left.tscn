@@ -19,7 +19,7 @@ colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0)
 script = ExtResource("1_script")
 gravity = 1400.0
 lifetime = 1.5
-grow_per_second = 0.8
+grow_per_second = 0.6
 spin_range = 3.0
 
 [node name="LooseShell" type="Sprite2D" parent="."]

@@ -16,9 +16,9 @@ var rounds_loaded: int = 0
 func setup(_gun: Gun) -> void:
 	pass
 
-## Chamber-by-chamber result (true = live round) applied to the gun when the minigame closes,
+## Chamber-by-chamber result (Gun.Chamber values) applied to the gun when the minigame closes,
 ## finished or not. Empty = not used (finish fills the gun; early close uses rounds_loaded).
-func result_chambers() -> Array[bool]:
+func result_chambers() -> Array[int]:
 	return []
 
 func _ready() -> void:

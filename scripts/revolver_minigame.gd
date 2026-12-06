@@ -65,9 +65,8 @@ func _dump() -> void:
 	_step = Step.EMPTIED
 	play_sound(dump_sound)
 	for chamber in _chambers:
-		eject_round(chamber, dump_velocity + Vector2(randf_range(-120.0, 120.0), 0.0), false)
-		chamber.set_filled(false)
-	_update_label()
+		if chamber.state != Gun.Chamber.EMPTY: # Live rounds fall out too
+			eject_round(chamber, dump_velocity + Vector2(randf_range(-120.0, 120.0), 0.0), false)
 	if cylinder: # Tip down
 		_move_cylinder(_home + cylinder_out_offset + Vector2(0, 60), 0.1)
 	set_prompt("Swipe UP to hold the cylinder")

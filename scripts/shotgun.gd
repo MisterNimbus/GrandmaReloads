@@ -1,11 +1,11 @@
 extends Gun
 class_name Shotgun
-## Double barrel: left mouse fires the left barrel, right mouse the right barrel.
+## Double barrel: left mouse fires the left barrel (chamber 0), right mouse the right (chamber 1).
 
 const LEFT := 0
 const RIGHT := 1
 
-var barrels: Array[bool] = [true, true]
+var _firing_barrel: int = LEFT
 
 func _init() -> void:
 	display_name = "Shotgun"
@@ -22,31 +22,16 @@ func try_fire_alt() -> bool:
 	return _try_barrel(RIGHT)
 
 func _try_barrel(index: int) -> bool:
-	if not can_shoot:
+	if not can_shoot or index >= chambers.size():
 		return false
-	if not barrels[index]:
+	if chambers[index] != Chamber.LIVE:
 		_play_sound(empty_click_sound)
 		out_of_ammo.emit()
 		return false
-	barrels[index] = false
+	_firing_barrel = index
 	_fire()
 	return true
 
-func chamber_state() -> Array[bool]:
-	var state: Array[bool] = []
-	state.assign(barrels)
-	return state
-
-func set_chamber_state(state: Array[bool]) -> void:
-	for i in barrels.size():
-		barrels[i] = i < state.size() and state[i]
-	super.set_chamber_state(barrels)
-
-func complete_reload(amount: int = -1) -> void:
-	# Fill empty barrels left to right
-	var to_load: int = barrels.size() if amount < 0 else amount
-	for i in barrels.size():
-		if to_load > 0 and not barrels[i]:
-			barrels[i] = true
-			to_load -= 1
-	super.set_chamber_state(barrels)
+func _consume_round() -> void:
+	chambers[_firing_barrel] = Chamber.SPENT
+	current_ammo = chambers.count(Chamber.LIVE)

@@ -8,6 +8,10 @@ signal reload_requested(gun_id: String)
 signal weapon_switched(crosshair: Texture2D)
 signal ammo_changed(current: int, max_ammo: int)
 
+## What is in a chamber/barrel. Firing turns LIVE into SPENT; a reload ejects SPENT (-> EMPTY)
+## and loads EMPTY chambers (-> LIVE).
+enum Chamber { EMPTY, LIVE, SPENT }
+
 @export_category("Gun Stats")
 @export var gun_id: String = "base_gun"
 ## Name shown in the HUD.
@@ -40,7 +44,9 @@ signal ammo_changed(current: int, max_ammo: int)
 @export_category("Reloading")
 @export var reload_minigame_scene: PackedScene
 
-var current_ammo: int
+var current_ammo: int ## Always the number of LIVE chambers
+## One Chamber value per round the gun holds.
+var chambers: Array[int] = []
 var can_shoot: bool = true
 
 var audio_player: AudioStreamPlayer
@@ -50,7 +56,10 @@ var sprite_original_position: Vector2
 var recoil_tween: Tween
 
 func _ready() -> void:
-	current_ammo = max_ammo	
+	chambers.clear()
+	for i in max_ammo:
+		chambers.append(Chamber.LIVE)
+	current_ammo = max_ammo
 	# Safely grab or create the Audio Player
 	audio_player = get_node_or_null("AudioStreamPlayer")
 	if not audio_player:
@@ -108,20 +117,32 @@ func try_fire() -> bool:
 func try_fire_alt() -> bool:
 	return false
 
-## One bool per chamber/barrel (true = live round). Reload minigames read and write this.
-## Default: the first current_ammo chambers are loaded; override for guns where position matters.
-func chamber_state() -> Array[bool]:
-	var state: Array[bool] = []
-	for i in max_ammo:
-		state.append(i < current_ammo)
+## Copy of the chamber states (Chamber values). Reload minigames read this in setup().
+func chamber_state() -> Array[int]:
+	var state: Array[int] = []
+	state.assign(chambers)
 	return state
 
-func set_chamber_state(state: Array[bool]) -> void:
-	current_ammo = mini(state.count(true), max_ammo)
+## Reload minigames hand back the chambers when they close.
+func set_chamber_state(state: Array[int]) -> void:
+	for i in chambers.size():
+		chambers[i] = state[i] if i < state.size() else Chamber.EMPTY
+	_sync_ammo()
+
+## Marks the round that fires as SPENT. Default: the first LIVE chamber.
+## Override to pick a specific chamber (see Shotgun).
+func _consume_round() -> void:
+	var index := chambers.find(Chamber.LIVE)
+	if index >= 0:
+		chambers[index] = Chamber.SPENT
+	current_ammo = chambers.count(Chamber.LIVE)
+
+func _sync_ammo() -> void:
+	current_ammo = chambers.count(Chamber.LIVE)
 	ammo_changed.emit(current_ammo, max_ammo)
 
 func _fire() -> void:
-	current_ammo -= 1
+	_consume_round()
 	can_shoot = false
 	ammo_changed.emit(current_ammo, max_ammo)
 	
@@ -173,10 +194,11 @@ func request_reload() -> void:
 	if current_ammo < max_ammo:
 		reload_requested.emit(gun_id)
 
-## amount = -1 fills the gun; otherwise adds that many rounds (capped at max_ammo).
+## amount = -1 fills the gun; otherwise loads that many rounds into non-live chambers, in order.
 func complete_reload(amount: int = -1) -> void:
-	if amount < 0:
-		current_ammo = max_ammo
-	else:
-		current_ammo = mini(current_ammo + amount, max_ammo)
-	ammo_changed.emit(current_ammo, max_ammo)
+	var to_load: int = chambers.size() if amount < 0 else amount
+	for i in chambers.size():
+		if to_load > 0 and chambers[i] != Chamber.LIVE:
+			chambers[i] = Chamber.LIVE
+			to_load -= 1
+	_sync_ammo()

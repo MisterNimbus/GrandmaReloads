@@ -9,7 +9,7 @@ extends ReloadMinigame
 @export var finish_sound: AudioStream
 ## Pause after the last round so the player sees it go in.
 @export var finish_delay: float = 0.3
-## Finish as soon as every chamber is filled. Off for guns that must be closed by a gesture.
+## Finish as soon as every chamber is live. Off for guns that must be closed by a gesture.
 @export var auto_finish: bool = true
 
 @export_category("Ejected rounds")
@@ -37,13 +37,13 @@ func setup(gun: Gun) -> void:
 	if _chambers.size() != state.size():
 		push_warning("%s has %d chambers but the gun holds %d rounds" % [name, _chambers.size(), state.size()])
 	for i in mini(state.size(), _chambers.size()):
-		_chambers[i].set_filled(state[i])
+		_chambers[i].set_state(state[i])
 	_update_label()
 
-func result_chambers() -> Array[bool]:
-	var state: Array[bool] = []
+func result_chambers() -> Array[int]:
+	var state: Array[int] = []
 	for chamber in _chambers:
-		state.append(chamber.filled)
+		state.append(chamber.state)
 	return state
 
 func _on_chamber_filled() -> void:
@@ -76,18 +76,22 @@ func set_chambers_visible(value: bool) -> void:
 		chamber.visible = value
 
 func filled_count() -> int:
-	return _chambers.filter(func(c: ChamberZone) -> bool: return c.filled).size()
+	return _chambers.filter(func(c: ChamberZone) -> bool: return c.is_live()).size()
 
-## Throws a spent round out of a chamber. Uses the chamber's ejected_round_scene if it has one
+## Throws the round out of a chamber and marks it EMPTY. Uses the chamber's ejected_round_scene if it has one
 ## (added next to the chamber so it shares its z-order and scale); otherwise spent_round_texture
 ## plus an optional generic smoke puff.
 func eject_round(chamber: ChamberZone, velocity: Vector2, smoke: bool) -> void:
+	chamber.set_state(Gun.Chamber.EMPTY)
+	_update_label()
+	if chamber.get_eject_velocity() != Vector2.ZERO:
+		velocity = chamber.get_eject_velocity()
 	if chamber.ejected_round_scene:
 		var ejected := chamber.ejected_round_scene.instantiate() as EjectedRound
 		if ejected:
 			ejected.position = chamber.position
 			chamber.get_parent().add_child(ejected)
-			ejected.launch(velocity if chamber.eject_velocity == Vector2.ZERO else chamber.eject_velocity)
+			ejected.launch(velocity)
 			return
 		push_warning("%s: ejected_round_scene root must extend EjectedRound" % chamber.name)
 	var at := chamber.global_position

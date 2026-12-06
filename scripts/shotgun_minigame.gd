@@ -64,7 +64,7 @@ func _on_opened() -> void:
 	_step = Step.OPEN
 	var popped := false
 	for chamber in _chambers:
-		if not chamber.filled: # Fired barrel: the spent shell pops out
+		if chamber.state == Gun.Chamber.SPENT: # Fired barrel: the spent shell pops out
 			eject_round(chamber, Vector2(0, -300), true)
 			popped = true
 	if popped:
@@ -94,7 +94,8 @@ func _show_frame(index: int) -> void:
 func _show_stage_shell(sprite: Sprite2D, frames: Array[Texture2D], index: int, chamber: int, open: bool) -> void:
 	if not sprite:
 		return
-	var loaded := chamber < _chambers.size() and _chambers[chamber].filled
+	# Live and spent shells both sit in the barrel until it is fully open.
+	var loaded := chamber < _chambers.size() and _chambers[chamber].state != Gun.Chamber.EMPTY
 	var texture: Texture2D = frames[index] if index < frames.size() else null
 	sprite.visible = loaded and not open and texture != null
 	if sprite.visible:
