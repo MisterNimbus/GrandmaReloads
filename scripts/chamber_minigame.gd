@@ -78,17 +78,28 @@ func set_chambers_visible(value: bool) -> void:
 func filled_count() -> int:
 	return _chambers.filter(func(c: ChamberZone) -> bool: return c.filled).size()
 
-## Throws a spent round out of a chamber, optionally with a smoke puff.
+## Throws a spent round out of a chamber. Uses the chamber's ejected_round_scene if it has one
+## (added next to the chamber so it shares its z-order and scale); otherwise spent_round_texture
+## plus an optional generic smoke puff.
 func eject_round(chamber: ChamberZone, velocity: Vector2, smoke: bool) -> void:
+	if chamber.ejected_round_scene:
+		var ejected := chamber.ejected_round_scene.instantiate() as EjectedRound
+		if ejected:
+			ejected.position = chamber.position
+			chamber.get_parent().add_child(ejected)
+			ejected.launch(velocity if chamber.eject_velocity == Vector2.ZERO else chamber.eject_velocity)
+			return
+		push_warning("%s: ejected_round_scene root must extend EjectedRound" % chamber.name)
 	var at := chamber.global_position
 	if spent_round_texture:
 		var shell := EjectedRound.new()
-		shell.texture = spent_round_texture
+		var sprite := Sprite2D.new()
+		sprite.texture = spent_round_texture
+		shell.add_child(sprite)
 		shell.scale = spent_round_scale
 		shell.position = at
-		shell.velocity = velocity
-		shell.spin = randf_range(-12.0, 12.0)
 		add_child(shell)
+		shell.launch(velocity)
 	if smoke:
 		_spawn_smoke(at)
 

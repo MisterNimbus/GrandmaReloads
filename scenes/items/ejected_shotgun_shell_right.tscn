@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ejected_round.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Shotgun/reload/DoubleBarreledReloadMinigame.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_loose"]
+atlas = ExtResource("2_sheet")
+region = Rect2(338, 5292, 45, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_bottom"]
+atlas = ExtResource("2_sheet")
+region = Rect2(403, 6304, 44, 44)
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 1, 1, 0.8, 1, 1, 1, 0)
+
+[node name="EjectedShotgunShellRight" type="Node2D"]
+script = ExtResource("1_script")
+gravity = 1400.0
+lifetime = 1.5
+grow_per_second = 0.8
+spin_range = 3.0
+
+[node name="LooseShell" type="Sprite2D" parent="."]
+z_index = 2
+position = Vector2(-23, -42)
+texture = SubResource("Atlas_loose")
+centered = false
+
+[node name="ShellBottom" type="Sprite2D" parent="."]
+z_index = 4
+position = Vector2(-22, -22)
+texture = SubResource("Atlas_bottom")
+centered = false
+
+[node name="Smoke" type="CPUParticles2D" parent="."]
+z_index = 5
+emitting = false
+amount = 14
+lifetime = 0.9
+one_shot = true
+explosiveness = 0.85
+direction = Vector2(0, -1)
+spread = 35.0
+gravity = Vector2(0, -30)
+initial_velocity_min = 20.0
+initial_velocity_max = 60.0
+scale_amount_min = 3.0
+scale_amount_max = 7.0
+color_ramp = SubResource("Gradient_fade")

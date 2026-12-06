@@ -5,6 +5,12 @@ extends DropZone
 
 signal chamber_filled
 
+## Optional: scene (root extends EjectedRound) thrown out of this chamber by eject_round().
+## Lets each chamber have its own art and direction, e.g. left/right shotgun barrels.
+@export var ejected_round_scene: PackedScene
+## Launch velocity for ejected_round_scene, in the parent's space. Zero = the minigame's default.
+@export var eject_velocity: Vector2 = Vector2.ZERO
+
 var filled: bool = false
 ## Off while the gun is closed; rounds dropped here are then rejected.
 var accepting: bool = true:

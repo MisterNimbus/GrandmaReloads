@@ -29,14 +29,11 @@ assets/sprites/targets/glass_shard.png  | 8x8   | Glass shard particle for bottl
 assets/sprites/targets/drone_debris.png | 8x8   | Metal/plastic debris particle for drone break | engine default particle
 
 --- SHOTGUN RELOAD MINIGAME ---
-assets/sprites/minigames/shotgun/barrels_open.png | 256x512 | Shotgun broken open, seen from the breech end, with two empty chambers visible | ColorRect
-assets/sprites/minigames/shotgun/shell.png        | 32x64   | Single shotgun shell (draggable) | ColorRect
-assets/sprites/minigames/shotgun/shell_box.png    | 256x128 | Open box/pouch of shells that spawns shells | ColorRect
-
-assets/sprites/minigames/shotgun/gun_closed.png   | 512x256 | Whole shotgun closed, side view (what you swipe down on) | PlaceholderGun1 (tilts when opened)
-assets/sprites/minigames/shotgun/gun_open.png     | 512x256 | Same shotgun broken open, barrels tipped down, chambers visible | PlaceholderGun1 tilted
-assets/sprites/minigames/shotgun/spent_shell.png  | 32x64   | Fired shell popping out (assign to spent_round_texture) | MusketBullet.png
-assets/sprites/minigames/smoke_puff.png           | 64x64   | Soft smoke puff particle, white/grey, fades well (smoke_texture) | default square particles
+DONE: assets/sprites/Shotgun/reload/DoubleBarreledReloadMinigame.png (+ .json) - Aseprite sheet, 500x500 per layer,
+      layers stacked vertically in the order the .json lists. If you re-export, keep the same layer order and
+      canvas size; regions are set in scenes/shotgun_reload_minigame.tscn and scenes/items/*shotgun_shell*.tscn.
+assets/sprites/minigames/shotgun/shell_box.png    | 256x128 | Open box/pouch of shells that spawns shells | placeholders/target.png
+assets/sprites/minigames/smoke_puff.png           | 16x16   | Soft smoke puff particle (set as texture on the Smoke node in scenes/items/ejected_shotgun_shell_*.tscn) | default square particles
 
 --- REVOLVER RELOAD MINIGAME ---
 assets/sprites/minigames/revolver/cylinder_open.png | 384x384 | Revolver cylinder swung out, front view, 6 empty chambers | ColorRect

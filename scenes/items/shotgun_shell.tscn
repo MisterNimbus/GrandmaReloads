@@ -1,12 +1,18 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/interactableItem.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://assets/sprites/MusketBullet.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Shotgun/reload/DoubleBarreledReloadMinigame.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_shell"]
+atlas = ExtResource("2_sheet")
+region = Rect2(338, 5292, 45, 64)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_item"]
-radius = 22.4
+radius = 40.0
 
 [node name="Shell" type="RigidBody2D"]
+z_index = 10
+texture_filter = 1
 collision_mask = 5
 input_pickable = true
 mass = 0.05
@@ -18,5 +24,5 @@ hover_name = "Shell"
 shape = SubResource("CircleShape2D_item")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.7, 0.7)
-texture = ExtResource("2_tex")
+scale = Vector2(2, 2)
+texture = SubResource("Atlas_shell")
