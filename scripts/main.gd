@@ -14,9 +14,6 @@ func _ready() -> void:
 			node.hover_started.connect(_on_item_hovered)
 			node.hover_ended.connect(_clear_tooltip)
 			
-	for node in get_tree().get_nodes_in_group("drop_zones"):
-		if node is DropZone:
-			node.zone_hovered.connect(_on_zone_hovered)
 	
 	# Allign background image to the center	
 	var centered_x: float = (viewport_rect.size.x - background.size.x) / 2.0
