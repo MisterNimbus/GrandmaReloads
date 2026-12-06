@@ -21,6 +21,6 @@ script = ExtResource("1_level")
 level_name = "Level 5"
 time_limit = 90.0
 score_quota = 500
-weapon_ids = Array[String](["muzzle_loader", "shotgun", "revolver"])
+weapon_ids = Array[String](["muzzleloader", "shotgun", "revolver"])
 new_weapon_note = ""
 target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle"), SubResource("Resource_drone")])

@@ -7,7 +7,7 @@ class_name MuzzleLoader
 
 func _init() -> void:
 	display_name = "Muzzleloader"
-	gun_id = "muzzle_loader"
+	gun_id = "muzzleloader"
 	max_ammo = 1
 	damage = 50
 	fire_delay = 0.1

@@ -57,12 +57,17 @@ func set_allowed_weapons(ids: Array[String]) -> void:
 	for weapon in weapons:
 		if weapon.gun_id in ids:
 			allowed.append(weapon)
-		else:
+	if allowed.is_empty():
+		# Keep every gun rather than leave the player unarmed (likely a gun_id typo in the level).
+		var known: Array[String] = []
+		for weapon in weapons:
+			known.append(weapon.gun_id)
+		push_warning("No weapons match this level's weapon_ids %s; known gun_ids: %s" % [ids, known])
+		return
+	for weapon in weapons:
+		if not weapon in allowed:
 			weapon.unequip()
 			weapon.process_mode = Node.PROCESS_MODE_DISABLED
-	if allowed.is_empty():
-		push_warning("No weapons match this level's weapon_ids: " + str(ids))
-		return
 	weapons = allowed
 	if is_instance_valid(current_gun):
 		current_gun.unequip()
