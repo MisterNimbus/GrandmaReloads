@@ -72,6 +72,16 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and state == State.PLAYING and not pause_menu.visible and not weapon_manager.is_minigame_open():
 		get_viewport().set_input_as_handled()
 		pause_menu.open()
+		return
+	# Debug-only test helpers: F9 = +30 s, F10 = meet quota and end now.
+	if OS.is_debug_build() and state == State.PLAYING and event is InputEventKey and event.pressed and not event.echo:
+		if event.keycode == KEY_F9:
+			level_timer.start(level_timer.time_left + 30.0)
+		elif event.keycode == KEY_F10:
+			score = maxi(score, level.score_quota)
+			hud.set_score(score, level.score_quota)
+			level_timer.stop()
+			_on_time_up()
 
 func _start_countdown() -> void:
 	state = State.COUNTDOWN

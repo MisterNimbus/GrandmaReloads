@@ -1,0 +1,23 @@
+# Extending GrandmaReloads
+
+## Add a target type
+1. Create a scene whose root is a `RigidBody2D` with a script that `extends Target` (see `scripts/bottle.gd`, `scripts/drone.gd`).
+2. Give it a `Sprite2D`, a `CollisionPolygon2D` or `CollisionShape2D`, optionally `BreakParticles` (GPUParticles2D, one_shot) and a `VisibleOnScreenNotifier2D`. The base class uses these for the break effect and off-screen cleanup.
+3. Set `collision_layer` to the same as the other targets (layer 4, value 8) so it can be shot.
+4. Override `launch(spawn_point, toward_center)` to start its movement. Override `_on_destroyed()` only if you want a different break effect.
+5. Set `points` (score) and `health` (damage needed; guns deal 10–50) in the Inspector.
+6. In each level `.tres` where it should appear, add a `TargetSpawn` to `target_spawns` with the scene, its spawn `interval`, and any `property_overrides` (e.g. `{"flight_speed": 700.0}`).
+
+Spawn points are every `Marker2D` child of `scenes/target_manager.tscn`. Add more in the editor.
+
+## Add a gun
+1. Create a scene from `scenes/gun_base.tscn` (or a `Node2D` with a script that `extends Gun`). Set a unique `gun_id`, `display_name`, `max_ammo`, `damage`, `fire_delay`, optional `ignition_delay` and `spread_radius` (more than 0 hits every target in that radius), the textures and sounds.
+2. Reload minigame:
+   - **Drop rounds into chambers:** copy `scenes/revolver_reload_minigame.tscn`, keep one `ChamberZone` per round (`max_ammo`), and set each zone's `accepted_item_ids` and the `AmmoSpawner`'s `item_scene` to a round scene (copy `scenes/items/revolver_cartridge.tscn` with a new `item_id`).
+   - **Something different:** make a `CanvasLayer` scene with a script that `extends ReloadMinigame` and call `finish_minigame()` when done. For partial reloads, set `partial_reload = true` and keep `rounds_loaded` up to date.
+   - Assign the minigame scene to the gun's `reload_minigame_scene`.
+3. Instance the gun under `WeaponManager` in `scenes/main.tscn` and add it to the `weapons` array.
+4. Add its `gun_id` to `weapon_ids` in the levels that should have it, and to `new_weapon_note` on the level that introduces it.
+
+## Add a level
+Create `levels/level_NN.tres` (duplicate an existing one) and add its path to `LEVEL_PATHS` in `scripts/game_state.gd`.
