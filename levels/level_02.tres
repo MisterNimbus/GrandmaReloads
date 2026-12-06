@@ -14,7 +14,7 @@ interval = Vector2(1.2, 2.5)
 script = ExtResource("2_spawn")
 scene = ExtResource("4_drone")
 interval = Vector2(8, 12)
-property_overrides = {"flight_speed": 200.0}
+property_overrides = {"flight_speed": 600.0}
 
 [resource]
 script = ExtResource("1_level")

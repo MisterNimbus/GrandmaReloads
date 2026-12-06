@@ -13,6 +13,8 @@ signal weapon_switched(crosshair: Texture2D)
 @export var damage: int = 10
 @export var ignition_delay: float = 0.0 ## Set > 0.0 for Muzzleloader delay
 @export var fire_delay: float = 0.5 
+## Radius in pixels around the crosshair that gets hit. 0 = single target.
+@export var spread_radius: float = 0.0
 
 @export_category("Recoil")
 @export var recoil_distance: float = 15.0 ## How far back it kicks per shot
@@ -111,7 +113,7 @@ func _fire() -> void:
 	
 	# 3. Actual firing
 	_play_sound(shoot_sound)
-	fired.emit(damage, 0.0) 
+	fired.emit(damage, spread_radius)
 	_apply_recoil()
 	
 	# 4. Wait for mechanical cooldown
