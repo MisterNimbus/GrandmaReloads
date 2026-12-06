@@ -1,0 +1,128 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/chamber_minigame.gd" id="1_mg"]
+[ext_resource type="Script" path="res://scripts/chamber_zone.gd" id="2_zone"]
+[ext_resource type="Script" path="res://scripts/ammo_spawner.gd" id="3_spawner"]
+[ext_resource type="PackedScene" path="res://scenes/items/shotgun_shell.tscn" id="4_item"]
+[ext_resource type="Texture2D" path="res://assets/sprites/TableBoard.png" id="5_table"]
+[ext_resource type="Texture2D" path="res://assets/sprites/placeholders/PlaceholderGun1.png" id="6_gun"]
+[ext_resource type="Texture2D" path="res://assets/sprites/MusketBullet.png" id="7_round"]
+[ext_resource type="Texture2D" path="res://assets/sprites/placeholders/target.png" id="8_box"]
+[ext_resource type="AudioStream" path="res://assets/sounds/old-flintlock-primer-gun-clicking.flac" id="9_insert"]
+[ext_resource type="AudioStream" path="res://assets/sounds/pistol-trigger.mp3" id="10_finish"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_chamber"]
+radius = 28.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_box"]
+size = Vector2(200, 200)
+
+[sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_wall"]
+distance = 19.0
+
+[node name="ShotgunMinigame" type="CanvasLayer" node_paths=PackedStringArray("instruction_label")]
+script = ExtResource("1_mg")
+insert_sound = ExtResource("9_insert")
+finish_sound = ExtResource("10_finish")
+instruction_label = NodePath("InstructionLabel")
+partial_reload = true
+
+[node name="Table" type="Sprite2D" parent="."]
+position = Vector2(961, 1023)
+scale = Vector2(1.890625, 1.890625)
+texture = ExtResource("5_table")
+
+[node name="GunVisual" type="Sprite2D" parent="."]
+position = Vector2(960, 480)
+scale = Vector2(3, 3)
+texture = ExtResource("6_gun")
+
+[node name="Chamber1" type="Area2D" parent="."]
+position = Vector2(900, 480)
+script = ExtResource("2_zone")
+zone_name = "Chamber"
+accepted_item_ids = Array[String](["shotgun_shell"])
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Chamber1"]
+shape = SubResource("CircleShape2D_chamber")
+
+[node name="EmptyVisual" type="Sprite2D" parent="Chamber1"]
+self_modulate = Color(1, 1, 1, 0.25)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("7_round")
+
+[node name="LoadedVisual" type="Sprite2D" parent="Chamber1"]
+visible = false
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("7_round")
+
+[node name="Chamber2" type="Area2D" parent="."]
+position = Vector2(1020, 480)
+script = ExtResource("2_zone")
+zone_name = "Chamber"
+accepted_item_ids = Array[String](["shotgun_shell"])
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Chamber2"]
+shape = SubResource("CircleShape2D_chamber")
+
+[node name="EmptyVisual" type="Sprite2D" parent="Chamber2"]
+self_modulate = Color(1, 1, 1, 0.25)
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("7_round")
+
+[node name="LoadedVisual" type="Sprite2D" parent="Chamber2"]
+visible = false
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("7_round")
+
+[node name="AmmoSpawner" type="Area2D" parent="."]
+position = Vector2(1500, 820)
+script = ExtResource("3_spawner")
+item_scene = ExtResource("4_item")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AmmoSpawner"]
+shape = SubResource("RectangleShape2D_box")
+
+[node name="Sprite2D" type="Sprite2D" parent="AmmoSpawner"]
+scale = Vector2(3, 3)
+texture = ExtResource("8_box")
+
+[node name="Label" type="Label" parent="AmmoSpawner"]
+offset_left = -100.0
+offset_top = -150.0
+offset_right = 100.0
+offset_bottom = -110.0
+text = "Shells (click and drag)"
+horizontal_alignment = 1
+
+[node name="InstructionLabel" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 40.0
+offset_right = 640.0
+offset_bottom = 90.0
+
+[node name="TooltipLabel" type="Label" parent="."]
+offset_left = 40.0
+offset_top = 100.0
+offset_right = 640.0
+offset_bottom = 150.0
+
+[node name="BottomBoundary" type="StaticBody2D" parent="."]
+position = Vector2(0, 1080)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomBoundary"]
+shape = SubResource("WorldBoundaryShape2D_wall")
+
+[node name="LeftBoundary" type="StaticBody2D" parent="."]
+position = Vector2(0, 1080)
+rotation = 1.5707964
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftBoundary"]
+shape = SubResource("WorldBoundaryShape2D_wall")
+
+[node name="RightBoundary" type="StaticBody2D" parent="."]
+position = Vector2(1920, 1080)
+rotation = -1.5707964
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightBoundary"]
+shape = SubResource("WorldBoundaryShape2D_wall")

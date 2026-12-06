@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/interactableItem.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/sprites/MusketBullet.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_item"]
+radius = 14.4
+
+[node name="Cartridge" type="RigidBody2D"]
+collision_mask = 5
+input_pickable = true
+mass = 0.05
+script = ExtResource("1_item")
+item_id = "revolver_cartridge"
+hover_name = "Cartridge"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_item")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("2_tex")
