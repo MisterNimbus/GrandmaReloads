@@ -22,6 +22,9 @@ assets/sprites/crosshairs/muzzleloader.png | 64x64 | Precise crosshair for the s
 assets/sprites/crosshairs/shotgun.png      | 150x150 | Wide ring showing the shotgun spread (75 px radius = full image width) | placeholders/Crosshair0.png
 assets/sprites/crosshairs/revolver.png     | 64x64 | Small crosshair for the revolver | placeholders/Crosshair2.png
 
+--- SHOT FEEDBACK (where shots land; settings on the ShotFeedback node in scenes/main.tscn) ---
+assets/sprites/effects/impact.png | 32x32 | Bullet impact / dust puff seen against the sky, readable on light and dark (impact_texture; tinted by hit_color / miss_color) | drawn circle
+
 --- TARGETS ---
 assets/sprites/targets/bottle.png       | 64x128 | Glass bottle (thrown, spinning) | placeholders/bottle.png
 assets/sprites/targets/drone.png        | 128x64 | Small hovering drone, side/three-quarter view | placeholders/target.png

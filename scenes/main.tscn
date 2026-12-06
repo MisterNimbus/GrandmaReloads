@@ -12,6 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://got676v7pv7o" path="res://assets/sprites/background.png" id="21_yc10j"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="30_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="31_pause"]
+[ext_resource type="Script" path="res://scripts/shot_feedback.gd" id="32_shotfx"]
 
 [node name="Main" type="Node2D" unique_id=770980598]
 script = ExtResource("1_o5qli")
@@ -30,6 +31,9 @@ expand_mode = 1
 stretch_mode = 3
 
 [node name="TargetManager" parent="." unique_id=1780119017 instance=ExtResource("2_a8y0u")]
+
+[node name="ShotFeedback" type="Node2D" parent="."]
+script = ExtResource("32_shotfx")
 
 [node name="WeaponManager" parent="." unique_id=211571345 node_paths=PackedStringArray("weapons") instance=ExtResource("2_0wfyh")]
 position = Vector2(1024, 1002)

@@ -5,6 +5,8 @@ class_name TargetManager
 
 signal target_destroyed(points: int, at: Vector2)
 ## Emitted once per shot with how many targets it destroyed or damaged.
+## Every shot: where it landed (the crosshair when it fired), its spread radius, how many it hit.
+signal shot_landed(at: Vector2, radius: float, hit_count: int)
 ## kills = positions of the targets this shot destroyed.
 signal shot_resolved(hit_count: int, kills: Array[Vector2])
 
@@ -108,4 +110,5 @@ func _on_weapon_manager_gun_fired(damage: int, spread_radius: float) -> void:
 		if spread_radius <= 0.0:
 			break
 	_resolving_shot = false
+	shot_landed.emit(query.transform.origin, spread_radius, hit_count)
 	shot_resolved.emit(hit_count, _shot_kills)

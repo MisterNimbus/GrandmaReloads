@@ -22,6 +22,7 @@ const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var target_manager: TargetManager = $TargetManager
 @onready var pause_menu: PauseMenu = $PauseMenu
+@onready var shot_feedback: ShotFeedback = $ShotFeedback
 
 var state: State = State.INTRO
 var level: LevelData
@@ -55,6 +56,7 @@ func _ready() -> void:
 	weapon_manager.out_of_ammo.connect(hud.show_reload_prompt)
 	weapon_manager.gun_fired.connect(_on_gun_fired)
 	target_manager.shot_resolved.connect(_on_shot_resolved)
+	target_manager.shot_landed.connect(_on_shot_landed)
 	weapon_manager.reload_completed.connect(_on_reload_completed)
 	level_timer.timeout.connect(_on_time_up)
 	hud.intro_confirmed.connect(_start_countdown)
@@ -124,6 +126,9 @@ func _on_time_up() -> void:
 func _on_gun_fired(_damage: int, _spread: float) -> void:
 	if state == State.PLAYING:
 		shots_fired += 1
+
+func _on_shot_landed(at: Vector2, radius: float, hit_count: int) -> void:
+	shot_feedback.add_shot(at, radius, hit_count > 0, weapon_manager.last_fired_gun)
 
 ## Scores one shot using the firing gun's rules: points_per_target, multi-kill and combo.
 func _on_shot_resolved(hit_count: int, kills: Array[Vector2]) -> void:
