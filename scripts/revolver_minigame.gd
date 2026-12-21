@@ -2,7 +2,8 @@ class_name RevolverMinigame
 extends ChamberMinigame
 ## Flick LEFT fast to swing the cylinder out, swipe DOWN to tip the gun so every round slides out,
 ## swipe UP to level it again, drag rounds in, swipe RIGHT to close it (ends the reload).
-## While the gun is level and open, dragging on the cylinder turns it; let go and it clicks into
+## An empty gun skips the dump: it can be loaded as soon as it is open.
+## With can_turn_cylinder, dragging on the level, open cylinder turns it; let go and it clicks into
 ## the nearest notch. Rounds keep their chamber zone: a click moves the states one hole along.
 
 enum Step { CLOSED, OUT, DUMPING, EMPTIED, RAISING, HELD, CLOSING }
@@ -11,6 +12,8 @@ enum Step { CLOSED, OUT, DUMPING, EMPTIED, RAISING, HELD, CLOSING }
 @export var rig: RevolverRig
 ## Minimum speed (px/s) of the left flick that swings the cylinder out.
 @export var flick_speed: float = 1800.0
+## Let the player turn the open cylinder by dragging on it.
+@export var can_turn_cylinder: bool = false
 
 @export_category("Animation")
 ## Seconds the cylinder takes to swing out or in.
@@ -73,6 +76,8 @@ func _input(event: InputEvent) -> void:
 		_last_turn_angle = angle
 
 func _try_grab_cylinder() -> void:
+	if not can_turn_cylinder:
+		return
 	if not (_step == Step.OUT or _step == Step.HELD) or rig.pose != 0 or rig.swing != 0.0:
 		return
 	if _is_item_in_hand() or not rig.is_on_cylinder(_mouse()):
@@ -142,9 +147,12 @@ func _on_swiped(direction: Vector2i, speed: float) -> void:
 				_close()
 
 func _swing_out() -> void:
-	_step = Step.OUT
 	play_sound(swing_out_sound)
 	_swing_cylinder(0.0)
+	if _chambers.all(func(c: ChamberZone) -> bool: return c.state == Gun.Chamber.EMPTY):
+		_on_raised() # Nothing to dump: load straight away
+		return
+	_step = Step.OUT
 	set_prompt("Swipe DOWN to dump the shells")
 
 func _dump() -> void:
@@ -192,7 +200,8 @@ func _raise() -> void:
 func _on_raised() -> void:
 	_step = Step.HELD
 	set_chambers_accepting(true)
-	set_prompt("Load rounds (drag the cylinder to turn it), then swipe RIGHT to close")
+	var turn_hint := " (drag the cylinder to turn it)" if can_turn_cylinder else ""
+	set_prompt("Load rounds%s, then swipe RIGHT to close" % turn_hint)
 
 func _close() -> void:
 	_settle_cylinder()
