@@ -2,7 +2,8 @@ class_name RevolverMinigame
 extends ChamberMinigame
 ## Flick LEFT fast to swing the cylinder out, swipe DOWN to tip the gun so every round slides out,
 ## swipe UP to level it again, drag rounds in, swipe RIGHT to close it (ends the reload).
-## An empty gun skips the dump: it can be loaded as soon as it is open.
+## An empty gun skips the dump: it can be loaded as soon as it is open. A round dropped in while
+## the gun is still tipped up slides straight back out.
 ## With can_turn_cylinder, dragging on the level, open cylinder turns it; let go and it clicks into
 ## the nearest notch. Rounds keep their chamber zone: a click moves the states one hole along.
 
@@ -41,6 +42,9 @@ enum Step { CLOSED, OUT, DUMPING, EMPTIED, RAISING, HELD, CLOSING }
 var _step: Step = Step.CLOSED
 ## Swiped UP while rounds were still falling (one held "down then up" drag): level out right after.
 var _raise_queued: bool = false
+## Rounds currently sliding out of their holes, and which chambers they are in.
+var _sliding: int = 0
+var _sliding_chambers: Array[int] = []
 var _turning: bool = false
 var _last_turn_angle: float = 0.0
 var _snap_tween: Tween
@@ -61,6 +65,10 @@ func setup(gun: Gun) -> void:
 func _on_chamber_filled() -> void:
 	super._on_chamber_filled()
 	_sync_rig()
+	if rig.pose >= RevolverRig.FIRST_EJECT_POSE: # Tipped up: it won't stay in
+		for index in _chambers.size():
+			if _chambers[index].is_live() and not _is_sliding(index):
+				_slide_out(index, 0.0)
 
 func _input(event: InputEvent) -> void:
 	super._input(event)
@@ -141,7 +149,10 @@ func _on_swiped(direction: Vector2i, speed: float) -> void:
 				_raise_queued = true
 		Step.EMPTIED:
 			if direction == Vector2i.UP:
-				_raise()
+				if _sliding > 0:
+					_raise_queued = true # Let the rounds finish falling first
+				else:
+					_raise()
 		Step.HELD:
 			if direction == Vector2i.RIGHT:
 				_close()
@@ -162,36 +173,60 @@ func _dump() -> void:
 	_play_poses(range(RevolverRig.POSES), _drop_rounds)
 
 func _drop_rounds() -> void:
-	var slide := rig.clear_slide()
-	var fall_time := sqrt(2.0 * slide / slide_gravity)
-	var tween := create_tween().set_parallel()
+	set_chambers_accepting(true) # Rounds dropped in now slide straight back out
 	var delay := 0.0
 	for index: int in RevolverRig.DROP_ORDER:
 		if _chambers[index].state == Gun.Chamber.EMPTY:
 			continue # Live rounds fall out too
-		# EASE_IN + QUAD from rest is constant acceleration.
-		tween.tween_method(func(distance: float) -> void: rig.set_slide(index, distance), 0.0, slide, fall_time) \
-				.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).set_delay(delay)
-		tween.tween_callback(_release_round.bind(index, slide, slide_gravity * fall_time)).set_delay(delay + fall_time)
+		_slide_out(index, delay)
 		delay += randf_range(0.0, drop_stagger)
-	tween.chain().tween_callback(_on_dumped)
+	var done := create_tween()
+	done.tween_interval(_fall_time() + delay)
+	done.tween_callback(_on_dumped)
 	play_sound(dump_sound)
+
+## Seconds a round takes to slide out of its hole, starting from rest.
+func _fall_time() -> float:
+	return sqrt(2.0 * rig.clear_slide() / slide_gravity)
+
+## Slides a round out of its hole under gravity, then lets it fall free.
+func _slide_out(index: int, delay: float) -> void:
+	var slide := rig.clear_slide()
+	var fall_time := _fall_time()
+	_sliding += 1
+	_sliding_chambers.append(index)
+	var tween := create_tween()
+	if delay > 0.0:
+		tween.tween_interval(delay)
+	# EASE_IN + QUAD from rest is constant acceleration.
+	tween.tween_method(func(distance: float) -> void: rig.set_slide(index, distance), 0.0, slide, fall_time) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_callback(_release_round.bind(index, slide, slide_gravity * fall_time))
+
+func _is_sliding(index: int) -> bool:
+	return index in _sliding_chambers
 
 ## The round is out of its hole: swap the rig's sprite for a free-falling one at the same spot.
 func _release_round(index: int, slide: float, speed: float) -> void:
+	_sliding -= 1
+	_sliding_chambers.erase(index)
 	rig.set_slide(index, 0.0)
 	var velocity := Vector2(randf_range(-drop_scatter, drop_scatter), speed)
 	eject_round(_chambers[index], velocity, false, round_center + Vector2(0, slide))
 	_sync_rig()
+	if _step == Step.EMPTIED and _raise_queued and _sliding == 0:
+		_raise()
 
 func _on_dumped() -> void:
 	_step = Step.EMPTIED
 	set_prompt("Swipe UP to hold the cylinder")
-	if _raise_queued:
+	if _raise_queued and _sliding == 0:
 		_raise()
 
 func _raise() -> void:
+	_raise_queued = false
 	_step = Step.RAISING
+	set_chambers_accepting(false)
 	set_prompt("")
 	var back := range(RevolverRig.POSES)
 	back.reverse()
