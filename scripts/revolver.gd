@@ -56,5 +56,5 @@ func _consume_round() -> void:
 ## A dry pull takes as long as a shot, so empty chambers can't be clicked past instantly.
 func _cycle_trigger() -> void:
 	can_shoot = false
-	await get_tree().create_timer(fire_delay).timeout
+	await get_tree().create_timer(fire_delay, false).timeout
 	can_shoot = true

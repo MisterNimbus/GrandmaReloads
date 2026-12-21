@@ -163,7 +163,7 @@ func _fire() -> void:
 	
 	# 2. Wait for ignition delay (bypassed if 0.0)
 	if ignition_delay > 0.0:
-		await get_tree().create_timer(ignition_delay).timeout
+		await get_tree().create_timer(ignition_delay, false).timeout
 	
 	# 3. Actual firing
 	_play_sound(shoot_sound)
@@ -171,7 +171,7 @@ func _fire() -> void:
 	_apply_recoil()
 	
 	# 4. Wait for mechanical cooldown
-	await get_tree().create_timer(fire_delay).timeout
+	await get_tree().create_timer(fire_delay, false).timeout
 	can_shoot = true
 
 func _apply_recoil() -> void:
