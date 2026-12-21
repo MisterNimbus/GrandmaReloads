@@ -13,6 +13,9 @@ signal swiped(direction: Vector2i, speed: float)
 ## so a pause before flicking doesn't lower the measured speed.
 @export var rest_speed: float = 60.0
 
+## While true, presses don't start swipes (e.g. the minigame is using this drag to turn a part).
+var suspended: bool = false
+
 var _dragging: bool = false
 var _start_pos: Vector2
 var _start_msec: int
@@ -21,7 +24,7 @@ func _ready() -> void:
 	input_pickable = true
 
 func _input_event(viewport: Viewport, event: InputEvent, _shape_idx: int) -> void:
-	if event.is_action_pressed("shoot") and not _is_item_held():
+	if event.is_action_pressed("shoot") and not suspended and not _is_item_held():
 		_begin(viewport.get_mouse_position())
 
 func _input(event: InputEvent) -> void:

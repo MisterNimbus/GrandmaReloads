@@ -2,6 +2,8 @@ class_name RevolverMinigame
 extends ChamberMinigame
 ## Flick LEFT fast to swing the cylinder out, swipe DOWN to tip the gun so every round slides out,
 ## swipe UP to level it again, drag rounds in, swipe RIGHT to close it (ends the reload).
+## While the gun is level and open, dragging on the cylinder turns it; let go and it clicks into
+## the nearest notch. Rounds keep their chamber zone: a click moves the states one hole along.
 
 enum Step { CLOSED, OUT, DUMPING, EMPTIED, RAISING, HELD, CLOSING }
 
@@ -12,7 +14,9 @@ enum Step { CLOSED, OUT, DUMPING, EMPTIED, RAISING, HELD, CLOSING }
 
 @export_category("Animation")
 ## Seconds the cylinder takes to swing out or in.
-@export var swing_time: float = 0.12
+@export var swing_time: float = 0.18
+## Seconds the cylinder takes to click into the nearest notch after it is let go.
+@export var snap_time: float = 0.12
 ## Seconds per pose while the gun tips up or levels out.
 @export var frame_time: float = 0.06
 ## Pull on sliding rounds (sprite px/s^2). Keep equal to the ejected round scene's gravity,
@@ -28,10 +32,15 @@ enum Step { CLOSED, OUT, DUMPING, EMPTIED, RAISING, HELD, CLOSING }
 @export_category("Sounds")
 @export var swing_out_sound: AudioStream
 @export var dump_sound: AudioStream
+## Played when a turned cylinder clicks into a notch.
+@export var click_sound: AudioStream
 
 var _step: Step = Step.CLOSED
 ## Swiped UP while rounds were still falling (one held "down then up" drag): level out right after.
 var _raise_queued: bool = false
+var _turning: bool = false
+var _last_turn_angle: float = 0.0
+var _snap_tween: Tween
 
 func _ready() -> void:
 	super._ready()
@@ -39,7 +48,6 @@ func _ready() -> void:
 		swipe_zone.swiped.connect(_on_swiped)
 	else:
 		push_warning("RevolverMinigame needs a swipe_zone")
-	rig.cylinder_offset = rig.closed_offset
 
 func setup(gun: Gun) -> void:
 	super.setup(gun)
@@ -50,6 +58,67 @@ func setup(gun: Gun) -> void:
 func _on_chamber_filled() -> void:
 	super._on_chamber_filled()
 	_sync_rig()
+
+func _input(event: InputEvent) -> void:
+	super._input(event)
+	if event.is_action_pressed("shoot"):
+		_try_grab_cylinder()
+	elif event.is_action_released("shoot") and _turning:
+		_turning = false
+		swipe_zone.suspended = false
+		_snap_cylinder()
+	elif event is InputEventMouseMotion and _turning:
+		var angle := rig.angle_to_cylinder(_mouse())
+		rig.spin += angle_difference(_last_turn_angle, angle)
+		_last_turn_angle = angle
+
+func _try_grab_cylinder() -> void:
+	if not (_step == Step.OUT or _step == Step.HELD) or rig.pose != 0 or rig.swing != 0.0:
+		return
+	if _is_item_in_hand() or not rig.is_on_cylinder(_mouse()):
+		return
+	if _snap_tween and _snap_tween.is_running(): # Caught mid-click: keep turning from here
+		_snap_tween.kill()
+	_turning = true
+	_last_turn_angle = rig.angle_to_cylinder(_mouse())
+	swipe_zone.suspended = true # Runs before the swipe zone sees the press (picking comes later)
+
+## Clicks into the nearest notch, then moves each round's state that many holes along.
+func _snap_cylinder() -> void:
+	var steps := roundi(rig.spin / RevolverRig.HOLE_STEP)
+	_snap_tween = create_tween()
+	_snap_tween.tween_property(rig, "spin", steps * RevolverRig.HOLE_STEP, snap_time) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_snap_tween.tween_callback(_settle_cylinder)
+
+## Finishes a turn at once: the rounds take their new chambers and the art goes back to unturned
+## (it looks the same one notch on).
+func _settle_cylinder() -> void:
+	if _snap_tween and _snap_tween.is_running():
+		_snap_tween.kill()
+	_turning = false
+	swipe_zone.suspended = false
+	var steps := roundi(rig.spin / RevolverRig.HOLE_STEP)
+	rig.spin = 0.0
+	if steps == 0:
+		return
+	var old := result_chambers()
+	var ring := RevolverRig.RING
+	for j in ring.size():
+		var to: int = ring[posmod(j + steps, ring.size())]
+		_chambers[to].set_state(old[ring[j]])
+	_sync_rig()
+	play_sound(click_sound)
+
+func _mouse() -> Vector2:
+	return get_viewport().get_mouse_position()
+
+func _is_item_in_hand() -> bool:
+	for node in get_tree().get_nodes_in_group(InteractableItem.GROUP):
+		var item := node as InteractableItem
+		if item and (item.is_dragged or item.is_hovered):
+			return true
+	return false
 
 func _on_swiped(direction: Vector2i, speed: float) -> void:
 	match _step:
@@ -75,10 +144,11 @@ func _on_swiped(direction: Vector2i, speed: float) -> void:
 func _swing_out() -> void:
 	_step = Step.OUT
 	play_sound(swing_out_sound)
-	_swing_cylinder(Vector2.ZERO)
+	_swing_cylinder(0.0)
 	set_prompt("Swipe DOWN to dump the shells")
 
 func _dump() -> void:
+	_settle_cylinder()
 	_step = Step.DUMPING
 	set_prompt("")
 	_play_poses(range(RevolverRig.POSES), _drop_rounds)
@@ -122,21 +192,26 @@ func _raise() -> void:
 func _on_raised() -> void:
 	_step = Step.HELD
 	set_chambers_accepting(true)
-	set_prompt("Load rounds, then swipe RIGHT to close")
+	set_prompt("Load rounds (drag the cylinder to turn it), then swipe RIGHT to close")
 
 func _close() -> void:
+	_settle_cylinder()
 	_step = Step.CLOSING
 	set_chambers_accepting(false)
 	set_prompt("")
-	_swing_cylinder(rig.closed_offset)
+	_swing_cylinder(1.0)
 	close_and_finish()
 
 func _sync_rig() -> void:
 	rig.set_rounds(result_chambers())
 
-func _swing_cylinder(to: Vector2) -> void:
-	create_tween().tween_property(rig, "cylinder_offset", to, swing_time) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+## Opening is a flick that slows as the crane reaches its stop; closing speeds up and slams shut.
+## The rig turns the starts and stops into the gun rocking in the hand.
+func _swing_cylinder(to: float) -> void:
+	var closing := to > rig.swing
+	create_tween().tween_property(rig, "swing", to, swing_time) \
+			.set_trans(Tween.TRANS_CUBIC if closing else Tween.TRANS_QUAD) \
+			.set_ease(Tween.EASE_IN if closing else Tween.EASE_OUT)
 
 ## Steps through poses on a tween (dies with the minigame if it is closed mid-animation).
 func _play_poses(order: Array, done: Callable) -> void:

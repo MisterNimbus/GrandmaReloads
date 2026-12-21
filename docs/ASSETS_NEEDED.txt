@@ -68,6 +68,7 @@ assets/sounds/shotgun-break-open.wav | 0.3-0.6 s | Shotgun action breaking open 
 assets/sounds/shell-eject.wav       | 0.2-0.5 s | Shells popping out of the barrels (eject_sound) | none
 assets/sounds/cylinder-swing-out.wav | 0.2-0.5 s | Cylinder flicked out (swing_out_sound) | none
 assets/sounds/casings-drop.wav      | 0.5-1.0 s | Six casings clattering out onto a table (dump_sound) | none
+assets/sounds/cylinder-click.wav    | <0.2 s | Turned revolver cylinder clicking into a notch (click_sound) | none
 
 --- AUDIO: TARGETS & GAME FLOW ---
 assets/sounds/bottle-break.wav  | 0.3-1.0 s | Glass shattering | none

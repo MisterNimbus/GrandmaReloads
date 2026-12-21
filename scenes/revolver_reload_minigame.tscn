@@ -1,16 +1,19 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b6hpv6yv1v3ii"]
 
-[ext_resource type="Script" path="res://scripts/revolver_minigame.gd" id="1_mg"]
-[ext_resource type="Script" path="res://scripts/chamber_zone.gd" id="2_zone"]
-[ext_resource type="Script" path="res://scripts/ammo_spawner.gd" id="3_spawner"]
+[ext_resource type="Script" uid="uid://do4yhfrt3gv7r" path="res://scripts/revolver_minigame.gd" id="1_mg"]
+[ext_resource type="Script" uid="uid://b2ufc17hvpkcn" path="res://scripts/chamber_zone.gd" id="2_zone"]
+[ext_resource type="Script" uid="uid://by4qanbuaagnb" path="res://scripts/ammo_spawner.gd" id="3_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/items/revolver_cartridge.tscn" id="4_item"]
-[ext_resource type="Texture2D" path="res://assets/sprites/TableBoard.png" id="5_table"]
-[ext_resource type="Script" path="res://scripts/revolver_rig.gd" id="6_rig"]
+[ext_resource type="Texture2D" uid="uid://dkpgovahbbubj" path="res://assets/sprites/TableBoard.png" id="5_table"]
+[ext_resource type="Script" uid="uid://tduuwg6caapo" path="res://scripts/revolver_rig.gd" id="6_rig"]
 [ext_resource type="PackedScene" path="res://scenes/items/ejected_revolver_round.tscn" id="7_eject"]
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholders/target.png" id="8_box"]
-[ext_resource type="AudioStream" path="res://assets/sounds/ram-rod-slide-in.mp3" id="9_insert"]
-[ext_resource type="AudioStream" path="res://assets/sounds/pistol-trigger.mp3" id="10_finish"]
-[ext_resource type="Script" path="res://scripts/swipe_zone.gd" id="11_swipe"]
+[ext_resource type="Texture2D" uid="uid://b8knurwug20ci" path="res://assets/sprites/placeholders/target.png" id="8_box"]
+[ext_resource type="AudioStream" uid="uid://5jtjphae8rhk" path="res://assets/sounds/ram-rod-slide-in.mp3" id="9_insert"]
+[ext_resource type="AudioStream" uid="uid://che81y00484fy" path="res://assets/sounds/pistol-trigger.mp3" id="10_finish"]
+[ext_resource type="Script" uid="uid://bihvem4knn0hi" path="res://scripts/swipe_zone.gd" id="11_swipe"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_swipe"]
+size = Vector2(1000, 1000)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_chamber"]
 radius = 23.0
@@ -18,114 +21,111 @@ radius = 23.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_box"]
 size = Vector2(200, 200)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_swipe"]
-size = Vector2(1000, 1000)
-
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_wall"]
 distance = 19.0
 
-[node name="RevolverMinigame" type="CanvasLayer" node_paths=PackedStringArray("swipe_zone", "rig", "instruction_label")]
+[node name="RevolverMinigame" type="CanvasLayer" unique_id=571284620 node_paths=PackedStringArray("swipe_zone", "rig", "instruction_label")]
 script = ExtResource("1_mg")
 swipe_zone = NodePath("SwipeZone")
 rig = NodePath("Rig")
-auto_finish = false
 insert_sound = ExtResource("9_insert")
 finish_sound = ExtResource("10_finish")
+auto_finish = false
 instruction_label = NodePath("InstructionLabel")
 partial_reload = true
 
-[node name="Table" type="Sprite2D" parent="."]
+[node name="Table" type="Sprite2D" parent="." unique_id=46803953]
 position = Vector2(961, 1023)
 scale = Vector2(1.890625, 1.890625)
 texture = ExtResource("5_table")
 
-[node name="SwipeZone" type="Area2D" parent="."]
+[node name="SwipeZone" type="Area2D" parent="." unique_id=385122656]
 position = Vector2(960, 540)
 script = ExtResource("11_swipe")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="SwipeZone"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="SwipeZone" unique_id=1145959936]
 shape = SubResource("RectangleShape2D_swipe")
 
-[node name="Rig" type="Node2D" parent="."]
+[node name="Rig" type="Node2D" parent="." unique_id=853098120]
 position = Vector2(506, 0)
 scale = Vector2(1.25, 1.25)
 script = ExtResource("6_rig")
 
-[node name="Chambers" type="Node2D" parent="Rig"]
+[node name="Chambers" type="Node2D" parent="Rig" unique_id=1538688675]
 
-[node name="Chamber1" type="Area2D" parent="Rig/Chambers"]
+[node name="Chamber1" type="Area2D" parent="Rig/Chambers" unique_id=736780692]
 position = Vector2(189, 471)
 script = ExtResource("2_zone")
 ejected_round_scene = ExtResource("7_eject")
-zone_name = "Top chamber"
+zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber1"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber1" unique_id=292642307]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="Chamber2" type="Area2D" parent="Rig/Chambers"]
+[node name="Chamber2" type="Area2D" parent="Rig/Chambers" unique_id=634917416]
 position = Vector2(140, 499)
 script = ExtResource("2_zone")
 ejected_round_scene = ExtResource("7_eject")
-zone_name = "Upper left chamber"
+zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber2"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber2" unique_id=1179693805]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="Chamber3" type="Area2D" parent="Rig/Chambers"]
+[node name="Chamber3" type="Area2D" parent="Rig/Chambers" unique_id=153325708]
 position = Vector2(237, 499)
 script = ExtResource("2_zone")
 ejected_round_scene = ExtResource("7_eject")
-zone_name = "Upper right chamber"
+zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber3"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber3" unique_id=726144656]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="Chamber4" type="Area2D" parent="Rig/Chambers"]
+[node name="Chamber4" type="Area2D" parent="Rig/Chambers" unique_id=518229926]
 position = Vector2(140, 555)
 script = ExtResource("2_zone")
 ejected_round_scene = ExtResource("7_eject")
-zone_name = "Lower left chamber"
+zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber4"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber4" unique_id=604576417]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="Chamber5" type="Area2D" parent="Rig/Chambers"]
+[node name="Chamber5" type="Area2D" parent="Rig/Chambers" unique_id=769959704]
 position = Vector2(237, 554)
 script = ExtResource("2_zone")
 ejected_round_scene = ExtResource("7_eject")
-zone_name = "Lower right chamber"
+zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber5"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber5" unique_id=1887301306]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="Chamber6" type="Area2D" parent="Rig/Chambers"]
+[node name="Chamber6" type="Area2D" parent="Rig/Chambers" unique_id=2115528023]
 position = Vector2(189, 583)
 script = ExtResource("2_zone")
 ejected_round_scene = ExtResource("7_eject")
-zone_name = "Bottom chamber"
+zone_name = "Chamber"
 accepted_item_ids = Array[String](["revolver_cartridge"])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber6"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Rig/Chambers/Chamber6" unique_id=1534747192]
 shape = SubResource("CircleShape2D_chamber")
 
-[node name="AmmoSpawner" type="Area2D" parent="."]
+[node name="AmmoSpawner" type="Area2D" parent="." unique_id=1503093339]
 position = Vector2(1620, 850)
 script = ExtResource("3_spawner")
 item_scene = ExtResource("4_item")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AmmoSpawner"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="AmmoSpawner" unique_id=696663137]
 shape = SubResource("RectangleShape2D_box")
 
-[node name="Sprite2D" type="Sprite2D" parent="AmmoSpawner"]
+[node name="Sprite2D" type="Sprite2D" parent="AmmoSpawner" unique_id=1950765173]
 scale = Vector2(3, 3)
 texture = ExtResource("8_box")
 
-[node name="Label" type="Label" parent="AmmoSpawner"]
+[node name="Label" type="Label" parent="AmmoSpawner" unique_id=290524320]
 offset_left = -100.0
 offset_top = -150.0
 offset_right = 100.0
@@ -133,34 +133,34 @@ offset_bottom = -110.0
 text = "Cartridges (click and drag)"
 horizontal_alignment = 1
 
-[node name="InstructionLabel" type="Label" parent="."]
+[node name="InstructionLabel" type="Label" parent="." unique_id=1455573127]
 offset_left = 40.0
 offset_top = 40.0
 offset_right = 1240.0
 offset_bottom = 140.0
 
-[node name="TooltipLabel" type="Label" parent="."]
+[node name="TooltipLabel" type="Label" parent="." unique_id=461075460]
 offset_left = 40.0
 offset_top = 150.0
 offset_right = 640.0
 offset_bottom = 200.0
 
-[node name="BottomBoundary" type="StaticBody2D" parent="."]
+[node name="BottomBoundary" type="StaticBody2D" parent="." unique_id=1108518472]
 position = Vector2(0, 1080)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomBoundary"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BottomBoundary" unique_id=1800469115]
 shape = SubResource("WorldBoundaryShape2D_wall")
 
-[node name="LeftBoundary" type="StaticBody2D" parent="."]
+[node name="LeftBoundary" type="StaticBody2D" parent="." unique_id=234976788]
 position = Vector2(0, 1080)
 rotation = 1.5707964
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftBoundary"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="LeftBoundary" unique_id=1221773961]
 shape = SubResource("WorldBoundaryShape2D_wall")
 
-[node name="RightBoundary" type="StaticBody2D" parent="."]
+[node name="RightBoundary" type="StaticBody2D" parent="." unique_id=1836742745]
 position = Vector2(1920, 1080)
 rotation = -1.5707964
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="RightBoundary"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="RightBoundary" unique_id=1395236237]
 shape = SubResource("WorldBoundaryShape2D_wall")
