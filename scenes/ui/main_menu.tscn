@@ -114,7 +114,7 @@ text = "Left click: shoot / drag items while reloading
 Right click: shotgun right barrel (left click = left barrel)
 While reloading, hold left click on the gun and swipe (on-screen prompts)
 R: reload (R or Esc closes the reload)
-Q / E: switch weapon
+Q / E, mouse wheel or 1 / 2 / 3: switch weapon
 Esc: pause
 Up / Down: tilt the powder horn"
 

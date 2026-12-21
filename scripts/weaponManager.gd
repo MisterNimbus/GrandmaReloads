@@ -22,6 +22,8 @@ signal reload_completed(duration: float) ## Seconds a fully completed reload too
 @export var reload_action: String = "reload"
 @export var next_weapon_action: String = "next_weapon"
 @export var prev_weapon_action: String = "prev_weapon"
+## Number keys 1-9 equip the level's 1st-9th gun directly.
+@export var number_keys_select_weapon: bool = true
 
 ## A click made while the gun is still cooling down is kept this many seconds and fired
 ## as soon as the gun is ready, so slightly early clicks aren't lost. 0 = off.
@@ -115,6 +117,11 @@ func _input(event: InputEvent) -> void:
 		_switch_weapon(1)
 	elif event.is_action_pressed(prev_weapon_action):
 		_switch_weapon(-1)
+	elif number_keys_select_weapon and event is InputEventKey and event.pressed and not event.echo:
+		# 1..9 pick the Nth gun of this level, in the order the HUD lists them.
+		var slot: int = event.physical_keycode - KEY_1
+		if slot >= 0 and slot < mini(weapons.size(), 9) and slot != active_weapon_index:
+			equip_weapon(slot)
 
 ## Fires now, or buffers the click if the gun is still cooling down and has rounds left
 ## (an empty gun's click isn't buffered, so a double-click doesn't add a dry click).
