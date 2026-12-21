@@ -3,9 +3,11 @@
 [ext_resource type="Script" uid="uid://b2owyd1suqd04" path="res://scripts/revolver.gd" id="1_37vaw"]
 [ext_resource type="Texture2D" uid="uid://dpvuuyitfa86e" path="res://assets/sprites/placeholders/PlaceholderGun2.png" id="2_tex"]
 [ext_resource type="PackedScene" path="res://scenes/revolver_reload_minigame.tscn" id="3_mg"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ammo/revolver_ammo.tscn" id="90_ammo"]
 
 [node name="Revolver" type="Node2D" unique_id=104171618]
 script = ExtResource("1_37vaw")
+ammo_display_scene = ExtResource("90_ammo")
 view_model_straight_texture = ExtResource("2_tex")
 view_model_left_texture = ExtResource("2_tex")
 view_model_right_texture = ExtResource("2_tex")

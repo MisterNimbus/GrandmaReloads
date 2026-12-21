@@ -14,8 +14,16 @@ signal intro_confirmed
 ## Seconds a mid-level callout ("Passed!") stays before fading.
 @export var callout_time: float = 1.0
 
+@export_group("Ammo row")
+## Text for a loaded, fired and empty chamber, for guns without an ammo_display_scene.
+@export var live_glyph: String = "o"
+@export var spent_glyph: String = "x"
+@export var empty_glyph: String = "-"
+
 var _time_pulse: Tween
 var _center_flash: Tween
+## Gun -> its AmmoDisplay (one per gun, so e.g. the revolver's cylinder keeps its turn).
+var _ammo_displays: Dictionary = {}
 
 @onready var score_label: Label = $ScoreLabel
 @onready var time_label: Label = $TimeLabel
@@ -70,10 +78,53 @@ func set_weapons(guns: Array[Gun], active: Gun) -> void:
 		lines.append(("> " if gun == active else "   ") + gun.display_name)
 	weapon_list.text = "\n".join(lines)
 
-func set_ammo(current: int, max_ammo: int) -> void:
-	ammo_label.text = "Ammo: %d / %d" % [current, max_ammo]
-	if current > 0:
+## Ammo count plus the gun's AmmoDisplay (its rounds as art). Guns without one get a text row:
+## one glyph per chamber in the order they fire, the next one in brackets.
+func set_ammo(gun: Gun) -> void:
+	if gun.current_ammo > 0:
 		reload_prompt.hide()
+	var display := _ammo_display_for(gun)
+	for other: Gun in _ammo_displays:
+		_ammo_displays[other].visible = other == gun
+	if display:
+		display.show_gun(gun)
+		ammo_label.text = "Ammo: %d / %d" % [gun.current_ammo, gun.max_ammo]
+		return
+	var states := gun.display_chambers()
+	var next := gun.next_display_index()
+	var row: PackedStringArray = []
+	for i in states.size():
+		var glyph := live_glyph
+		if states[i] == Gun.Chamber.SPENT:
+			glyph = spent_glyph
+		elif states[i] == Gun.Chamber.EMPTY:
+			glyph = empty_glyph
+		row.append("[%s]" % glyph if i == next else glyph)
+	ammo_label.text = "Ammo: %d / %d   %s" % [gun.current_ammo, gun.max_ammo, " ".join(row)]
+
+## The gun's AmmoDisplay, made on first use and placed above the ammo count. Null if it has none.
+func _ammo_display_for(gun: Gun) -> AmmoDisplay:
+	if _ammo_displays.has(gun):
+		return _ammo_displays[gun]
+	if gun.ammo_display_scene == null:
+		return null
+	var display := gun.ammo_display_scene.instantiate() as AmmoDisplay
+	if display == null:
+		push_warning("%s: ammo_display_scene root must extend AmmoDisplay" % gun.name)
+		return null
+	display.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	var panel := ammo_label.get_parent()
+	panel.add_child(display)
+	panel.move_child(display, ammo_label.get_index())
+	_ammo_displays[gun] = display
+	display.bind_gun(gun)
+	return display
+
+## Called every frame while `gun`'s reload minigame is open: its display shows the loading live.
+func show_reload(gun: Gun, minigame: ReloadMinigame) -> void:
+	var display := _ammo_display_for(gun)
+	if display:
+		display.show_reload(gun, minigame)
 
 func show_reload_prompt() -> void:
 	reload_prompt.show()

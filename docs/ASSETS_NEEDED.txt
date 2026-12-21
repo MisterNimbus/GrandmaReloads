@@ -47,9 +47,8 @@ assets/sprites/minigames/revolver/cartridge_tray.png | 256x128 | Tray/pile of ca
 --- UI ---
 assets/ui/menu_background.png   | 1920x1080 | Main menu backdrop | plain default background
 assets/ui/logo.png              | 1024x256  | "Grandma Reloads" title/logo | Label text
-assets/ui/icons/ammo_muzzleloader.png | 32x32 | Ammo pip: lead ball | Label text "1/1"
-assets/ui/icons/ammo_shotgun.png      | 32x32 | Ammo pip: shotgun shell | Label text
-assets/ui/icons/ammo_revolver.png     | 32x32 | Ammo pip: revolver cartridge | Label text
+DONE: HUD ammo displays (scenes/ui/ammo/) reuse existing art: MusketBullet.png (muzzleloader), the shotgun reload sheet
+      (open breech + shell rims) and the revolver reload layers (cylinder + shell_bottom). Fired rounds are greyed in code.
 assets/ui/icons/gun_muzzleloader.png  | 128x64 | HUD weapon-list icon, side silhouette | Label text
 assets/ui/icons/gun_shotgun.png       | 128x64 | HUD weapon-list icon, side silhouette | Label text
 assets/ui/icons/gun_revolver.png      | 128x64 | HUD weapon-list icon, side silhouette | Label text

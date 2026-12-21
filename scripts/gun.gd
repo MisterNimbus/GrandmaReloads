@@ -38,6 +38,10 @@ enum Chamber { EMPTY, LIVE, SPENT }
 @export var max_recoil_distance: float = 30.0 ## Max accumulation for automatic rapid fire
 @export var recoil_kick_time: float = 0.05 ## How fast it snaps back (usually very quick)
 @export var recoil_recovery_time: float = 0.25 ## How long it takes to settle back to normal
+## Random screen shake added per shot, 0..1 (see ScreenShake on Main). 0 = none.
+@export_range(0.0, 1.0) var screen_shake: float = 0.0
+## Pixels the view jolts down per shot and springs back, like recoil (see ScreenShake). 0 = none.
+@export var screen_kick: float = 0.0
 
 @export_category("Visuals")
 @export var view_model_straight_texture: Texture2D
@@ -55,6 +59,11 @@ enum Chamber { EMPTY, LIVE, SPENT }
 
 @export_category("Reloading")
 @export var reload_minigame_scene: PackedScene
+
+@export_category("HUD")
+## Shows this gun's rounds in the HUD: a scene whose root extends AmmoDisplay
+## (see scenes/ui/ammo/). Unset = a line of text.
+@export var ammo_display_scene: PackedScene
 
 var current_ammo: int ## Always the number of LIVE chambers
 ## One Chamber value per round the gun holds.
@@ -134,6 +143,16 @@ func chamber_state() -> Array[int]:
 	var state: Array[int] = []
 	state.assign(chambers)
 	return state
+
+## Chamber states in the order the HUD shows them: the order they fire.
+## Override for guns that fire in another order (see Revolver).
+func display_chambers() -> Array[int]:
+	return chamber_state()
+
+## Index in display_chambers() of the round the next pull fires, or -1 for none
+## (empty, or a trigger per barrel like the Shotgun).
+func next_display_index() -> int:
+	return chambers.find(Chamber.LIVE)
 
 ## Reload minigames hand back the chambers when they close.
 func set_chamber_state(state: Array[int]) -> void:

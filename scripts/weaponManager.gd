@@ -214,5 +214,7 @@ func _close_minigame(finished: bool) -> void:
 			current_gun.complete_reload(active_minigame.rounds_loaded)
 		if finished:
 			reload_completed.emit((Time.get_ticks_msec() - _reload_started_msec) / 1000.0)
+		# Even if nothing was loaded: the HUD was showing the reload live and goes back to the gun.
+		ammo_changed.emit(current_gun.current_ammo, current_gun.max_ammo)
 	active_minigame.queue_free()
 	active_minigame = null

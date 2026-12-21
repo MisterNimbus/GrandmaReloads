@@ -31,6 +31,7 @@ const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 @onready var target_manager: TargetManager = $TargetManager
 @onready var pause_menu: PauseMenu = $PauseMenu
 @onready var shot_feedback: ShotFeedback = $ShotFeedback
+@onready var screen_shake: ScreenShake = get_node_or_null("ScreenShake")
 
 var state: State = State.INTRO
 var level: LevelData
@@ -63,7 +64,7 @@ func _ready() -> void:
 		return
 
 	weapon_manager.weapon_changed.connect(_on_weapon_changed)
-	weapon_manager.ammo_changed.connect(hud.set_ammo)
+	weapon_manager.ammo_changed.connect(_on_ammo_changed)
 	weapon_manager.out_of_ammo.connect(hud.show_reload_prompt)
 	weapon_manager.gun_fired.connect(_on_gun_fired)
 	target_manager.shot_resolved.connect(_on_shot_resolved)
@@ -82,6 +83,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_align_background(delta)
+	if weapon_manager.is_minigame_open() and weapon_manager.current_gun:
+		hud.show_reload(weapon_manager.current_gun, weapon_manager.active_minigame)
 	if state == State.PLAYING:
 		hud.set_time(level_timer.time_left)
 		_warn_last_seconds()
@@ -138,6 +141,14 @@ func _on_time_up() -> void:
 func _on_gun_fired(_damage: int, _spread: float) -> void:
 	if state == State.PLAYING:
 		shots_fired += 1
+	var gun := weapon_manager.last_fired_gun
+	if screen_shake and gun:
+		screen_shake.add(gun.screen_shake)
+		screen_shake.kick(gun.screen_kick)
+
+func _on_ammo_changed(_current: int, _max_ammo: int) -> void:
+	if weapon_manager.current_gun:
+		hud.set_ammo(weapon_manager.current_gun)
 
 func _on_shot_landed(at: Vector2, radius: float, hit_count: int) -> void:
 	shot_feedback.add_shot(at, radius, hit_count > 0, weapon_manager.last_fired_gun)
