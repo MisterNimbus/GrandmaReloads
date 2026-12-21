@@ -11,13 +11,29 @@ signal destroyed(points: int, at: Vector2)
 ## Damage needed to destroy it. Gun damage is 10+, so 1.0 = any hit destroys it.
 @export var health: float = 1.0
 
+## A target with gravity that leaves through the top of the screen is coming back down: it gets
+## this many seconds to fall back into view before it is freed. 0 = free it right away.
+@export var fall_back_time: float = 4.0
+
 var broken: bool = false
 
 func _ready() -> void:
 	# Free the target once it leaves the screen (only fires after it was on screen).
 	var notifier := get_node_or_null("VisibleOnScreenNotifier2D") as VisibleOnScreenNotifier2D
 	if notifier:
-		notifier.screen_exited.connect(queue_free)
+		notifier.screen_exited.connect(_on_screen_exited.bind(notifier))
+
+func _on_screen_exited(notifier: VisibleOnScreenNotifier2D) -> void:
+	if fall_back_time > 0.0 and gravity_scale > 0.0 and global_position.y < Main.PLAYFIELD.position.y:
+		# Thrown over the top: wait for it to fall back in. If it lands outside the screen
+		# (e.g. it flew past a side while up there), it is freed when the time runs out.
+		get_tree().create_timer(fall_back_time, false).timeout.connect(_free_if_off_screen.bind(notifier))
+		return
+	queue_free()
+
+func _free_if_off_screen(notifier: VisibleOnScreenNotifier2D) -> void:
+	if not is_instance_valid(notifier) or not notifier.is_on_screen():
+		queue_free()
 
 ## Called by TargetManager right after the target is placed at its spawn point.
 ## toward_center is +1 when spawned on the left edge, -1 on the right edge.
