@@ -11,7 +11,11 @@ signal intro_confirmed
 @export var time_pulse_scale: float = 1.4
 @export var time_pulse_time: float = 0.3
 
+## Seconds a mid-level callout ("Passed!") stays before fading.
+@export var callout_time: float = 1.0
+
 var _time_pulse: Tween
+var _center_flash: Tween
 
 @onready var score_label: Label = $ScoreLabel
 @onready var time_label: Label = $TimeLabel
@@ -49,8 +53,16 @@ func pulse_time() -> void:
 	_time_pulse.tween_property(time_label, "scale", Vector2.ONE, time_pulse_time) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
-func set_score(score: int, to_pass: int) -> void:
-	score_label.text = "Score: %d (pass %d)" % [score, to_pass]
+## stars_at = score needed for 1, 2 and 3 stars. Shows the next goal still ahead.
+func set_score(score: int, stars_at: Vector3i) -> void:
+	if score < stars_at.x:
+		score_label.text = "Score: %d / %d to pass" % [score, stars_at.x]
+	elif score < stars_at.y:
+		score_label.text = "Score: %d / %d for 2 stars" % [score, stars_at.y]
+	elif score < stars_at.z:
+		score_label.text = "Score: %d / %d for 3 stars" % [score, stars_at.z]
+	else:
+		score_label.text = "Score: %d (3 stars)" % score
 
 func set_weapons(guns: Array[Gun], active: Gun) -> void:
 	var lines: PackedStringArray = []
@@ -88,8 +100,29 @@ func show_intro(level: LevelData) -> void:
 	intro_panel.show()
 
 func show_center_text(text: String) -> void:
+	_stop_center_flash()
 	center_label.text = text
 	center_label.show()
 
+## Shows text in the centre with a pop, then fades it out (mid-level callouts).
+func flash_center_text(text: String) -> void:
+	show_center_text(text)
+	center_label.pivot_offset = center_label.size / 2.0
+	center_label.scale = Vector2.ONE * time_pulse_scale
+	_center_flash = create_tween()
+	_center_flash.tween_property(center_label, "scale", Vector2.ONE, time_pulse_time) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_center_flash.tween_interval(callout_time)
+	_center_flash.tween_property(center_label, "modulate:a", 0.0, 0.3)
+	_center_flash.tween_callback(hide_center_text)
+
 func hide_center_text() -> void:
+	_stop_center_flash()
 	center_label.hide()
+
+## Ends a running flash and restores the label, so later text (e.g. "Time!") shows normally.
+func _stop_center_flash() -> void:
+	if _center_flash and _center_flash.is_valid():
+		_center_flash.kill()
+	center_label.scale = Vector2.ONE
+	center_label.modulate.a = 1.0

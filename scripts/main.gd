@@ -16,6 +16,10 @@ const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 @export var warning_seconds: int = 5
 ## Tick for the last seconds. Unset = countdown_sound.
 @export var warning_sound: AudioStream
+## Played when the score reaches the pass mark, 2 stars or 3 stars.
+@export var star_sound: AudioStream
+## Callouts for reaching 1, 2 and 3 stars mid-level. Empty = no callout for that star.
+@export var star_callouts: Array[String] = ["Passed!", "2 stars!", "3 stars!"]
 
 @onready var tooltip_label: Label = $TooltipLabel
 @onready var background: TextureRect = $Background
@@ -40,6 +44,8 @@ var hits: int = 0
 var reload_times: Array[float] = []
 var initial_background_center: Vector2
 var _last_warned_second: int = -1
+## Stars already announced this level.
+var _stars_reached: int = 0
 
 func _ready() -> void:
 	for node in get_tree().get_nodes_in_group("interactables"):
@@ -70,7 +76,7 @@ func _ready() -> void:
 	weapon_manager.set_allowed_weapons(level.weapon_ids)
 	target_manager.configure(level)
 
-	hud.set_score(score, level.hits_for_stars.x)
+	hud.set_score(score, level.hits_for_stars)
 	hud.set_time(level.time_limit)
 	hud.show_intro(level)
 
@@ -92,7 +98,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			level_timer.start(level_timer.time_left + 30.0)
 		elif event.keycode == KEY_F10:
 			score = maxi(score, level.hits_for_stars.x)
-			hud.set_score(score, level.hits_for_stars.x)
+			hud.set_score(score, level.hits_for_stars)
 			level_timer.stop()
 			_on_time_up()
 
@@ -170,7 +176,22 @@ func _on_shot_resolved(hit_count: int, kills: Array[Vector2]) -> void:
 	for at in kills:
 		score += each
 		hud.show_hit_popup("+%d%s" % [each, tag], at)
-	hud.set_score(score, level.hits_for_stars.x)
+	hud.set_score(score, level.hits_for_stars)
+	_announce_stars()
+
+## Calls out the highest star the score has just reached (one callout if a shot jumps two).
+func _announce_stars() -> void:
+	var stars := 0
+	for threshold in [level.hits_for_stars.x, level.hits_for_stars.y, level.hits_for_stars.z]:
+		if score >= threshold:
+			stars += 1
+	if stars <= _stars_reached:
+		return
+	_stars_reached = stars
+	var text: String = star_callouts[stars - 1] if stars <= star_callouts.size() else ""
+	if not text.is_empty():
+		hud.flash_center_text(text)
+	_play_sfx(star_sound)
 
 func _on_reload_completed(duration: float) -> void:
 	if state == State.PLAYING:
