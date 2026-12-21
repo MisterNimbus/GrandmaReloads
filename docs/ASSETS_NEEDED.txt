@@ -39,12 +39,10 @@ assets/sprites/minigames/shotgun/shell_box.png    | 256x128 | Open box/pouch of 
 assets/sprites/minigames/smoke_puff.png           | 16x16   | Soft smoke puff particle (set as texture on the Smoke node in scenes/items/ejected_shotgun_shell_*.tscn) | default square particles
 
 --- REVOLVER RELOAD MINIGAME ---
-assets/sprites/minigames/revolver/cylinder_open.png | 384x384 | Revolver cylinder swung out, front view, 6 empty chambers | ColorRect
-assets/sprites/minigames/revolver/cartridge.png     | 24x64   | Single revolver cartridge (draggable) | ColorRect
-assets/sprites/minigames/revolver/cartridge_tray.png | 256x128 | Tray/pile of cartridges that spawns cartridges | ColorRect
-
-assets/sprites/minigames/revolver/gun_frame.png      | 512x384 | Revolver side view with the cylinder window empty/closed (GunVisual) | PlaceholderGun2.png
-assets/sprites/minigames/revolver/spent_casing.png   | 24x64   | Fired brass casing falling out (spent_round_texture) | MusketBullet.png
+DONE: assets/sprites/Revolver/reload/*.png - one 2048x832 sheet per Aseprite layer (4 poses side by side), exported from
+      assets/sprites/Revolver/Revolver-Split.aseprite with the command in Revolver-Godot-Handoff.md (output folder: reload).
+      Covers the gun, cylinder, cartridge and spent casing. Draw order and hole positions are in scripts/revolver_rig.gd.
+assets/sprites/minigames/revolver/cartridge_tray.png | 256x128 | Tray/pile of cartridges that spawns cartridges | placeholders/target.png
 
 --- UI ---
 assets/ui/menu_background.png   | 1920x1080 | Main menu backdrop | plain default background

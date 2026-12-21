@@ -80,8 +80,10 @@ func filled_count() -> int:
 
 ## Throws the round out of a chamber and marks it EMPTY. Uses the chamber's ejected_round_scene if it has one
 ## (added next to the chamber so it shares its z-order and scale); otherwise spent_round_texture
-## plus an optional generic smoke puff.
-func eject_round(chamber: ChamberZone, velocity: Vector2, smoke: bool) -> void:
+## plus an optional generic smoke puff. offset moves the start point away from the chamber
+## (ejected_round_scene only).
+func eject_round(chamber: ChamberZone, velocity: Vector2, smoke: bool, offset: Vector2 = Vector2.ZERO) -> void:
+	var live := chamber.is_live()
 	chamber.set_state(Gun.Chamber.EMPTY)
 	_update_label()
 	if chamber.get_eject_velocity() != Vector2.ZERO:
@@ -89,7 +91,8 @@ func eject_round(chamber: ChamberZone, velocity: Vector2, smoke: bool) -> void:
 	if chamber.ejected_round_scene:
 		var ejected := chamber.ejected_round_scene.instantiate() as EjectedRound
 		if ejected:
-			ejected.position = chamber.position
+			ejected.position = chamber.position + offset
+			ejected.set_live(live)
 			chamber.get_parent().add_child(ejected)
 			ejected.launch(velocity)
 			return

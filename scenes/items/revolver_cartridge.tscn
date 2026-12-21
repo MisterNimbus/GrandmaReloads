@@ -1,22 +1,41 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/interactableItem.gd" id="1_item"]
-[ext_resource type="Texture2D" path="res://assets/sprites/MusketBullet.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Revolver/reload/shell.png" id="2_shell"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Revolver/reload/bullet.png" id="3_bullet"]
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_item"]
-radius = 14.4
+[sub_resource type="AtlasTexture" id="Atlas_shell"]
+atlas = ExtResource("2_shell")
+region = Rect2(1656, 608, 60, 120)
+
+[sub_resource type="AtlasTexture" id="Atlas_bullet"]
+atlas = ExtResource("3_bullet")
+region = Rect2(1656, 608, 60, 120)
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_item"]
+radius = 30.0
+height = 142.0
 
 [node name="Cartridge" type="RigidBody2D"]
+z_index = 10
+texture_filter = 1
 collision_mask = 5
 input_pickable = true
 mass = 0.05
+lock_rotation = true
 script = ExtResource("1_item")
 item_id = "revolver_cartridge"
 hover_name = "Cartridge"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("CircleShape2D_item")
+position = Vector2(0, 55)
+shape = SubResource("CapsuleShape2D_item")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.45, 0.45)
-texture = ExtResource("2_tex")
+position = Vector2(0, 55)
+scale = Vector2(1.25, 1.25)
+texture = SubResource("Atlas_shell")
+
+[node name="Bullet" type="Sprite2D" parent="Sprite2D"]
+show_behind_parent = true
+texture = SubResource("Atlas_bullet")

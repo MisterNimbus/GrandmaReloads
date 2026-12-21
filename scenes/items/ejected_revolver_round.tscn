@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ejected_round.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Revolver/reload/bullet.png" id="2_bullet"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Revolver/reload/shell.png" id="3_shell"]
+
+[sub_resource type="AtlasTexture" id="Atlas_bullet"]
+atlas = ExtResource("2_bullet")
+region = Rect2(1656, 608, 60, 120)
+
+[sub_resource type="AtlasTexture" id="Atlas_shell"]
+atlas = ExtResource("3_shell")
+region = Rect2(1656, 608, 60, 120)
+
+[node name="EjectedRevolverRound" type="Node2D"]
+script = ExtResource("1_script")
+lifetime = 1.5
+spin_range = 4.0
+
+[node name="LiveVisual" type="Sprite2D" parent="."]
+texture = SubResource("Atlas_bullet")
+
+[node name="Shell" type="Sprite2D" parent="."]
+texture = SubResource("Atlas_shell")
