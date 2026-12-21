@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://dayx24ltikgh7"]
+
+[ext_resource type="Script" uid="uid://4komb7nfvd62" path="res://scripts/pause_menu.gd" id="1_pause"]
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=1098138195]
+layer = 10
+script = ExtResource("1_pause")
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1520098669]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=1040503600]
+custom_minimum_size = Vector2(400, 0)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/VBox" unique_id=1943154488]
+layout_mode = 2
+text = "Paused"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="Center/VBox" unique_id=90277135]
+layout_mode = 2
+text = "Resume"
+
+[node name="RestartButton" type="Button" parent="Center/VBox" unique_id=835856130]
+layout_mode = 2
+text = "Restart"
+
+[node name="MenuButton" type="Button" parent="Center/VBox" unique_id=1978687737]
+layout_mode = 2
+text = "Main Menu"

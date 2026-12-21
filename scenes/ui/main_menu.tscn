@@ -1,0 +1,123 @@
+[gd_scene format=3 uid="uid://cl2dojdmsi077"]
+
+[ext_resource type="Script" uid="uid://c265wulmgfy0q" path="res://scripts/main_menu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control" unique_id=580518793]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="TextureRect" parent="." unique_id=1907014214]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Center" type="CenterContainer" parent="." unique_id=1334705346]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=1558890159]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Center/VBox" unique_id=1260092324]
+layout_mode = 2
+text = "Grandma Reloads"
+horizontal_alignment = 1
+
+[node name="Logo" type="TextureRect" parent="Center/VBox" unique_id=933489976]
+layout_mode = 2
+stretch_mode = 5
+
+[node name="PlayButton" type="Button" parent="Center/VBox" unique_id=600361795]
+layout_mode = 2
+text = "Play"
+
+[node name="LevelSelectButton" type="Button" parent="Center/VBox" unique_id=227795347]
+layout_mode = 2
+text = "Level Select"
+
+[node name="ControlsButton" type="Button" parent="Center/VBox" unique_id=1347613593]
+layout_mode = 2
+text = "Controls"
+
+[node name="QuitButton" type="Button" parent="Center/VBox" unique_id=2115948501]
+layout_mode = 2
+text = "Quit"
+
+[node name="LevelSelectPanel" type="PanelContainer" parent="." unique_id=512872032]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -450.0
+offset_right = 500.0
+offset_bottom = 450.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="LevelSelectPanel" unique_id=574480147]
+layout_mode = 2
+alignment = 1
+
+[node name="Header" type="Label" parent="LevelSelectPanel/VBox" unique_id=902515216]
+layout_mode = 2
+text = "Level Select"
+horizontal_alignment = 1
+
+[node name="LevelButtons" type="VBoxContainer" parent="LevelSelectPanel/VBox" unique_id=1725067860]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BackButton" type="Button" parent="LevelSelectPanel/VBox" unique_id=333580229]
+layout_mode = 2
+text = "Back"
+
+[node name="ControlsPanel" type="PanelContainer" parent="." unique_id=1174204377]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -300.0
+offset_right = 450.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="ControlsPanel" unique_id=1262114372]
+layout_mode = 2
+alignment = 1
+
+[node name="Text" type="Label" parent="ControlsPanel/VBox" unique_id=961042649]
+layout_mode = 2
+text = "Left click: shoot / drag items while reloading
+Right click: shotgun right barrel (left click = left barrel)
+While reloading, hold left click on the gun and swipe (on-screen prompts)
+R: reload (R or Esc closes the reload)
+Q / E: switch weapon
+Esc: pause
+Up / Down: tilt the powder horn"
+
+[node name="BackButton" type="Button" parent="ControlsPanel/VBox" unique_id=715489212]
+layout_mode = 2
+text = "Back"

@@ -17,7 +17,10 @@ var hover_scale: Vector2
 
 @onready var sprite: Sprite2D = $Sprite2D 
 
+const GROUP := "interactable_items"
+
 func _ready() -> void:
+	add_to_group(GROUP)
 	original_gravity = gravity_scale
 	original_scale = sprite.scale
 	hover_scale = Vector2(sprite.scale.x * 1.1, sprite.scale.y * 1.1)

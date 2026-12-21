@@ -38,6 +38,9 @@ func _on_item_dropped(item: InteractableItem) -> void:
 
 # Central validation so we don't repeat code for instant vs dropped
 func _try_accept_item(item: InteractableItem) -> void:
+	# Dropped over two zones at once: the first one already took it.
+	if not is_instance_valid(item) or item.is_queued_for_deletion():
+		return
 	if accepted_item_ids.is_empty() or item.item_id in accepted_item_ids:
 		# Passes it to the overridable _can_accept function for complex logic
 		if _can_accept(item):

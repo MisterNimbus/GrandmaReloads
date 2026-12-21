@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="LevelData" format=3 uid="uid://clqpmwryy268"]
+
+[ext_resource type="Script" uid="uid://0ow2wlvrae28" path="res://scripts/level_data.gd" id="1_level"]
+[ext_resource type="Script" uid="uid://0i5lk580vmxo" path="res://scripts/target_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" uid="uid://e3itc5mgm56t" path="res://scenes/bottle.tscn" id="3_bottle"]
+[ext_resource type="PackedScene" uid="uid://bwk8aako4qr4f" path="res://scenes/drone.tscn" id="4_drone"]
+
+[sub_resource type="Resource" id="Resource_bottle"]
+script = ExtResource("2_spawn")
+scene = ExtResource("3_bottle")
+interval = Vector2(0.8, 1.8)
+
+[sub_resource type="Resource" id="Resource_drone"]
+script = ExtResource("2_spawn")
+scene = ExtResource("4_drone")
+interval = Vector2(5, 8)
+property_overrides = {
+"flight_speed": 700.0
+}
+
+[resource]
+script = ExtResource("1_level")
+level_name = "Level 4"
+time_limit = 90.0
+hits_for_stars = Vector3i(14, 19, 25)
+target_accuracy = 0.65
+target_avg_reload_time = 6.0
+target_shots_per_minute = 22.0
+weapon_ids = Array[String](["muzzleloader", "shotgun", "revolver"])
+target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle"), SubResource("Resource_drone")])

@@ -36,7 +36,6 @@ shape = SubResource("WorldBoundaryShape2D_tg8xp")
 
 [node name="LeadBall" parent="." unique_id=1737705226 instance=ExtResource("2_jpnxk")]
 position = Vector2(639, 177)
-hover_name = "Lead Ball"
 
 [node name="LeadBall2" parent="." unique_id=17942678 instance=ExtResource("2_jpnxk")]
 position = Vector2(1681, 277)

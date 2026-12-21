@@ -6,6 +6,20 @@ signal minigame_closed
 
 @onready var tooltip_label: Label = $TooltipLabel
 @export var instruction_label: Label
+## If true, closing early (R / Esc) keeps the rounds_loaded so far.
+@export var partial_reload: bool = false
+
+## Rounds inserted during this session; used for partial reloads.
+var rounds_loaded: int = 0
+
+## Called by WeaponManager right after the minigame is added. Override to show the gun's state.
+func setup(_gun: Gun) -> void:
+	pass
+
+## Chamber-by-chamber result (Gun.Chamber values) applied to the gun when the minigame closes,
+## finished or not. Empty = not used (finish fills the gun; early close uses rounds_loaded).
+func result_chambers() -> Array[int]:
+	return []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS

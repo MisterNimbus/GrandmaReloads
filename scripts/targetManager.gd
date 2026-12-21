@@ -1,82 +1,114 @@
 extends Node2D
+class_name TargetManager
+## Spawns targets from the current level's TargetSpawn list and resolves shots.
+## Contains no per-target-type code: target behaviour lives in each Target's launch().
 
-@onready var left_top_spawn: Marker2D = $LeftTopSpawn
-@onready var left_middle_spawn: Marker2D = $LeftMiddleSpawn
-@onready var left_bottom_spawn: Marker2D = $LeftBottomSpawn
+signal target_destroyed(points: int, at: Vector2)
+## Emitted once per shot with how many targets it destroyed or damaged.
+## Every shot: where it landed (the crosshair when it fired), its spread radius, how many it hit.
+signal shot_landed(at: Vector2, radius: float, hit_count: int)
+## kills = positions of the targets this shot destroyed.
+signal shot_resolved(hit_count: int, kills: Array[Vector2])
 
-@onready var right_top_spawn: Marker2D = $RightTopSpawn
-@onready var right_middle_spawn: Marker2D = $RightMiddleSpawn
-@onready var right_bottom_spawn: Marker2D = $RightBottomSpawn
+## Hit radius for guns without spread.
+const POINT_HIT_RADIUS := 4.0
 
-@onready var spawn_markers = [
-	left_top_spawn, left_middle_spawn, left_bottom_spawn,
-	right_top_spawn, right_middle_spawn, right_bottom_spawn
-]
-
-@onready var bottle_timer: Timer = $Bottle_Timer
-@onready var drone_timer: Timer = $Drone_Timer
-
-@export var bottle_scene: PackedScene
-@export var drone_scene: PackedScene
-
-# Store the base intervals here so they don't shrink when start() overwrites the timer's wait_time
-@export var max_bottle_interval: float = 3.0 
-@export var max_drone_interval: float = 12.0
+var _spawn_markers: Array[Marker2D] = []
+## Timer -> TargetSpawn
+var _timers: Dictionary = {}
+var _resolving_shot: bool = false
+var _shot_kills: Array[Vector2] = []
 
 func _ready() -> void:
-	bottle_timer.start()
-	drone_timer.start()
-	
-func spawn_target(type: Target.TargetType):
-	var spawn_point: Marker2D = spawn_markers.pick_random()
-	
-	if type == Target.TargetType.BOTTLE and bottle_scene:
-		var bottle: Node = bottle_scene.instantiate()
-		add_child(bottle)
-		bottle.global_position = spawn_point.global_position
-		# Fixed direction check to be based on the TargetManager's center
-		var direction := 1.0 if spawn_point.global_position.x < global_position.x else -1.0
-		bottle.throw_bottle(direction)
-	
-	if type == Target.TargetType.DRONE and drone_scene:
-		var drone: Node = drone_scene.instantiate()
-		add_child(drone)
-		drone.global_position = spawn_point.global_position
-		var route: Curve2D = generate_drone_route(spawn_point.position)
-		drone.set_route(route)
-		
-# Hit detection
+	# Every Marker2D child is a spawn point, so more can be added in the editor.
+	for child in get_children():
+		if child is Marker2D:
+			_spawn_markers.append(child)
+
+func configure(level: LevelData) -> void:
+	stop()
+	for timer in _timers:
+		timer.queue_free()
+	_timers.clear()
+	if level == null:
+		return
+	for entry in level.target_spawns:
+		if entry == null or entry.scene == null:
+			continue
+		var timer := Timer.new()
+		timer.one_shot = true
+		add_child(timer)
+		timer.timeout.connect(_on_spawn_timer_timeout.bind(timer))
+		_timers[timer] = entry
+
+func start() -> void:
+	for timer: Timer in _timers:
+		var entry: TargetSpawn = _timers[timer]
+		var delay := entry.first_delay if entry.first_delay > 0.0 else _random_interval(entry)
+		timer.start(delay)
+
+func stop() -> void:
+	for timer: Timer in _timers:
+		timer.stop()
+
+func spawn(entry: TargetSpawn) -> void:
+	if _spawn_markers.is_empty():
+		push_warning("TargetManager has no Marker2D spawn points")
+		return
+	var node := entry.scene.instantiate()
+	var target := node as Target
+	if target == null:
+		push_warning("TargetSpawn scene root must extend Target: " + entry.scene.resource_path)
+		node.queue_free()
+		return
+	for key in entry.property_overrides:
+		target.set(key, entry.property_overrides[key])
+	var spawn_point: Marker2D = _spawn_markers.pick_random()
+	add_child(target)
+	target.global_position = spawn_point.global_position
+	target.destroyed.connect(_on_target_destroyed)
+	var toward_center := 1.0 if spawn_point.global_position.x < Main.PLAYFIELD.get_center().x else -1.0
+	target.launch(spawn_point.global_position, toward_center)
+
+func _on_spawn_timer_timeout(timer: Timer) -> void:
+	var entry: TargetSpawn = _timers.get(timer)
+	if entry == null:
+		return
+	spawn(entry)
+	timer.start(_random_interval(entry))
+
+func _random_interval(entry: TargetSpawn) -> float:
+	return randf_range(entry.interval.x, maxf(entry.interval.x, entry.interval.y))
+
+func _on_target_destroyed(points: int, at: Vector2) -> void:
+	if _resolving_shot:
+		_shot_kills.append(at)
+	target_destroyed.emit(points, at)
+
+# Hit detection: a circle at the crosshair. Spread guns hit every target inside it.
 func _on_weapon_manager_gun_fired(damage: int, spread_radius: float) -> void:
-	# Note: This is currently a pinpoint check. If you want spread_radius to actually
-	# increase the hit area, you should use PhysicsShapeQueryParameters2D with a CircleShape2D!
-	var query := PhysicsPointQueryParameters2D.new()
-	query.position = get_global_mouse_position()
-	
-	var hits := get_world_2d().direct_space_state.intersect_point(query)
-	
-	for result in hits:
+	var circle := CircleShape2D.new()
+	circle.radius = maxf(spread_radius, POINT_HIT_RADIUS)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = circle
+	query.transform = Transform2D(0.0, get_global_mouse_position())
+	query.collide_with_bodies = true
+	query.collide_with_areas = false
+
+	var hit_count := 0
+	_resolving_shot = true
+	_shot_kills = []
+	# A concave target is split into several shapes and can appear once per shape.
+	var already_hit := {}
+	for result in get_world_2d().direct_space_state.intersect_shape(query, 32):
 		var target = result.collider
-		if target.has_method("hit"):
-			target.hit(damage)
-			break # Stops the bullet from piercing multiple targets
-
-func generate_drone_route(start_point: Vector2) -> Curve2D:
-	var rect := Main.PLAYFIELD.grow(-200.0)
-	var waypoint := Vector2(
-		randf_range(rect.position.x, rect.end.x),
-		randf_range(rect.position.y, rect.end.y)
-	)
-	var end_point := Vector2(waypoint.x, Main.PLAYFIELD.size.y * -2)
-	var path := Curve2D.new()
-	path.add_point(start_point)
-	path.add_point(waypoint)
-	path.add_point(end_point)   
-	return path
-
-func _on_bottle_timer_timeout() -> void:
-	spawn_target(Target.TargetType.BOTTLE)
-	bottle_timer.start(randf_range(1.0, max_bottle_interval))
-
-func _on_drone_timer_timeout() -> void:
-	spawn_target(Target.TargetType.DRONE)
-	drone_timer.start(randf_range(8.0, max_drone_interval))
+		if not target is Target or target.broken or already_hit.has(target):
+			continue
+		already_hit[target] = true
+		target.hit(damage)
+		hit_count += 1
+		if spread_radius <= 0.0:
+			break
+	_resolving_shot = false
+	shot_landed.emit(query.transform.origin, spread_radius, hit_count)
+	shot_resolved.emit(hit_count, _shot_kills)

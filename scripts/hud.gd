@@ -1,0 +1,80 @@
+class_name Hud
+extends CanvasLayer
+## All in-level UI. Layout lives in hud.tscn; styling comes from assets/ui/ui_theme.tres.
+
+signal intro_confirmed
+
+## How far "+N" popups rise and how long they last.
+@export var popup_rise: float = 60.0
+@export var popup_time: float = 0.8
+
+@onready var score_label: Label = $ScoreLabel
+@onready var time_label: Label = $TimeLabel
+@onready var weapon_list: Label = $WeaponPanel/WeaponList
+@onready var ammo_label: Label = $WeaponPanel/AmmoLabel
+@onready var reload_prompt: Label = $ReloadPrompt
+@onready var center_label: Label = $CenterLabel
+@onready var intro_panel: Control = $IntroPanel
+@onready var intro_title: Label = $IntroPanel/VBox/Title
+@onready var intro_goal: Label = $IntroPanel/VBox/Goal
+@onready var intro_note: Label = $IntroPanel/VBox/Note
+
+func _ready() -> void:
+	reload_prompt.hide()
+	center_label.hide()
+	intro_panel.hide()
+
+func _input(event: InputEvent) -> void:
+	if intro_panel.visible and event.is_action_pressed("shoot"):
+		get_viewport().set_input_as_handled()
+		intro_panel.hide()
+		intro_confirmed.emit()
+
+func set_time(seconds_left: float) -> void:
+	var total := ceili(maxf(seconds_left, 0.0))
+	time_label.text = "%d:%02d" % [total / 60, total % 60]
+
+func set_score(score: int, to_pass: int) -> void:
+	score_label.text = "Score: %d (pass %d)" % [score, to_pass]
+
+func set_weapons(guns: Array[Gun], active: Gun) -> void:
+	var lines: PackedStringArray = []
+	for gun in guns:
+		lines.append(("> " if gun == active else "   ") + gun.display_name)
+	weapon_list.text = "\n".join(lines)
+
+func set_ammo(current: int, max_ammo: int) -> void:
+	ammo_label.text = "Ammo: %d / %d" % [current, max_ammo]
+	if current > 0:
+		reload_prompt.hide()
+
+func show_reload_prompt() -> void:
+	reload_prompt.show()
+
+func show_hit_popup(text: String, at: Vector2) -> void:
+	var label := Label.new()
+	label.text = text
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+	label.position = at
+	var tween := label.create_tween()
+	tween.set_parallel(true)
+	tween.tween_property(label, "position:y", at.y - popup_rise, popup_time)
+	tween.tween_property(label, "modulate:a", 0.0, popup_time)
+	tween.chain().tween_callback(label.queue_free)
+
+func show_intro(level: LevelData) -> void:
+	intro_title.text = level.level_name
+	intro_goal.text = "Score %d points in %d seconds
+(%d for 2 stars, %d for 3 stars)" % [
+		level.hits_for_stars.x, int(level.time_limit), level.hits_for_stars.y, level.hits_for_stars.z]
+	intro_note.text = level.new_weapon_note
+	intro_note.visible = level.new_weapon_note != ""
+	intro_panel.show()
+
+func show_center_text(text: String) -> void:
+	center_label.text = text
+	center_label.show()
+
+func hide_center_text() -> void:
+	center_label.hide()

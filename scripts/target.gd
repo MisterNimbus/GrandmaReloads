@@ -1,9 +1,52 @@
 class_name Target
 extends RigidBody2D
+## Base for everything the player shoots. To add a new kind of target:
+## make a scene whose root extends Target, override launch() (and _on_destroyed() if the
+## default break isn't wanted), set points/health, then add a TargetSpawn for it to a level.
 
-enum TargetType {BOTTLE, DRONE}
+signal destroyed(points: int, at: Vector2)
 
-var target_type: TargetType
+## Score awarded when destroyed.
+@export var points: int = 10
+## Damage needed to destroy it. Gun damage is 10+, so 1.0 = any hit destroys it.
+@export var health: float = 1.0
+
+var broken: bool = false
+
+func _ready() -> void:
+	# Free the target once it leaves the screen (only fires after it was on screen).
+	var notifier := get_node_or_null("VisibleOnScreenNotifier2D") as VisibleOnScreenNotifier2D
+	if notifier:
+		notifier.screen_exited.connect(queue_free)
+
+## Called by TargetManager right after the target is placed at its spawn point.
+## toward_center is +1 when spawned on the left edge, -1 on the right edge.
+func launch(_spawn_point: Vector2, _toward_center: float) -> void:
+	pass
 
 func hit(damage: float) -> void:
+	if broken:
+		return
+	health -= damage
+	if health > 0.0:
+		return
+	broken = true
 	linear_velocity = Vector2.ZERO
+	destroyed.emit(points, global_position)
+	_on_destroyed()
+
+## Default break: hide the sprite, stop colliding, play BreakParticles, then free.
+## Uses whichever of these optional children exist.
+func _on_destroyed() -> void:
+	var sprite := get_node_or_null("Sprite2D") as CanvasItem
+	if sprite:
+		sprite.hide()
+	for child in get_children():
+		if child is CollisionPolygon2D or child is CollisionShape2D:
+			child.set_deferred("disabled", true)
+	set_deferred("freeze", true)
+	var particles := get_node_or_null("BreakParticles") as GPUParticles2D
+	if particles:
+		particles.emitting = true
+		await particles.finished
+	queue_free()

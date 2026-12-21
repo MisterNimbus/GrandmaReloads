@@ -6,11 +6,14 @@ class_name MuzzleLoader
 @export var muzzle_particles: Array[GPUParticles2D] = []
 
 func _init() -> void:
-	gun_id = "muzzle_loader"
+	display_name = "Muzzleloader"
+	gun_id = "muzzleloader"
 	max_ammo = 1
 	damage = 50
 	fire_delay = 0.1
 	ignition_delay = 0.15 # This creates the classic flintlock delay
+	points_per_target = 2 # Hardest gun to hit with
+	muzzle_distance = 239.0 # Sprite offset 81 + muzzle particles 158
 
 func _ready() -> void:
 	super._ready() # Crucial: Runs the node generation/adoption in the base Gun script!
@@ -19,13 +22,11 @@ func _ready() -> void:
 	fired.connect(_on_fired)
 
 func _on_trigger_pulled() -> void:
-	print("Trigger Pulled! Muzzle particles array size: ", muzzle_particles.size()) # ADD THIS LINE
 	for particle in flash_pan_particles:
 		if is_instance_valid(particle):
 			particle.restart()
 
 func _on_fired(_dmg: int, _spread: float) -> void:
-	print("Gun fired! Muzzle particles array size: ", muzzle_particles.size()) # ADD THIS LINE
 	
 	for particle in muzzle_particles:
 		if is_instance_valid(particle):

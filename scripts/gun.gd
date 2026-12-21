@@ -6,13 +6,32 @@ signal fired(damage: int, spread_radius: float) ## Emitted when the projectile a
 signal out_of_ammo
 signal reload_requested(gun_id: String)
 signal weapon_switched(crosshair: Texture2D)
+signal ammo_changed(current: int, max_ammo: int)
+
+## What is in a chamber/barrel. Firing turns LIVE into SPENT; a reload ejects SPENT (-> EMPTY)
+## and loads EMPTY chambers (-> LIVE).
+enum Chamber { EMPTY, LIVE, SPENT }
 
 @export_category("Gun Stats")
 @export var gun_id: String = "base_gun"
+## Name shown in the HUD.
+@export var display_name: String = "Gun"
 @export var max_ammo: int = 6
 @export var damage: int = 10
 @export var ignition_delay: float = 0.0 ## Set > 0.0 for Muzzleloader delay
 @export var fire_delay: float = 0.5 
+## Radius in pixels around the crosshair that gets hit. 0 = single target.
+@export var spread_radius: float = 0.0
+
+@export_category("Scoring")
+## Points for each target this gun destroys.
+@export var points_per_target: int = 1
+## When one shot destroys 2+ targets, each one's points are multiplied by this (shotgun).
+@export var multi_kill_multiplier: int = 1
+## Combo: hitting shots less than this many seconds apart build a combo; 0 = no combo.
+## Points are multiplied by the combo count (capped at max_combo_multiplier). A miss resets it.
+@export var combo_window: float = 0.0
+@export var max_combo_multiplier: int = 3
 
 @export_category("Recoil")
 @export var recoil_distance: float = 15.0 ## How far back it kicks per shot
@@ -25,6 +44,8 @@ signal weapon_switched(crosshair: Texture2D)
 @export var view_model_left_texture: Texture2D
 @export var view_model_right_texture: Texture2D
 @export var crosshair_texture: Texture2D 
+## Distance from the gun's pivot to the muzzle along the aim (tracers start here).
+@export var muzzle_distance: float = 180.0
 ## Shifts the sprite so it rotates from the stock/grip rather than the center
 @export var sprite_offset: Vector2 = Vector2.ZERO
 
@@ -35,7 +56,9 @@ signal weapon_switched(crosshair: Texture2D)
 @export_category("Reloading")
 @export var reload_minigame_scene: PackedScene
 
-var current_ammo: int
+var current_ammo: int ## Always the number of LIVE chambers
+## One Chamber value per round the gun holds.
+var chambers: Array[int] = []
 var can_shoot: bool = true
 
 var audio_player: AudioStreamPlayer
@@ -45,7 +68,10 @@ var sprite_original_position: Vector2
 var recoil_tween: Tween
 
 func _ready() -> void:
-	current_ammo = max_ammo	
+	chambers.clear()
+	for i in max_ammo:
+		chambers.append(Chamber.LIVE)
+	current_ammo = max_ammo
 	# Safely grab or create the Audio Player
 	audio_player = get_node_or_null("AudioStreamPlayer")
 	if not audio_player:
@@ -82,6 +108,7 @@ func _process(_delta: float) -> void:
 func equip() -> void:
 	show()
 	weapon_switched.emit(crosshair_texture)
+	ammo_changed.emit(current_ammo, max_ammo)
 
 func unequip() -> void:
 	hide()
@@ -98,9 +125,38 @@ func try_fire() -> bool:
 	_fire()
 	return true
 
+## Secondary trigger (right mouse). Guns that don't use it ignore it.
+func try_fire_alt() -> bool:
+	return false
+
+## Copy of the chamber states (Chamber values). Reload minigames read this in setup().
+func chamber_state() -> Array[int]:
+	var state: Array[int] = []
+	state.assign(chambers)
+	return state
+
+## Reload minigames hand back the chambers when they close.
+func set_chamber_state(state: Array[int]) -> void:
+	for i in chambers.size():
+		chambers[i] = state[i] if i < state.size() else Chamber.EMPTY
+	_sync_ammo()
+
+## Marks the round that fires as SPENT. Default: the first LIVE chamber.
+## Override to pick a specific chamber (see Shotgun).
+func _consume_round() -> void:
+	var index := chambers.find(Chamber.LIVE)
+	if index >= 0:
+		chambers[index] = Chamber.SPENT
+	current_ammo = chambers.count(Chamber.LIVE)
+
+func _sync_ammo() -> void:
+	current_ammo = chambers.count(Chamber.LIVE)
+	ammo_changed.emit(current_ammo, max_ammo)
+
 func _fire() -> void:
-	current_ammo -= 1
+	_consume_round()
 	can_shoot = false
+	ammo_changed.emit(current_ammo, max_ammo)
 	
 	# 1. Trigger pull (instant)
 	trigger_pulled.emit()
@@ -111,7 +167,7 @@ func _fire() -> void:
 	
 	# 3. Actual firing
 	_play_sound(shoot_sound)
-	fired.emit(damage, 0.0) 
+	fired.emit(damage, spread_radius)
 	_apply_recoil()
 	
 	# 4. Wait for mechanical cooldown
@@ -150,5 +206,11 @@ func request_reload() -> void:
 	if current_ammo < max_ammo:
 		reload_requested.emit(gun_id)
 
-func complete_reload() -> void:
-	current_ammo = max_ammo
+## amount = -1 fills the gun; otherwise loads that many rounds into non-live chambers, in order.
+func complete_reload(amount: int = -1) -> void:
+	var to_load: int = chambers.size() if amount < 0 else amount
+	for i in chambers.size():
+		if to_load > 0 and chambers[i] != Chamber.LIVE:
+			chambers[i] = Chamber.LIVE
+			to_load -= 1
+	_sync_ammo()

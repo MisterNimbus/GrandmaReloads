@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://da3egi48d5b0g"]
+
+[ext_resource type="Script" uid="uid://rnif0rt5yqw0" path="res://scripts/ejected_round.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://bk6xvt01x2dul" path="res://assets/sprites/Revolver/reload/bullet.png" id="2_bullet"]
+[ext_resource type="Texture2D" uid="uid://c1sm81l01ebv7" path="res://assets/sprites/Revolver/reload/shell.png" id="3_shell"]
+[ext_resource type="Texture2D" uid="uid://6l5nmelpqbcp" path="res://assets/sprites/smoke.png" id="4_smoke"]
+
+[sub_resource type="AtlasTexture" id="Atlas_bullet"]
+atlas = ExtResource("2_bullet")
+region = Rect2(1656, 608, 60, 120)
+
+[sub_resource type="AtlasTexture" id="Atlas_shell"]
+atlas = ExtResource("3_shell")
+region = Rect2(1656, 608, 60, 120)
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+colors = PackedColorArray(1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[node name="EjectedRevolverRound" type="Node2D" unique_id=726417033]
+script = ExtResource("1_script")
+lifetime = 1.5
+spin_range = 4.0
+
+[node name="Smoke" type="CPUParticles2D" parent="."]
+position = Vector2(0, -41)
+emitting = false
+amount = 40
+lifetime = 0.6
+texture = ExtResource("4_smoke")
+emission_shape = 1
+emission_sphere_radius = 6.0
+direction = Vector2(0, -1)
+spread = 30.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 10.0
+initial_velocity_max = 40.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color_ramp = SubResource("Gradient_fade")
+
+[node name="LiveVisual" type="Sprite2D" parent="." unique_id=239140974]
+texture = SubResource("Atlas_bullet")
+
+[node name="Shell" type="Sprite2D" parent="." unique_id=1676327368]
+texture = SubResource("Atlas_shell")

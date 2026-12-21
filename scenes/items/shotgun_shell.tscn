@@ -1,0 +1,34 @@
+[gd_scene format=3 uid="uid://4lkv8wk53g1f"]
+
+[ext_resource type="Script" uid="uid://hgqwinlp0ca8" path="res://scripts/sided_item.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://0khak2ysj2su" path="res://assets/sprites/Shotgun/reload/DoubleBarreledReloadMinigame.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_shell_left"]
+atlas = ExtResource("2_sheet")
+region = Rect2(106, 5788, 45, 64)
+
+[sub_resource type="AtlasTexture" id="Atlas_shell"]
+atlas = ExtResource("2_sheet")
+region = Rect2(338, 5292, 45, 64)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_item"]
+radius = 40.0
+
+[node name="Shell" type="RigidBody2D" unique_id=163515501]
+z_index = 10
+texture_filter = 1
+collision_mask = 5
+input_pickable = true
+mass = 0.05
+script = ExtResource("1_item")
+left_texture = SubResource("Atlas_shell_left")
+right_texture = SubResource("Atlas_shell")
+item_id = "shotgun_shell"
+hover_name = "Shell"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1279231347]
+shape = SubResource("CircleShape2D_item")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=488164829]
+scale = Vector2(2, 2)
+texture = SubResource("Atlas_shell")
