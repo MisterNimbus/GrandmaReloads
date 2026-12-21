@@ -7,6 +7,11 @@ signal intro_confirmed
 ## How far "+N" popups rise and how long they last.
 @export var popup_rise: float = 60.0
 @export var popup_time: float = 0.8
+## Size the timer jumps to on each last-seconds tick before shrinking back.
+@export var time_pulse_scale: float = 1.4
+@export var time_pulse_time: float = 0.3
+
+var _time_pulse: Tween
 
 @onready var score_label: Label = $ScoreLabel
 @onready var time_label: Label = $TimeLabel
@@ -33,6 +38,16 @@ func _input(event: InputEvent) -> void:
 func set_time(seconds_left: float) -> void:
 	var total := ceili(maxf(seconds_left, 0.0))
 	time_label.text = "%d:%02d" % [total / 60, total % 60]
+
+## Briefly enlarges the timer (last-seconds warning).
+func pulse_time() -> void:
+	if _time_pulse and _time_pulse.is_valid():
+		_time_pulse.kill()
+	time_label.pivot_offset = time_label.size / 2.0
+	time_label.scale = Vector2.ONE * time_pulse_scale
+	_time_pulse = create_tween()
+	_time_pulse.tween_property(time_label, "scale", Vector2.ONE, time_pulse_time) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func set_score(score: int, to_pass: int) -> void:
 	score_label.text = "Score: %d (pass %d)" % [score, to_pass]

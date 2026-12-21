@@ -73,7 +73,8 @@ assets/sounds/cylinder-click.wav    | <0.2 s | Turned revolver cylinder clicking
 --- AUDIO: TARGETS & GAME FLOW ---
 assets/sounds/bottle-break.wav  | 0.3-1.0 s | Glass shattering | none
 assets/sounds/drone-hit.wav     | 0.3-1.0 s | Drone hit / sparks / crash | none
-assets/sounds/countdown-beep.wav | 0.1-0.3 s | 3-2-1 tick | none
+assets/sounds/countdown-beep.wav | 0.1-0.3 s | 3-2-1 tick; also ticks in the last 5 seconds unless warning_sound is set | none
+assets/sounds/last-seconds-tick.wav (optional) | 0.1-0.3 s | Clock tick / urgent beep for the last 5 seconds (warning_sound on Main in scenes/main.tscn) | countdown-beep
 assets/sounds/time-up.wav       | 1-2 s | Round-over horn/bell | none
 assets/sounds/level-pass.wav    | 1-3 s | Short victory stinger | none
 assets/sounds/level-fail.wav    | 1-3 s | Short failure stinger | none

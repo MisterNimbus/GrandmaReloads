@@ -12,6 +12,10 @@ const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 @export var time_up_sound: AudioStream
 ## Seconds "Time!" stays on screen before the end screen.
 @export var end_delay: float = 1.5
+## In the last this-many seconds the timer pulses and ticks once per second. 0 = off.
+@export var warning_seconds: int = 5
+## Tick for the last seconds. Unset = countdown_sound.
+@export var warning_sound: AudioStream
 
 @onready var tooltip_label: Label = $TooltipLabel
 @onready var background: TextureRect = $Background
@@ -35,6 +39,7 @@ var shots_fired: int = 0
 var hits: int = 0
 var reload_times: Array[float] = []
 var initial_background_center: Vector2
+var _last_warned_second: int = -1
 
 func _ready() -> void:
 	for node in get_tree().get_nodes_in_group("interactables"):
@@ -73,6 +78,7 @@ func _process(delta: float) -> void:
 	_align_background(delta)
 	if state == State.PLAYING:
 		hud.set_time(level_timer.time_left)
+		_warn_last_seconds()
 
 func _unhandled_input(event: InputEvent) -> void:
 	# Esc with a reload open is consumed by the minigame (it closes instead).
@@ -174,6 +180,15 @@ func _on_weapon_changed(gun: Gun) -> void:
 	hud.set_weapons(weapon_manager.weapons, gun)
 
 # --- Helpers ---
+
+## Once per second in the last warning_seconds: pulse the timer and tick.
+func _warn_last_seconds() -> void:
+	var left := ceili(level_timer.time_left)
+	if left <= 0 or left > warning_seconds or left == _last_warned_second:
+		return
+	_last_warned_second = left
+	hud.pulse_time()
+	_play_sfx(warning_sound if warning_sound else countdown_sound)
 
 func _play_sfx(stream: AudioStream) -> void:
 	if stream:
