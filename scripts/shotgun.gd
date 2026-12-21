@@ -27,7 +27,8 @@ func _try_barrel(index: int) -> bool:
 		return false
 	if chambers[index] != Chamber.LIVE:
 		_play_sound(empty_click_sound)
-		out_of_ammo.emit()
+		if current_ammo <= 0:
+			out_of_ammo.emit() # Only nag about reloading when the other barrel is empty too
 		return false
 	_firing_barrel = index
 	_fire()
