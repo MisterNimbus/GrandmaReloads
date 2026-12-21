@@ -1,9 +1,9 @@
-[gd_resource type="Resource" script_class="LevelData" format=3]
+[gd_resource type="Resource" script_class="LevelData" format=3 uid="uid://vmi5pmwv67fv"]
 
-[ext_resource type="Script" path="res://scripts/level_data.gd" id="1_level"]
-[ext_resource type="Script" path="res://scripts/target_spawn.gd" id="2_spawn"]
-[ext_resource type="PackedScene" path="res://scenes/bottle.tscn" id="3_bottle"]
-[ext_resource type="PackedScene" path="res://scenes/drone.tscn" id="4_drone"]
+[ext_resource type="Script" uid="uid://0ow2wlvrae28" path="res://scripts/level_data.gd" id="1_level"]
+[ext_resource type="Script" uid="uid://0i5lk580vmxo" path="res://scripts/target_spawn.gd" id="2_spawn"]
+[ext_resource type="PackedScene" uid="uid://e3itc5mgm56t" path="res://scenes/bottle.tscn" id="3_bottle"]
+[ext_resource type="PackedScene" uid="uid://bwk8aako4qr4f" path="res://scenes/drone.tscn" id="4_drone"]
 
 [sub_resource type="Resource" id="Resource_bottle"]
 script = ExtResource("2_spawn")
@@ -14,7 +14,9 @@ interval = Vector2(0.6, 1.5)
 script = ExtResource("2_spawn")
 scene = ExtResource("4_drone")
 interval = Vector2(4, 7)
-property_overrides = {"flight_speed": 750.0}
+property_overrides = {
+"flight_speed": 750.0
+}
 
 [resource]
 script = ExtResource("1_level")
@@ -25,5 +27,4 @@ target_accuracy = 0.7
 target_avg_reload_time = 5.0
 target_shots_per_minute = 26.0
 weapon_ids = Array[String](["muzzleloader", "shotgun", "revolver"])
-new_weapon_note = ""
 target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle"), SubResource("Resource_drone")])

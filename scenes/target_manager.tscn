@@ -22,4 +22,3 @@ position = Vector2(2020, 540)
 
 [node name="RightBottomSpawn" type="Marker2D" parent="." unique_id=1451421917]
 position = Vector2(2020, 810)
-

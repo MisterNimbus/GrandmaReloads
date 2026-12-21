@@ -1,18 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://drexajfdjrt2"]
 
-[ext_resource type="Script" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="Script" uid="uid://kurjl48jh7rg" path="res://scripts/hud.gd" id="1_hud"]
 
-[node name="Hud" type="CanvasLayer"]
+[node name="Hud" type="CanvasLayer" unique_id=616513441]
 script = ExtResource("1_hud")
 
-[node name="ScoreLabel" type="Label" parent="."]
+[node name="ScoreLabel" type="Label" parent="." unique_id=1208131503]
 offset_left = 24.0
 offset_top = 16.0
 offset_right = 424.0
 offset_bottom = 60.0
 text = "Score: 0"
 
-[node name="TimeLabel" type="Label" parent="."]
+[node name="TimeLabel" type="Label" parent="." unique_id=829491902]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -24,7 +24,7 @@ grow_horizontal = 2
 text = "0:00"
 horizontal_alignment = 1
 
-[node name="WeaponPanel" type="VBoxContainer" parent="."]
+[node name="WeaponPanel" type="VBoxContainer" parent="." unique_id=1442608209]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -39,14 +39,14 @@ grow_vertical = 0
 mouse_filter = 2
 alignment = 2
 
-[node name="WeaponList" type="Label" parent="WeaponPanel"]
+[node name="WeaponList" type="Label" parent="WeaponPanel" unique_id=1160485904]
 layout_mode = 2
 
-[node name="AmmoLabel" type="Label" parent="WeaponPanel"]
+[node name="AmmoLabel" type="Label" parent="WeaponPanel" unique_id=2054018138]
 layout_mode = 2
 text = "Ammo: 0 / 0"
 
-[node name="ReloadPrompt" type="Label" parent="."]
+[node name="ReloadPrompt" type="Label" parent="." unique_id=63862246]
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -61,7 +61,7 @@ grow_vertical = 0
 text = "Press R to reload"
 horizontal_alignment = 1
 
-[node name="CenterLabel" type="Label" parent="."]
+[node name="CenterLabel" type="Label" parent="." unique_id=1359069275]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -76,7 +76,7 @@ grow_vertical = 2
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="IntroPanel" type="PanelContainer" parent="."]
+[node name="IntroPanel" type="PanelContainer" parent="." unique_id=1371133100]
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -90,24 +90,24 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="VBox" type="VBoxContainer" parent="IntroPanel"]
+[node name="VBox" type="VBoxContainer" parent="IntroPanel" unique_id=1460698695]
 layout_mode = 2
 mouse_filter = 2
 alignment = 1
 
-[node name="Title" type="Label" parent="IntroPanel/VBox"]
+[node name="Title" type="Label" parent="IntroPanel/VBox" unique_id=1804254046]
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="Goal" type="Label" parent="IntroPanel/VBox"]
+[node name="Goal" type="Label" parent="IntroPanel/VBox" unique_id=1122767567]
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="Note" type="Label" parent="IntroPanel/VBox"]
+[node name="Note" type="Label" parent="IntroPanel/VBox" unique_id=1835788330]
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="Hint" type="Label" parent="IntroPanel/VBox"]
+[node name="Hint" type="Label" parent="IntroPanel/VBox" unique_id=1995785932]
 layout_mode = 2
 text = "Click to start"
 horizontal_alignment = 1

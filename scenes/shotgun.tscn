@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dljxtfngl4m5x"]
 
 [ext_resource type="Script" uid="uid://b0q0qovv1svkt" path="res://scripts/shotgun.gd" id="1_voyse"]
-[ext_resource type="Texture2D" path="res://assets/sprites/placeholders/PlaceholderGun1.png" id="2_tex"]
-[ext_resource type="PackedScene" path="res://scenes/shotgun_reload_minigame.tscn" id="3_mg"]
+[ext_resource type="Texture2D" uid="uid://bs2xvqeqnl1lq" path="res://assets/sprites/placeholders/PlaceholderGun1.png" id="2_tex"]
+[ext_resource type="PackedScene" uid="uid://pt3qpm8balym" path="res://scenes/shotgun_reload_minigame.tscn" id="3_mg"]
 
 [node name="Shotgun" type="Node2D" unique_id=1456038327]
 script = ExtResource("1_voyse")

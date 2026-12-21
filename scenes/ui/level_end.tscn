@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://1lx345df5fom"]
 
-[ext_resource type="Script" path="res://scripts/level_end.gd" id="1_end"]
+[ext_resource type="Script" uid="uid://cl601td78jjpr" path="res://scripts/level_end.gd" id="1_end"]
 
-[node name="LevelEnd" type="Control"]
+[node name="LevelEnd" type="Control" unique_id=176151612]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,7 +11,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_end")
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Center" type="CenterContainer" parent="." unique_id=1117579844]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -19,54 +19,54 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="Center"]
+[node name="VBox" type="VBoxContainer" parent="Center" unique_id=1048897329]
 custom_minimum_size = Vector2(1000, 0)
 layout_mode = 2
 
-[node name="Banner" type="TextureRect" parent="Center/VBox"]
+[node name="Banner" type="TextureRect" parent="Center/VBox" unique_id=608492393]
 layout_mode = 2
 stretch_mode = 5
 
-[node name="Title" type="Label" parent="Center/VBox"]
+[node name="Title" type="Label" parent="Center/VBox" unique_id=699541651]
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="Stars" type="Label" parent="Center/VBox"]
+[node name="Stars" type="Label" parent="Center/VBox" unique_id=683498051]
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="StarImages" type="HBoxContainer" parent="Center/VBox"]
+[node name="StarImages" type="HBoxContainer" parent="Center/VBox" unique_id=514338827]
 layout_mode = 2
 alignment = 1
 
-[node name="Targets" type="Label" parent="Center/VBox"]
+[node name="Targets" type="Label" parent="Center/VBox" unique_id=1331356290]
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="Badges" type="VBoxContainer" parent="Center/VBox"]
+[node name="Badges" type="VBoxContainer" parent="Center/VBox" unique_id=253995413]
 layout_mode = 2
 
-[node name="Best" type="Label" parent="Center/VBox"]
+[node name="Best" type="Label" parent="Center/VBox" unique_id=1168811716]
 layout_mode = 2
 horizontal_alignment = 1
 
-[node name="NewBest" type="Label" parent="Center/VBox"]
+[node name="NewBest" type="Label" parent="Center/VBox" unique_id=1355005661]
 layout_mode = 2
 text = "New best!"
 horizontal_alignment = 1
 
-[node name="Buttons" type="HBoxContainer" parent="Center/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="Center/VBox" unique_id=1986501680]
 layout_mode = 2
 alignment = 1
 
-[node name="NextButton" type="Button" parent="Center/VBox/Buttons"]
+[node name="NextButton" type="Button" parent="Center/VBox/Buttons" unique_id=36183809]
 layout_mode = 2
 text = "Next Level"
 
-[node name="RetryButton" type="Button" parent="Center/VBox/Buttons"]
+[node name="RetryButton" type="Button" parent="Center/VBox/Buttons" unique_id=1555563014]
 layout_mode = 2
 text = "Retry"
 
-[node name="MenuButton" type="Button" parent="Center/VBox/Buttons"]
+[node name="MenuButton" type="Button" parent="Center/VBox/Buttons" unique_id=195117507]
 layout_mode = 2
 text = "Main Menu"
