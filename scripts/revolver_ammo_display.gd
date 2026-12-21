@@ -1,8 +1,8 @@
 class_name RevolverAmmoDisplay
 extends AmmoDisplay
 ## The revolver's cylinder seen from behind (the reload art and layering of RevolverRig), with a rim
-## in every loaded hole. The top hole is the one under the hammer. A trigger pull turns the cylinder
-## one hole and only then shows the round that came up as fired (greyed), like the real thing.
+## in every loaded hole. The top hole is the one under the hammer. Cocking turns the cylinder one
+## hole; a trigger pull then greys the round on top once it has fired, like the real thing.
 ## The rims are children of the cylinder, so they turn with it.
 
 ## Seconds the cylinder takes to turn one hole. 0 = jump.

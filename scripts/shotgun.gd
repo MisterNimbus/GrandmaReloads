@@ -11,7 +11,7 @@ func _init() -> void:
 	display_name = "Shotgun"
 	gun_id = "shotgun"
 	max_ammo = 2 # Double barrel
-	damage = 25
+	damage = 10 # Lightest per pellet cloud; it makes up for it with spread
 	fire_delay = 0.3 # Short, so both barrels can go off in quick succession
 	spread_radius = 75.0 # Pixels around the crosshair that take damage
 	multi_kill_multiplier = 2 # Bunched-up targets hit by one shot count double

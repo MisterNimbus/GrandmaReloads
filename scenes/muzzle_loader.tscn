@@ -166,7 +166,6 @@ flash_pan_particles = [NodePath("Sprite2D/triggerParticles"), NodePath("Sprite2D
 muzzle_particles = [NodePath("Sprite2D/MuzzleParticles2"), NodePath("Sprite2D/MuzzleParticles")]
 gun_id = "muzzleloader"
 max_ammo = 1
-damage = 25
 points_per_target = 4
 view_model_straight_texture = ExtResource("3_bobuc")
 view_model_left_texture = ExtResource("4_wje8q")

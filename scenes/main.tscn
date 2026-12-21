@@ -50,13 +50,11 @@ sprite_offset = Vector2(0, 50)
 
 [node name="Revolver" parent="WeaponManager" unique_id=104171618 instance=ExtResource("4_tefeu")]
 gun_id = "revolver"
-damage = 20
 crosshair_texture = ExtResource("10_a8y0u")
 empty_click_sound = ExtResource("6_ya4ey")
 
 [node name="Shotgun" parent="WeaponManager" unique_id=1456038327 instance=ExtResource("5_o6xl0")]
 gun_id = "shotgun"
-damage = 35
 crosshair_texture = ExtResource("12_trceg")
 empty_click_sound = ExtResource("6_ya4ey")
 
