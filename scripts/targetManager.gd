@@ -13,6 +13,10 @@ signal shot_resolved(hit_count: int, kills: Array[Vector2])
 ## Hit radius for guns without spread.
 const POINT_HIT_RADIUS := 4.0
 
+## Each spawn is moved by a random amount up to this many pixels (each way, per axis) from its
+## spawn point, so targets don't always start from the same few spots.
+@export var spawn_jitter: Vector2 = Vector2(0, 120)
+
 var _spawn_markers: Array[Marker2D] = []
 ## Timer -> TargetSpawn
 var _timers: Dictionary = {}
@@ -64,11 +68,13 @@ func spawn(entry: TargetSpawn) -> void:
 	for key in entry.property_overrides:
 		target.set(key, entry.property_overrides[key])
 	var spawn_point: Marker2D = _spawn_markers.pick_random()
+	var at := spawn_point.global_position + Vector2(
+		randf_range(-spawn_jitter.x, spawn_jitter.x), randf_range(-spawn_jitter.y, spawn_jitter.y))
 	add_child(target)
-	target.global_position = spawn_point.global_position
+	target.global_position = at
 	target.destroyed.connect(_on_target_destroyed)
-	var toward_center := 1.0 if spawn_point.global_position.x < Main.PLAYFIELD.get_center().x else -1.0
-	target.launch(spawn_point.global_position, toward_center)
+	var toward_center := 1.0 if at.x < Main.PLAYFIELD.get_center().x else -1.0
+	target.launch(at, toward_center)
 
 func _on_spawn_timer_timeout(timer: Timer) -> void:
 	var entry: TargetSpawn = _timers.get(timer)
