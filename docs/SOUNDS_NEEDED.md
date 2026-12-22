@@ -27,10 +27,10 @@ Packs with several takes are welcome: more takes = less repetitive in game.
 
 | ID | Hook | Length | Should resemble | Variants | Status |
 |---|---|---|---|---|---|
-| shotgun-break-open | `scenes/shotgun_reload_minigame.tscn` → open_sound | 0.3-0.6 s | Shotgun action breaking open | 1-2 | needed |
+| shotgun-break-open | `scenes/shotgun_reload_minigame.tscn` → open_sound | 0.3-0.6 s | Shotgun action breaking open | 1-2 | DONE: `assets/sounds/Shotgun/shotgun-break-open.wav` |
 | shell-eject | `scenes/shotgun_reload_minigame.tscn` → eject_sound | 0.2-0.5 s | Spent shells popping out of the barrels | 1-3 | needed |
 | shell-insert | `scenes/shotgun_reload_minigame.tscn` → insert_sound | 0.2-0.4 s | Shell sliding into a barrel | 2-4 | needed (placeholder: ram-rod-slide-in.mp3) |
-| barrel-close | `scenes/shotgun_reload_minigame.tscn` → finish_sound | 0.3-0.6 s | Shotgun snapping shut | 1-2 | needed (placeholder: pistol-trigger.mp3) |
+| barrel-close | `scenes/shotgun_reload_minigame.tscn` → finish_sound | 0.3-0.6 s | Shotgun snapping shut | 1-2 | DONE: `assets/sounds/Shotgun/barrel-close.wav` |
 | cylinder-swing-out | `scenes/revolver_reload_minigame.tscn` → swing_out_sound | 0.2-0.5 s | Revolver cylinder flicked out | 1-2 | needed |
 | casings-drop | `scenes/revolver_reload_minigame.tscn` → dump_sound | 0.5-1.0 s | Six brass casings clattering onto a table | 1-3 | needed |
 | cartridge-insert | `scenes/revolver_reload_minigame.tscn` → insert_sound | 0.2-0.4 s | Cartridge dropping into a chamber | 2-4 | needed (placeholder: ram-rod-slide-in.mp3) |
