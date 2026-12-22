@@ -45,13 +45,13 @@ Packs with several takes are welcome: more takes = less repetitive in game.
 | drone-hit | `scenes/drone.tscn` → break_sound (destroyed) | 0.3-1.0 s | Drone hit: sparks, crunch, crash | 2-3 | DONE: `assets/sounds/Targets/drone-break.wav` (layered: break04 + .22 ricochet + faint velcro spark) |
 | drone-hum | `scenes/drone.tscn` → hum_sound (loop; pitch follows acceleration) | seamless loop | Small drone motor buzz, a bit annoying | 1 | DONE: `assets/sounds/Targets/drone-hum.wav` (18 s loop) |
 | bottle-throw | `scenes/bottle.tscn` → launch_sound (any Target) | 0.2-0.4 s | Whoosh of a bottle being thrown | 5+ | DONE: `assets/sounds/Targets/bottle-throw0-28.wav` |
-| countdown-beep | `scenes/main.tscn` Main → countdown_sound | 0.1-0.3 s | 3-2-1 tick; also the last-seconds tick unless last-seconds-tick exists | 1 | needed |
-| last-seconds-tick (optional) | `scenes/main.tscn` Main → warning_sound | 0.1-0.3 s | Clock tick / urgent beep for the last 5 seconds | 1 | needed |
-| time-up | `scenes/main.tscn` Main → time_up_sound | 1-2 s | Round-over horn or bell | 1 | needed |
-| star-reached | `scenes/main.tscn` Main → star_sound | 0.3-1 s | Short chime when the score reaches the pass mark / 2 / 3 stars | 1 | needed |
-| level-pass | code needed (end screen) | 1-3 s | Short victory stinger | 1 | needed |
-| level-fail | code needed (end screen) | 1-3 s | Short failure stinger | 1 | needed |
-| ui-click | code needed (menu buttons) | < 0.2 s | Menu button click | 1-3 | needed |
+| countdown-beep | `scenes/main.tscn` Main → countdown_sound (3-2-1) + go_sound (Go!) | 0.1-0.3 s | 3-2-1 tick | 1 | DONE: `assets/sounds/UI/alarm-short.wav` (3-2-1), `assets/sounds/UI/alarm-go.wav` (Go!) |
+| last-seconds-tick | `scenes/main.tscn` Main → warning_loop (loops through the last warning_seconds = 10) | seamless loop | Ticking clock | 1 | DONE: `assets/sounds/UI/clock-ticking-loop.wav` (4 s loop) |
+| time-up | `scenes/main.tscn` Main → time_up_sound | 1-3 s | Alarm clock: 3 short rings, 1 long (. . . -) | 1 | DONE: `assets/sounds/UI/time-up-alarm.wav` (2.8 s) |
+| star-reached | `scenes/main.tscn` Main → star_sound | 0.3-2 s | Short chime when the score reaches the pass mark / 2 / 3 stars | 1 | DONE: `assets/sounds/UI/star-blip.wav` |
+| level-pass | `scenes/ui/level_end.tscn` → pass_sound | 1-3 s | Short victory stinger | 1 | DONE: `assets/sounds/UI/star-blip.wav` (same as star-reached) |
+| level-fail | `scenes/ui/level_end.tscn` → fail_sound | 1-3 s | Short failure stinger | 1 | DONE: `assets/sounds/UI/level-fail.wav` |
+| ui-click | `scripts/game_state.gd` UI_CLICK_SOUND_PATH (every button) | < 0.2 s | Menu button click | 1 | DONE: `assets/sounds/UI/ui-click.wav` (pitch varies a little) |
 
 ## Ambience
 

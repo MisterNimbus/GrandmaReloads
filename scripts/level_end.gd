@@ -8,6 +8,9 @@ extends Control
 @export var star_empty: Texture2D
 ## Opacity of badges that weren't earned.
 @export var unearned_alpha: float = 0.35
+## Played when the screen opens (see docs/SOUNDS_NEEDED.md).
+@export var pass_sound: AudioStream
+@export var fail_sound: AudioStream
 
 @onready var banner: TextureRect = $Center/VBox/Banner
 @onready var title_label: Label = $Center/VBox/Title
@@ -68,9 +71,18 @@ func _ready() -> void:
 	banner.visible = banner.texture != null
 
 	next_button.visible = passed and not is_last
+	_play_result_sound(pass_sound if passed else fail_sound)
 	next_button.pressed.connect(func(): GameState.start_level(GameState.current_level_index + 1))
 	$Center/VBox/Buttons/RetryButton.pressed.connect(func(): GameState.start_level(GameState.current_level_index))
 	$Center/VBox/Buttons/MenuButton.pressed.connect(GameState.go_to_menu)
+
+func _play_result_sound(stream: AudioStream) -> void:
+	if not stream:
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = stream
+	add_child(player)
+	player.play()
 
 func _show_stars(stars: int) -> void:
 	stars_label.text = "%d / 3 stars" % stars

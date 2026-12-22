@@ -8,13 +8,19 @@ enum State { INTRO, COUNTDOWN, PLAYING, ENDED }
 const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 
 ## Optional sounds (see docs/SOUNDS_NEEDED.md).
+## Played on each of 3-2-1.
 @export var countdown_sound: AudioStream
+## Played on "Go!".
+@export var go_sound: AudioStream
 @export var time_up_sound: AudioStream
-## Seconds "Time!" stays on screen before the end screen.
+## Seconds "Time!" stays on screen before the end screen (longer if time_up_sound is longer).
 @export var end_delay: float = 1.5
-## In the last this-many seconds the timer pulses and ticks once per second. 0 = off.
-@export var warning_seconds: int = 5
-## Tick for the last seconds. Unset = countdown_sound.
+## In the last this-many seconds the timer pulses once per second (and the warning sounds play). 0 = off.
+@export var warning_seconds: int = 10
+## Looping sound (a ticking clock) heard through the last warning_seconds; stops at time up.
+## Set, it replaces the once-per-second warning_sound.
+@export var warning_loop: AudioStream
+## Tick once per second in the last seconds, if warning_loop is unset. Unset = countdown_sound.
 @export var warning_sound: AudioStream
 ## Played when the score reaches the pass mark, 2 stars or 3 stars.
 @export var star_sound: AudioStream
@@ -51,6 +57,8 @@ var initial_background_center: Vector2
 var _last_warned_second: int = -1
 ## Stars already announced this level.
 var _stars_reached: int = 0
+## One player per sound (copies of SfxPlayer), so a tick doesn't cut off a star chime.
+var _sfx_players: Dictionary = {} ## AudioStream -> AudioStreamPlayer
 
 func _ready() -> void:
 	for node in get_tree().get_nodes_in_group("interactables"):
@@ -117,6 +125,7 @@ func _start_countdown() -> void:
 		_play_sfx(countdown_sound)
 		await get_tree().create_timer(1.0, false).timeout
 	hud.show_center_text("Go!")
+	_play_sfx(go_sound)
 	_start_playing()
 	await get_tree().create_timer(0.5, false).timeout
 	if state == State.PLAYING:
@@ -137,8 +146,13 @@ func _on_time_up() -> void:
 	target_manager.stop()
 	hud.set_time(0.0)
 	hud.show_center_text("Time!")
+	_stop_sfx(warning_loop)
 	_play_sfx(time_up_sound)
-	await get_tree().create_timer(end_delay, false).timeout
+	# Let the whole time-up sound ring out before the scene changes and cuts it.
+	var delay := end_delay
+	if time_up_sound:
+		delay = maxf(delay, time_up_sound.get_length())
+	await get_tree().create_timer(delay, false).timeout
 	GameState.finish_level(score, shots_fired, hits, reload_times)
 
 # --- Scoring ---
@@ -224,19 +238,39 @@ func _on_weapon_changed(gun: Gun) -> void:
 
 # --- Helpers ---
 
-## Once per second in the last warning_seconds: pulse the timer and tick.
+## Once per second in the last warning_seconds: pulse the timer and tick
+## (or keep warning_loop running through them).
 func _warn_last_seconds() -> void:
 	var left := ceili(level_timer.time_left)
-	if left <= 0 or left > warning_seconds or left == _last_warned_second:
+	if left > warning_seconds:
+		_stop_sfx(warning_loop) # Time added back (F9 debug key)
+		return
+	if left <= 0 or left == _last_warned_second:
 		return
 	_last_warned_second = left
 	hud.pulse_time()
-	_play_sfx(warning_sound if warning_sound else countdown_sound)
+	if warning_loop:
+		if not _sfx_player_for(warning_loop).playing:
+			_play_sfx(warning_loop)
+	else:
+		_play_sfx(warning_sound if warning_sound else countdown_sound)
 
 func _play_sfx(stream: AudioStream) -> void:
 	if stream:
-		sfx_player.stream = stream
-		sfx_player.play()
+		_sfx_player_for(stream).play()
+
+func _stop_sfx(stream: AudioStream) -> void:
+	if stream and _sfx_players.has(stream):
+		_sfx_players[stream].stop()
+
+func _sfx_player_for(stream: AudioStream) -> AudioStreamPlayer:
+	var player: AudioStreamPlayer = _sfx_players.get(stream)
+	if not player:
+		player = sfx_player.duplicate()
+		player.stream = stream
+		add_child(player)
+		_sfx_players[stream] = player
+	return player
 
 func _on_item_hovered(hover_name: String) -> void:
 	tooltip_label.text = hover_name

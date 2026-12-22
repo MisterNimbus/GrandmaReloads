@@ -15,9 +15,19 @@
 [ext_resource type="Script" uid="uid://b3xntyukcftx1" path="res://scripts/shot_feedback.gd" id="32_shotfx"]
 [ext_resource type="Script" uid="uid://duel8l43d1hfl" path="res://scripts/screen_shake.gd" id="33_shake"]
 [ext_resource type="AudioStream" path="res://assets/sounds/Ambience/village-wind-loop.wav" id="34_ambience"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/alarm-short.wav" id="35_countdown"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/alarm-go.wav" id="36_go"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/time-up-alarm.wav" id="37_timeup"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/clock-ticking-loop.wav" id="38_ticking"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/star-blip.wav" id="39_star"]
 
 [node name="Main" type="Node2D" unique_id=770980598]
 script = ExtResource("1_o5qli")
+countdown_sound = ExtResource("35_countdown")
+go_sound = ExtResource("36_go")
+time_up_sound = ExtResource("37_timeup")
+warning_loop = ExtResource("38_ticking")
+star_sound = ExtResource("39_star")
 ambience = ExtResource("34_ambience")
 
 [node name="Background" type="TextureRect" parent="." unique_id=1611286441]

@@ -21,3 +21,8 @@ Dron by monosfera -- https://freesound.org/s/569665/ -- License: unknown, please
 Break04 by johnny97 -- https://freesound.org/s/566453/ -- License: unknown, please fill in (layer of Targets/drone-break.wav)
 22 caliber with ricochet by c-v -- https://freesound.org/s/523403/ -- License: unknown, please fill in (layer of Targets/drone-break.wav)
 Velcro tape spark by bolkmar -- https://freesound.org/s/503475/ -- License: unknown, please fill in (faint layer of Targets/drone-break.wav)
+Alarm clock by zyrytsounds -- https://freesound.org/s/219242/ -- License: unknown, please fill in (rings -> UI/alarm-short.wav, UI/alarm-go.wav, UI/time-up-alarm.wav)
+Mechanical alarm clock is ticking (slava) by st303 -- https://freesound.org/s/171043/ -- License: unknown, please fill in (23.2-27.2 s looped -> UI/clock-ticking-loop.wav)
+Positive blip effect by cogfirestudios -- https://freesound.org/s/531512/ -- License: unknown, please fill in (-> UI/star-blip.wav)
+SFX wrong generic by mihacappy -- https://freesound.org/s/844147/ -- License: unknown, please fill in (-> UI/level-fail.wav)
+Keyboard click by jvelezjr -- https://freesound.org/s/712611/ -- License: unknown, please fill in (-> UI/ui-click.wav)

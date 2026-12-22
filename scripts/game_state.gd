@@ -37,6 +37,11 @@ const AMBIENCE_FADE := 1.5
 var _ambience_player: AudioStreamPlayer
 var _ambience_tween: Tween
 
+## Click for every button in the game (any BaseButton, menus included). Played from here so a
+## button that changes the scene doesn't cut its own click off.
+const UI_CLICK_SOUND_PATH := "res://assets/sounds/UI/ui-click.wav"
+var _ui_click_player: AudioStreamPlayer
+
 func _ready() -> void:
 	for path in LEVEL_PATHS:
 		var level := load(path) as LevelData
@@ -49,6 +54,20 @@ func _ready() -> void:
 	_ambience_player.name = "Ambience"
 	_ambience_player.process_mode = Node.PROCESS_MODE_ALWAYS # Pausing doesn't cut it off
 	add_child(_ambience_player)
+	_ui_click_player = AudioStreamPlayer.new()
+	_ui_click_player.name = "UiClick"
+	_ui_click_player.process_mode = Node.PROCESS_MODE_ALWAYS # Pause menu buttons click too
+	_ui_click_player.stream = load(UI_CLICK_SOUND_PATH)
+	add_child(_ui_click_player)
+	get_tree().node_added.connect(_on_node_added)
+
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton:
+		node.pressed.connect(_play_ui_click)
+
+func _play_ui_click() -> void:
+	_ui_click_player.pitch_scale = randf_range(0.97, 1.03)
+	_ui_click_player.play()
 
 ## Fades in a looping background sound (its import must set the loop). Already playing the same
 ## stream: it keeps going, only its volume moves to volume_db. null = fade out.
