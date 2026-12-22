@@ -153,10 +153,16 @@ func _on_ammo_changed(_current: int, _max_ammo: int) -> void:
 func _on_shot_landed(at: Vector2, radius: float, hit_count: int) -> void:
 	shot_feedback.add_shot(at, radius, hit_count > 0, weapon_manager.last_fired_gun)
 
+## Scores the shot, then plays the broken targets' break sounds, pitched up by the combo it built.
+func _on_shot_resolved(hit_count: int, kills: Array[Vector2], broken: Array[Target]) -> void:
+	if state == State.PLAYING:
+		_score_shot(hit_count, kills)
+	for target in broken:
+		if is_instance_valid(target):
+			target.play_break_sound(combo if state == State.PLAYING else 0)
+
 ## Scores one shot using the firing gun's rules: points_per_target, multi-kill and combo.
-func _on_shot_resolved(hit_count: int, kills: Array[Vector2]) -> void:
-	if state != State.PLAYING:
-		return
+func _score_shot(hit_count: int, kills: Array[Vector2]) -> void:
 	if hit_count > 0:
 		hits += 1
 	var gun := weapon_manager.last_fired_gun

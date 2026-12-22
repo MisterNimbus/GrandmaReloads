@@ -5,7 +5,7 @@
 [ext_resource type="AudioStream" path="res://assets/sounds/Targets/bottle-break.wav" id="3_break"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_break"]
-random_pitch = 1.12
+random_pitch = 1.06
 random_volume_offset_db = 1.5
 streams_count = 1
 stream_0/stream = ExtResource("3_break")

@@ -7,8 +7,9 @@ signal target_destroyed(points: int, at: Vector2)
 ## Emitted once per shot with how many targets it destroyed or damaged.
 ## Every shot: where it landed (the crosshair when it fired), its spread radius, how many it hit.
 signal shot_landed(at: Vector2, radius: float, hit_count: int)
-## kills = positions of the targets this shot destroyed.
-signal shot_resolved(hit_count: int, kills: Array[Vector2])
+## kills = positions of the targets this shot destroyed; broken = those targets (still valid this
+## frame, for their break sounds).
+signal shot_resolved(hit_count: int, kills: Array[Vector2], broken: Array[Target])
 
 ## Hit radius for guns without spread.
 const POINT_HIT_RADIUS := 4.0
@@ -104,6 +105,7 @@ func _on_weapon_manager_gun_fired(damage: int, spread_radius: float) -> void:
 	var hit_count := 0
 	_resolving_shot = true
 	_shot_kills = []
+	var broken: Array[Target] = []
 	# A concave target is split into several shapes and can appear once per shape.
 	var already_hit := {}
 	for result in get_world_2d().direct_space_state.intersect_shape(query, 32):
@@ -112,9 +114,11 @@ func _on_weapon_manager_gun_fired(damage: int, spread_radius: float) -> void:
 			continue
 		already_hit[target] = true
 		target.hit(damage)
+		if target.broken:
+			broken.append(target)
 		hit_count += 1
 		if spread_radius <= 0.0:
 			break
 	_resolving_shot = false
 	shot_landed.emit(query.transform.origin, spread_radius, hit_count)
-	shot_resolved.emit(hit_count, _shot_kills)
+	shot_resolved.emit(hit_count, _shot_kills, broken)
