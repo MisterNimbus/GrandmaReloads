@@ -70,7 +70,11 @@ var current_ammo: int ## Always the number of LIVE chambers
 var chambers: Array[int] = []
 var can_shoot: bool = true
 
+## Bus/volume template for the gun's sounds (see _play_sound).
 var audio_player: AudioStreamPlayer
+## How many copies of one sound may ring at once (rapid fire overlapping its own tail).
+const SOUND_POLYPHONY := 4
+var _sound_players: Dictionary = {} ## AudioStream -> AudioStreamPlayer
 var sprite: Sprite2D
 
 var sprite_original_position: Vector2
@@ -216,10 +220,22 @@ func _apply_recoil() -> void:
 	# Tweens automatically queue sequentially, so this waits for Step 1 to finish.
 	recoil_tween.tween_property(sprite, "position", sprite_original_position, recoil_recovery_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+## Each sound gets its own player (made on first use, with audio_player's bus and volume), so a
+## new sound never cuts off one still ringing out: a cock doesn't silence the last shot's echo,
+## and a quick follow-up shot overlaps the previous tail instead of chopping it.
 func _play_sound(stream: AudioStream) -> void:
-	if stream and is_instance_valid(audio_player):
-		audio_player.stream = stream
-		audio_player.play()
+	if not stream or not is_instance_valid(audio_player):
+		return
+	var player: AudioStreamPlayer = _sound_players.get(stream)
+	if not is_instance_valid(player):
+		player = AudioStreamPlayer.new()
+		player.stream = stream
+		player.bus = audio_player.bus
+		player.volume_db = audio_player.volume_db
+		player.max_polyphony = SOUND_POLYPHONY
+		add_child(player)
+		_sound_players[stream] = player
+	player.play()
 
 func request_reload() -> void:
 	if current_ammo < max_ammo:

@@ -9,3 +9,5 @@ aaronsiler_Musket-Battle.wav by aaronsiler -- https://freesound.org/s/128981/ --
 Dust_Rustle.wav by Galbenshire -- https://freesound.org/s/464579/ -- License: Creative Commons 0
 sound tripod opening and situating on tile floor homemade.wav by buzzatsea -- https://freesound.org/s/465358/ -- License: Creative Commons 0
 Saw metal bounce 1 by SamsterBirdies -- https://freesound.org/s/581592/ -- License: Creative Commons 0
+weapon_revolver_shots_stereo.wav by nox_sound -- https://freesound.org/s/541818/ (cut into revolver-fire0-6.wav)
+cock-fire-bleed-effect.mp3 by uhnji -- https://freesound.org/s/623824/ (cock cut into revolver-cock.wav)
