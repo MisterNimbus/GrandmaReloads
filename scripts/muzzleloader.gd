@@ -9,11 +9,12 @@ func _init() -> void:
 	display_name = "Muzzleloader"
 	gun_id = "muzzleloader"
 	max_ammo = 1
-	damage = 50
+	damage = 50 # Hits hardest: muzzleloader > revolver > shotgun
 	fire_delay = 0.1
 	ignition_delay = 0.15 # This creates the classic flintlock delay
 	points_per_target = 2 # Hardest gun to hit with
 	muzzle_distance = 239.0 # Sprite offset 81 + muzzle particles 158
+	screen_shake = 0.6
 
 func _ready() -> void:
 	super._ready() # Crucial: Runs the node generation/adoption in the base Gun script!

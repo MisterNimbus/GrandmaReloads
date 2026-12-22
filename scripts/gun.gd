@@ -38,6 +38,10 @@ enum Chamber { EMPTY, LIVE, SPENT }
 @export var max_recoil_distance: float = 30.0 ## Max accumulation for automatic rapid fire
 @export var recoil_kick_time: float = 0.05 ## How fast it snaps back (usually very quick)
 @export var recoil_recovery_time: float = 0.25 ## How long it takes to settle back to normal
+## Random screen shake added per shot, 0..1 (see ScreenShake on Main). 0 = none.
+@export_range(0.0, 1.0) var screen_shake: float = 0.0
+## Pixels the view jolts down per shot and springs back, like recoil (see ScreenShake). 0 = none.
+@export var screen_kick: float = 0.0
 
 @export_category("Visuals")
 @export var view_model_straight_texture: Texture2D
@@ -56,12 +60,21 @@ enum Chamber { EMPTY, LIVE, SPENT }
 @export_category("Reloading")
 @export var reload_minigame_scene: PackedScene
 
+@export_category("HUD")
+## Shows this gun's rounds in the HUD: a scene whose root extends AmmoDisplay
+## (see scenes/ui/ammo/). Unset = a line of text.
+@export var ammo_display_scene: PackedScene
+
 var current_ammo: int ## Always the number of LIVE chambers
 ## One Chamber value per round the gun holds.
 var chambers: Array[int] = []
 var can_shoot: bool = true
 
+## Bus/volume template for the gun's sounds (see _play_sound).
 var audio_player: AudioStreamPlayer
+## How many copies of one sound may ring at once (rapid fire overlapping its own tail).
+const SOUND_POLYPHONY := 4
+var _sound_players: Dictionary = {} ## AudioStream -> AudioStreamPlayer
 var sprite: Sprite2D
 
 var sprite_original_position: Vector2
@@ -135,6 +148,16 @@ func chamber_state() -> Array[int]:
 	state.assign(chambers)
 	return state
 
+## Chamber states in the order the HUD shows them: the order they fire.
+## Override for guns that fire in another order (see Revolver).
+func display_chambers() -> Array[int]:
+	return chamber_state()
+
+## Index in display_chambers() of the round the next pull fires, or -1 for none
+## (empty, or a trigger per barrel like the Shotgun).
+func next_display_index() -> int:
+	return chambers.find(Chamber.LIVE)
+
 ## Reload minigames hand back the chambers when they close.
 func set_chamber_state(state: Array[int]) -> void:
 	for i in chambers.size():
@@ -163,7 +186,7 @@ func _fire() -> void:
 	
 	# 2. Wait for ignition delay (bypassed if 0.0)
 	if ignition_delay > 0.0:
-		await get_tree().create_timer(ignition_delay).timeout
+		await get_tree().create_timer(ignition_delay, false).timeout
 	
 	# 3. Actual firing
 	_play_sound(shoot_sound)
@@ -171,7 +194,7 @@ func _fire() -> void:
 	_apply_recoil()
 	
 	# 4. Wait for mechanical cooldown
-	await get_tree().create_timer(fire_delay).timeout
+	await get_tree().create_timer(fire_delay, false).timeout
 	can_shoot = true
 
 func _apply_recoil() -> void:
@@ -197,10 +220,22 @@ func _apply_recoil() -> void:
 	# Tweens automatically queue sequentially, so this waits for Step 1 to finish.
 	recoil_tween.tween_property(sprite, "position", sprite_original_position, recoil_recovery_time).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
+## Each sound gets its own player (made on first use, with audio_player's bus and volume), so a
+## new sound never cuts off one still ringing out: a cock doesn't silence the last shot's echo,
+## and a quick follow-up shot overlaps the previous tail instead of chopping it.
 func _play_sound(stream: AudioStream) -> void:
-	if stream and is_instance_valid(audio_player):
-		audio_player.stream = stream
-		audio_player.play()
+	if not stream or not is_instance_valid(audio_player):
+		return
+	var player: AudioStreamPlayer = _sound_players.get(stream)
+	if not is_instance_valid(player):
+		player = AudioStreamPlayer.new()
+		player.stream = stream
+		player.bus = audio_player.bus
+		player.volume_db = audio_player.volume_db
+		player.max_polyphony = SOUND_POLYPHONY
+		add_child(player)
+		_sound_players[stream] = player
+	player.play()
 
 func request_reload() -> void:
 	if current_ammo < max_ammo:

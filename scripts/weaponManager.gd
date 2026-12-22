@@ -22,9 +22,18 @@ signal reload_completed(duration: float) ## Seconds a fully completed reload too
 @export var reload_action: String = "reload"
 @export var next_weapon_action: String = "next_weapon"
 @export var prev_weapon_action: String = "prev_weapon"
+## Number keys 1-9 equip the level's 1st-9th gun directly.
+@export var number_keys_select_weapon: bool = true
+
+## A click made while the gun is still cooling down is kept this many seconds and fired
+## as soon as the gun is ready, so slightly early clicks aren't lost. 0 = off.
+@export var fire_buffer_time: float = 0.12
 
 ## Off during intro/countdown/end; the level controller turns it on.
 var input_enabled: bool = false
+## Buffered trigger: the action ("" = none) and when it was clicked.
+var _buffered_action: String = ""
+var _buffered_msec: int = 0
 
 var active_minigame: ReloadMinigame
 ## The gun behind the latest gun_fired (it can differ from current_gun after a quick switch).
@@ -80,6 +89,18 @@ func set_allowed_weapons(ids: Array[String]) -> void:
 	current_gun = null
 	equip_weapon(0)
 
+func _process(_delta: float) -> void:
+	if _buffered_action.is_empty():
+		return
+	if not input_enabled or not is_instance_valid(current_gun) or is_instance_valid(active_minigame) \
+			or Time.get_ticks_msec() - _buffered_msec > fire_buffer_time * 1000.0:
+		_buffered_action = ""
+		return
+	if current_gun.can_shoot:
+		var action := _buffered_action
+		_buffered_action = ""
+		_pull_trigger(action)
+
 func _input(event: InputEvent) -> void:
 	if not input_enabled or not is_instance_valid(current_gun):
 		return
@@ -87,15 +108,33 @@ func _input(event: InputEvent) -> void:
 		return
 
 	if event.is_action_pressed(shoot_action):
-		current_gun.try_fire()
+		_pull_trigger(shoot_action)
 	elif event.is_action_pressed(shoot_alt_action):
-		current_gun.try_fire_alt()
+		_pull_trigger(shoot_alt_action)
 	elif event.is_action_pressed(reload_action):
 		current_gun.request_reload()
 	elif event.is_action_pressed(next_weapon_action):
 		_switch_weapon(1)
 	elif event.is_action_pressed(prev_weapon_action):
 		_switch_weapon(-1)
+	elif number_keys_select_weapon and event is InputEventKey and event.pressed and not event.echo:
+		# 1..9 pick the Nth gun of this level, in the order the HUD lists them.
+		var slot: int = event.physical_keycode - KEY_1
+		if slot >= 0 and slot < mini(weapons.size(), 9) and slot != active_weapon_index:
+			equip_weapon(slot)
+
+## Fires now, or buffers the click if the gun is still cooling down and has rounds left
+## (an empty gun's click isn't buffered, so a double-click doesn't add a dry click).
+func _pull_trigger(action: String) -> void:
+	if not current_gun.can_shoot:
+		if fire_buffer_time > 0.0 and current_gun.current_ammo > 0:
+			_buffered_action = action
+			_buffered_msec = Time.get_ticks_msec()
+		return
+	if action == shoot_alt_action:
+		current_gun.try_fire_alt()
+	else:
+		current_gun.try_fire()
 
 func _switch_weapon(direction: int) -> void:
 	if weapons.size() <= 1:
@@ -112,6 +151,7 @@ func equip_weapon(index: int) -> void:
 		current_gun.unequip()
 	active_weapon_index = index
 	current_gun = next_gun
+	_buffered_action = "" # A click buffered for the old gun doesn't carry over
 	weapon_changed.emit(current_gun)
 	current_gun.equip()
 
@@ -174,5 +214,7 @@ func _close_minigame(finished: bool) -> void:
 			current_gun.complete_reload(active_minigame.rounds_loaded)
 		if finished:
 			reload_completed.emit((Time.get_ticks_msec() - _reload_started_msec) / 1000.0)
+		# Even if nothing was loaded: the HUD was showing the reload live and goes back to the gun.
+		ammo_changed.emit(current_gun.current_ammo, current_gun.max_ammo)
 	active_minigame.queue_free()
 	active_minigame = null

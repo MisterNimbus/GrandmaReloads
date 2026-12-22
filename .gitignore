@@ -3,3 +3,7 @@
 /android/
 *.tmp
 /build/
+
+# Sound pipeline (tools/audio)
+tools/audio/.venv/
+tools/audio/out/

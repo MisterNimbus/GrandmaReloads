@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://p01tmkkd64bc"
+path="res://.godot/imported/revolver-fire2.wav-6e3dbf2805d2ee544b61fae8bbd31c2c.sample"
+
+[deps]
+
+source_file="res://assets/sounds/Revolver Fire/revolver-fire2.wav"
+dest_files=["res://.godot/imported/revolver-fire2.wav-6e3dbf2805d2ee544b61fae8bbd31c2c.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

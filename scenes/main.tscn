@@ -10,12 +10,25 @@
 [ext_resource type="Texture2D" uid="uid://2c7aagkoedke" path="res://assets/sprites/placeholders/Crosshair2.png" id="10_a8y0u"]
 [ext_resource type="Texture2D" uid="uid://d3rk28oanghj7" path="res://assets/sprites/placeholders/Crosshair0.png" id="12_trceg"]
 [ext_resource type="Texture2D" uid="uid://got676v7pv7o" path="res://assets/sprites/background.png" id="21_yc10j"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="30_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="31_pause"]
+[ext_resource type="PackedScene" uid="uid://drexajfdjrt2" path="res://scenes/ui/hud.tscn" id="30_hud"]
+[ext_resource type="PackedScene" uid="uid://dayx24ltikgh7" path="res://scenes/ui/pause_menu.tscn" id="31_pause"]
 [ext_resource type="Script" uid="uid://b3xntyukcftx1" path="res://scripts/shot_feedback.gd" id="32_shotfx"]
+[ext_resource type="Script" uid="uid://duel8l43d1hfl" path="res://scripts/screen_shake.gd" id="33_shake"]
+[ext_resource type="AudioStream" path="res://assets/sounds/Ambience/village-wind-loop.wav" id="34_ambience"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/alarm-short.wav" id="35_countdown"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/alarm-go.wav" id="36_go"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/time-up-alarm.wav" id="37_timeup"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/clock-ticking-loop.wav" id="38_ticking"]
+[ext_resource type="AudioStream" path="res://assets/sounds/UI/star-blip.wav" id="39_star"]
 
 [node name="Main" type="Node2D" unique_id=770980598]
 script = ExtResource("1_o5qli")
+countdown_sound = ExtResource("35_countdown")
+go_sound = ExtResource("36_go")
+time_up_sound = ExtResource("37_timeup")
+warning_loop = ExtResource("38_ticking")
+star_sound = ExtResource("39_star")
+ambience = ExtResource("34_ambience")
 
 [node name="Background" type="TextureRect" parent="." unique_id=1611286441]
 anchors_preset = 15
@@ -44,17 +57,16 @@ ignition_delay = 0.35
 recoil_distance = 30.0
 max_recoil_distance = 35.0
 recoil_kick_time = 0.7
+screen_shake = 0.345
 sprite_offset = Vector2(0, 50)
 
 [node name="Revolver" parent="WeaponManager" unique_id=104171618 instance=ExtResource("4_tefeu")]
 gun_id = "revolver"
-damage = 20
 crosshair_texture = ExtResource("10_a8y0u")
 empty_click_sound = ExtResource("6_ya4ey")
 
 [node name="Shotgun" parent="WeaponManager" unique_id=1456038327 instance=ExtResource("5_o6xl0")]
 gun_id = "shotgun"
-damage = 35
 crosshair_texture = ExtResource("12_trceg")
 empty_click_sound = ExtResource("6_ya4ey")
 
@@ -70,5 +82,8 @@ one_shot = true
 [node name="Hud" parent="." unique_id=2042507122 instance=ExtResource("30_hud")]
 
 [node name="PauseMenu" parent="." unique_id=72854826 instance=ExtResource("31_pause")]
+
+[node name="ScreenShake" type="Node" parent="." unique_id=689339542]
+script = ExtResource("33_shake")
 
 [connection signal="gun_fired" from="WeaponManager" to="TargetManager" method="_on_weapon_manager_gun_fired"]

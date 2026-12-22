@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/rounds_ammo_display.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://0khak2ysj2su" path="res://assets/sprites/Shotgun/reload/DoubleBarreledReloadMinigame.png" id="2_sheet"]
+
+[sub_resource type="AtlasTexture" id="Atlas_breech"]
+atlas = ExtResource("2_sheet")
+region = Rect2(195, 295, 110, 67)
+
+[sub_resource type="AtlasTexture" id="Atlas_left"]
+atlas = ExtResource("2_sheet")
+region = Rect2(202, 1309, 41, 40)
+
+[sub_resource type="AtlasTexture" id="Atlas_right"]
+atlas = ExtResource("2_sheet")
+region = Rect2(257, 809, 41, 40)
+
+[node name="ShotgunAmmo" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_script")
+background = SubResource("Atlas_breech")
+round_textures = Array[Texture2D]([SubResource("Atlas_left"), SubResource("Atlas_right")])
+round_positions = Array[Vector2]([Vector2(7, 14), Vector2(62, 14)])
+display_scale = 2.0
+smooth = false

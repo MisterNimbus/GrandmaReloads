@@ -1,7 +1,7 @@
 GRANDMA RELOADS - NEEDED ASSETS
 ================================
 Viewport: 1920x1080 (stretch mode canvas_items). Sprites: PNG with transparency.
-Sound effects: WAV, OGG or MP3. Music: OGG (set to loop on import). Godot cannot load FLAC.
+Sounds and music: see docs/SOUNDS_NEEDED.md.
 Dimensions are suggestions sized to match existing assets; any size with the same
 aspect ratio works, since scale is adjustable in the scene.
 Until an asset exists, the game uses the placeholder named in the last column.
@@ -42,14 +42,15 @@ assets/sprites/minigames/smoke_puff.png           | 16x16   | Soft smoke puff pa
 DONE: assets/sprites/Revolver/reload/*.png - one 2048x832 sheet per Aseprite layer (4 poses side by side), exported from
       assets/sprites/Revolver/Revolver-Split.aseprite with the command in Revolver-Godot-Handoff.md (output folder: reload).
       Covers the gun, cylinder, cartridge and spent casing. Draw order and hole positions are in scripts/revolver_rig.gd.
+DONE: assets/sprites/Revolver/Ammo-Cocking-Animation/cocking_indicator.png - 640x64 sheet (10 frames of 64x64), HUD hammer
+      indicator beside the revolver's ammo cylinder (scripts/cocking_indicator.gd). Export command in Revolver-Cocking-Godot-Handoff.md.
 assets/sprites/minigames/revolver/cartridge_tray.png | 256x128 | Tray/pile of cartridges that spawns cartridges | placeholders/target.png
 
 --- UI ---
 assets/ui/menu_background.png   | 1920x1080 | Main menu backdrop | plain default background
 assets/ui/logo.png              | 1024x256  | "Grandma Reloads" title/logo | Label text
-assets/ui/icons/ammo_muzzleloader.png | 32x32 | Ammo pip: lead ball | Label text "1/1"
-assets/ui/icons/ammo_shotgun.png      | 32x32 | Ammo pip: shotgun shell | Label text
-assets/ui/icons/ammo_revolver.png     | 32x32 | Ammo pip: revolver cartridge | Label text
+DONE: HUD ammo displays (scenes/ui/ammo/) reuse existing art: MusketBullet.png (muzzleloader), the shotgun reload sheet
+      (open breech + shell rims) and the revolver reload layers (cylinder + shell_bottom). Fired rounds are greyed in code.
 assets/ui/icons/gun_muzzleloader.png  | 128x64 | HUD weapon-list icon, side silhouette | Label text
 assets/ui/icons/gun_shotgun.png       | 128x64 | HUD weapon-list icon, side silhouette | Label text
 assets/ui/icons/gun_revolver.png      | 128x64 | HUD weapon-list icon, side silhouette | Label text
@@ -57,31 +58,8 @@ assets/ui/banner_passed.png     | 800x200 | End-screen "Level passed" banner | L
 assets/ui/banner_failed.png     | 800x200 | End-screen "Level failed / time's up" banner | Label text
 assets/ui/fonts/ (optional)     | .ttf/.otf | UI font of your choice | Godot default font
 
---- AUDIO: WEAPONS & RELOAD ---
-assets/sounds/shotgun-fire.wav     | 0.8-1.5 s | Shotgun blast | none
-assets/sounds/revolver-fire.wav    | 0.5-1.0 s | Revolver shot | none
-assets/sounds/shell-insert.wav     | 0.2-0.4 s | Shell sliding into a barrel | none
-assets/sounds/barrel-close.wav     | 0.3-0.6 s | Shotgun snapping shut | none
-assets/sounds/cartridge-insert.wav | 0.2-0.4 s | Cartridge dropping into a chamber | none
-assets/sounds/cylinder-close.wav   | 0.3-0.6 s | Revolver cylinder clicking shut | none
-assets/sounds/shotgun-break-open.wav | 0.3-0.6 s | Shotgun action breaking open (open_sound) | none
-assets/sounds/shell-eject.wav       | 0.2-0.5 s | Shells popping out of the barrels (eject_sound) | none
-assets/sounds/cylinder-swing-out.wav | 0.2-0.5 s | Cylinder flicked out (swing_out_sound) | none
-assets/sounds/casings-drop.wav      | 0.5-1.0 s | Six casings clattering out onto a table (dump_sound) | none
-assets/sounds/cylinder-click.wav    | <0.2 s | Turned revolver cylinder clicking into a notch (click_sound) | none
-
---- AUDIO: TARGETS & GAME FLOW ---
-assets/sounds/bottle-break.wav  | 0.3-1.0 s | Glass shattering | none
-assets/sounds/drone-hit.wav     | 0.3-1.0 s | Drone hit / sparks / crash | none
-assets/sounds/countdown-beep.wav | 0.1-0.3 s | 3-2-1 tick | none
-assets/sounds/time-up.wav       | 1-2 s | Round-over horn/bell | none
-assets/sounds/level-pass.wav    | 1-3 s | Short victory stinger | none
-assets/sounds/level-fail.wav    | 1-3 s | Short failure stinger | none
-assets/sounds/ui-click.wav      | <0.2 s | Menu button click | none
-
---- MUSIC (optional) ---
-assets/music/menu.ogg     | 60-120 s loop | Main menu music | none
-assets/music/gameplay.ogg | 60-120 s loop | In-level music, should sit under gunfire | none
+--- AUDIO & MUSIC ---
+See docs/SOUNDS_NEEDED.md (request list) and sound_inbox/README.txt (how to hand sounds over).
 
 --- RATING (stars and badges) ---
 assets/ui/icons/star_filled.png | 128x128 | Earned star (end screen, level select) | text "N / 3 stars"

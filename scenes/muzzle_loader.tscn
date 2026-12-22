@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://ci6rhe1fduwba" path="res://scenes/musket_reload_minigame.tscn" id="15_esyip"]
 [ext_resource type="Texture2D" uid="uid://di4nvfwuvwg2u" path="res://assets/sprites/spark.png" id="16_13323"]
 [ext_resource type="Texture2D" uid="uid://6l5nmelpqbcp" path="res://assets/sprites/smoke.png" id="17_h807p"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ammo/muzzleloader_ammo.tscn" id="90_ammo"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_a8y0u"]
 streams_count = 7
@@ -160,11 +161,11 @@ alpha_curve = SubResource("CurveTexture_jkv2x")
 
 [node name="MuzzleLoader" unique_id=1011224488 node_paths=PackedStringArray("flash_pan_particles", "muzzle_particles") instance=ExtResource("1_7oefl")]
 script = ExtResource("2_jjwa6")
+ammo_display_scene = ExtResource("90_ammo")
 flash_pan_particles = [NodePath("Sprite2D/triggerParticles"), NodePath("Sprite2D/TriggerSmokeParticles")]
 muzzle_particles = [NodePath("Sprite2D/MuzzleParticles2"), NodePath("Sprite2D/MuzzleParticles")]
 gun_id = "muzzleloader"
 max_ammo = 1
-damage = 25
 points_per_target = 4
 view_model_straight_texture = ExtResource("3_bobuc")
 view_model_left_texture = ExtResource("4_wje8q")

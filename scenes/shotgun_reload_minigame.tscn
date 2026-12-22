@@ -8,10 +8,23 @@
 [ext_resource type="Texture2D" uid="uid://0khak2ysj2su" path="res://assets/sprites/Shotgun/reload/DoubleBarreledReloadMinigame.png" id="6_sheet"]
 [ext_resource type="Texture2D" uid="uid://b8knurwug20ci" path="res://assets/sprites/placeholders/target.png" id="8_box"]
 [ext_resource type="AudioStream" uid="uid://5jtjphae8rhk" path="res://assets/sounds/ram-rod-slide-in.mp3" id="9_insert"]
-[ext_resource type="AudioStream" uid="uid://che81y00484fy" path="res://assets/sounds/pistol-trigger.mp3" id="10_finish"]
+[ext_resource type="AudioStream" path="res://assets/sounds/Shotgun/barrel-close.wav" id="10_finish"]
+[ext_resource type="AudioStream" path="res://assets/sounds/Shotgun/shotgun-break-open.wav" id="10_open"]
 [ext_resource type="Script" uid="uid://bihvem4knn0hi" path="res://scripts/swipe_zone.gd" id="11_swipe"]
 [ext_resource type="PackedScene" uid="uid://tpuubtnu1ae4" path="res://scenes/items/ejected_shotgun_shell_left.tscn" id="12_eject_left"]
 [ext_resource type="PackedScene" uid="uid://1kmd87ewg4bv" path="res://scenes/items/ejected_shotgun_shell_right.tscn" id="12_eject_right"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_open"]
+random_pitch = 1.04
+random_volume_offset_db = 1.0
+streams_count = 1
+stream_0/stream = ExtResource("10_open")
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_close"]
+random_pitch = 1.04
+random_volume_offset_db = 1.0
+streams_count = 1
+stream_0/stream = ExtResource("10_finish")
 
 [sub_resource type="AtlasTexture" id="Atlas_straight"]
 atlas = ExtResource("6_sheet")
@@ -84,7 +97,8 @@ stage_shell_left = NodePath("Gun/StageShellLeft")
 stage_shell_right = NodePath("Gun/StageShellRight")
 front_layer = NodePath("Gun/FrontLayer")
 insert_sound = ExtResource("9_insert")
-finish_sound = ExtResource("10_finish")
+finish_sound = SubResource("AudioStreamRandomizer_close")
+open_sound = SubResource("AudioStreamRandomizer_open")
 auto_finish = false
 instruction_label = NodePath("InstructionLabel")
 partial_reload = true

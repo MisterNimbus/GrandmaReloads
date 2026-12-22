@@ -7,11 +7,16 @@ signal target_destroyed(points: int, at: Vector2)
 ## Emitted once per shot with how many targets it destroyed or damaged.
 ## Every shot: where it landed (the crosshair when it fired), its spread radius, how many it hit.
 signal shot_landed(at: Vector2, radius: float, hit_count: int)
-## kills = positions of the targets this shot destroyed.
-signal shot_resolved(hit_count: int, kills: Array[Vector2])
+## kills = positions of the targets this shot destroyed; broken = those targets (still valid this
+## frame, for their break sounds).
+signal shot_resolved(hit_count: int, kills: Array[Vector2], broken: Array[Target])
 
 ## Hit radius for guns without spread.
 const POINT_HIT_RADIUS := 4.0
+
+## Each spawn is moved by a random amount up to this many pixels (each way, per axis) from its
+## spawn point, so targets don't always start from the same few spots.
+@export var spawn_jitter: Vector2 = Vector2(0, 120)
 
 var _spawn_markers: Array[Marker2D] = []
 ## Timer -> TargetSpawn
@@ -64,11 +69,14 @@ func spawn(entry: TargetSpawn) -> void:
 	for key in entry.property_overrides:
 		target.set(key, entry.property_overrides[key])
 	var spawn_point: Marker2D = _spawn_markers.pick_random()
+	var at := spawn_point.global_position + Vector2(
+		randf_range(-spawn_jitter.x, spawn_jitter.x), randf_range(-spawn_jitter.y, spawn_jitter.y))
 	add_child(target)
-	target.global_position = spawn_point.global_position
+	target.global_position = at
 	target.destroyed.connect(_on_target_destroyed)
-	var toward_center := 1.0 if spawn_point.global_position.x < Main.PLAYFIELD.get_center().x else -1.0
-	target.launch(spawn_point.global_position, toward_center)
+	var toward_center := 1.0 if at.x < Main.PLAYFIELD.get_center().x else -1.0
+	target.launch(at, toward_center)
+	target.play_launch_sound()
 
 func _on_spawn_timer_timeout(timer: Timer) -> void:
 	var entry: TargetSpawn = _timers.get(timer)
@@ -98,6 +106,7 @@ func _on_weapon_manager_gun_fired(damage: int, spread_radius: float) -> void:
 	var hit_count := 0
 	_resolving_shot = true
 	_shot_kills = []
+	var broken: Array[Target] = []
 	# A concave target is split into several shapes and can appear once per shape.
 	var already_hit := {}
 	for result in get_world_2d().direct_space_state.intersect_shape(query, 32):
@@ -106,9 +115,11 @@ func _on_weapon_manager_gun_fired(damage: int, spread_radius: float) -> void:
 			continue
 		already_hit[target] = true
 		target.hit(damage)
+		if target.broken:
+			broken.append(target)
 		hit_count += 1
 		if spread_radius <= 0.0:
 			break
 	_resolving_shot = false
 	shot_landed.emit(query.transform.origin, spread_radius, hit_count)
-	shot_resolved.emit(hit_count, _shot_kills)
+	shot_resolved.emit(hit_count, _shot_kills, broken)
