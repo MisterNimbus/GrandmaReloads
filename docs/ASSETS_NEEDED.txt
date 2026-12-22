@@ -42,6 +42,13 @@ DONE: assets/sprites/Revolver/Ammo-Cocking-Animation/cocking_indicator.png - 640
       indicator beside the revolver's ammo cylinder (scripts/cocking_indicator.gd). Export command in Revolver-Cocking-Godot-Handoff.md.
 assets/sprites/minigames/revolver/cartridge_tray.png | 256x128 | Tray/pile of cartridges that spawns cartridges | placeholders/target.png
 
+--- RELOAD HINTS (set on scenes/ui/reload_hint.tscn; tinted by its color) ---
+assets/ui/hints/arrow.png | 260x150 | Bold arrow pointing RIGHT (rotated in code; also shown at 110x80), readable on any background | drawn white arrow
+assets/ui/hints/ring.png  | 512x512 | Circle outline around the item to drag and where it goes (scaled in code) | drawn white ring
+
+--- TUTORIAL (scenes/tutorial.tscn) ---
+assets/sprites/targets/bottle_stand.png | 256x64 | Shelf, fence rail or crate the still bottles stand on (add one under each marker in TargetSpots) | none, bottles float
+
 --- UI ---
 assets/ui/menu_background.png   | 1920x1080 | Main menu backdrop | plain default background
 assets/ui/logo.png              | 1024x256  | "Grandma Reloads" title/logo | Label text

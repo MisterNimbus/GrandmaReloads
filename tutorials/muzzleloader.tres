@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/tutorial_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/tutorial_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+text = "Aim with the mouse and left click to fire. The shot goes off a moment after the click."
+done_on = 0
+count = 1
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+text = "It holds a single shot, so reload after every one. Press R to reload."
+done_on = 1
+count = 1
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+text = "Loaded! Now hit a bottle."
+done_on = 2
+count = 1
+
+[resource]
+script = ExtResource("1_data")
+gun_id = "muzzleloader"
+title = "Muzzleloader"
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])
+reload_texts = {
+"powder": "Drag the powder horn over the muzzle and hold it there. Hold Up to tilt it and pour faster.",
+"ball": "Enough powder. Put the horn aside, then lift the lead ball above the muzzle and drop it in."
+}

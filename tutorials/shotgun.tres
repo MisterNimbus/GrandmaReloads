@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/tutorial_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/tutorial_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+text = "Left click fires the left barrel, right click fires the right barrel. Fire both."
+done_on = 0
+count = 2
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+text = "Press R to reload."
+done_on = 1
+count = 1
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+text = "Loaded! The shot spreads: aim between the two close bottles to hit both at once."
+done_on = 2
+count = 1
+
+[resource]
+script = ExtResource("1_data")
+gun_id = "shotgun"
+title = "Shotgun"
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])
+reload_texts = {
+"open": "Hold left click on the gun and swipe DOWN to break it open.",
+"load": "Drag a shell from the box into each empty barrel. In a hurry you can close it with just one.",
+"close": "Hold left click on the gun and swipe UP to close it."
+}

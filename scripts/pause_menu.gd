@@ -6,7 +6,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	hide()
 	$Center/VBox/ResumeButton.pressed.connect(close)
-	$Center/VBox/RestartButton.pressed.connect(func(): GameState.start_level(GameState.current_level_index))
+	$Center/VBox/RestartButton.pressed.connect(GameState.restart)
 	$Center/VBox/MenuButton.pressed.connect(GameState.go_to_menu)
 
 func _unhandled_input(event: InputEvent) -> void:

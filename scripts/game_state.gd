@@ -12,6 +12,13 @@ const LEVEL_PATHS: Array[String] = [
 	"res://levels/level_04.tres",
 	"res://levels/level_05.tres",
 ]
+const TUTORIAL_SCENE := "res://scenes/tutorial.tscn"
+## One per weapon, in menu order.
+const TUTORIAL_PATHS: Array[String] = [
+	"res://tutorials/muzzleloader.tres",
+	"res://tutorials/shotgun.tres",
+	"res://tutorials/revolver.tres",
+]
 
 ## Soft criteria shown as badges. Key -> display name.
 const BADGES := {
@@ -21,6 +28,9 @@ const BADGES := {
 }
 
 var levels: Array[LevelData] = []
+var tutorials: Array[TutorialData] = []
+## The weapon tutorial being played; null in a level.
+var current_tutorial: TutorialData
 var current_level_index: int = 0
 var unlocked_level_count: int = 1
 ## Filled by finish_level(). Keys: level_index, score, stars, passed, hits_for_stars,
@@ -49,6 +59,12 @@ func _ready() -> void:
 			levels.append(level)
 		else:
 			push_warning("GameState: could not load level " + path)
+	for path in TUTORIAL_PATHS:
+		var tutorial := load(path) as TutorialData
+		if tutorial:
+			tutorials.append(tutorial)
+		else:
+			push_warning("GameState: could not load tutorial " + path)
 	_load()
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.name = "Ambience"
@@ -100,7 +116,27 @@ func current_level() -> LevelData:
 		return null
 	return levels[clampi(current_level_index, 0, levels.size() - 1)]
 
+## A weapon is unlocked once a level that has it can be played.
+func is_weapon_unlocked(gun_id: String) -> bool:
+	for index in mini(unlocked_level_count, levels.size()):
+		if gun_id in levels[index].weapon_ids:
+			return true
+	return false
+
+func start_tutorial(index: int) -> void:
+	current_tutorial = tutorials[index]
+	get_tree().paused = false
+	get_tree().change_scene_to_file(TUTORIAL_SCENE)
+
+## Starts the current level or tutorial again.
+func restart() -> void:
+	if current_tutorial:
+		start_tutorial(tutorials.find(current_tutorial))
+	else:
+		start_level(current_level_index)
+
 func start_level(index: int) -> void:
+	current_tutorial = null
 	current_level_index = clampi(index, 0, levels.size() - 1)
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_SCENE)

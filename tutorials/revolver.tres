@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="TutorialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/tutorial_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://scripts/tutorial_step.gd" id="2_step"]
+
+[sub_resource type="Resource" id="step_1"]
+script = ExtResource("2_step")
+text = "Right click to cock the hammer, then left click to fire. Cock it again before every shot. Fire twice."
+done_on = 0
+count = 2
+
+[sub_resource type="Resource" id="step_2"]
+script = ExtResource("2_step")
+text = "You can reload before it is empty. Press R to reload."
+done_on = 1
+count = 1
+
+[sub_resource type="Resource" id="step_3"]
+script = ExtResource("2_step")
+text = "Loaded! Cock the hammer and hit a bottle."
+done_on = 2
+count = 1
+
+[resource]
+script = ExtResource("1_data")
+gun_id = "revolver"
+title = "Revolver"
+steps = Array[ExtResource("2_step")]([SubResource("step_1"), SubResource("step_2"), SubResource("step_3")])
+reload_texts = {
+"open": "Hold left click on the gun and flick LEFT, fast, to swing the cylinder out.",
+"dump": "Swipe DOWN to tip the rounds out. Unfired rounds fall out too.",
+"raise": "Swipe UP to level the gun again.",
+"load": "Drag cartridges from the box into the empty chambers. In a hurry you can close it before all six are in.",
+"close": "Swipe RIGHT to close the cylinder."
+}

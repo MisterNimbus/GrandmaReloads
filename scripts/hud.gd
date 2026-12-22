@@ -47,6 +47,11 @@ func _input(event: InputEvent) -> void:
 		intro_panel.hide()
 		intro_confirmed.emit()
 
+## For play without a score or a clock (tutorials).
+func hide_score_and_time() -> void:
+	score_label.hide()
+	time_label.hide()
+
 func set_time(seconds_left: float) -> void:
 	var total := ceili(maxf(seconds_left, 0.0))
 	time_label.text = "%d:%02d" % [total / 60, total % 60]

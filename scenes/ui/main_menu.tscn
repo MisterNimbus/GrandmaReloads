@@ -51,6 +51,10 @@ text = "Play"
 layout_mode = 2
 text = "Level Select"
 
+[node name="TutorialButton" type="Button" parent="Center/VBox"]
+layout_mode = 2
+text = "Tutorial"
+
 [node name="ControlsButton" type="Button" parent="Center/VBox" unique_id=1347613593]
 layout_mode = 2
 text = "Controls"
@@ -87,6 +91,37 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="BackButton" type="Button" parent="LevelSelectPanel/VBox" unique_id=333580229]
+layout_mode = 2
+text = "Back"
+
+[node name="TutorialPanel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -300.0
+offset_right = 450.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="TutorialPanel"]
+layout_mode = 2
+alignment = 1
+
+[node name="Header" type="Label" parent="TutorialPanel/VBox"]
+layout_mode = 2
+text = "Tutorial"
+horizontal_alignment = 1
+
+[node name="TutorialButtons" type="VBoxContainer" parent="TutorialPanel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BackButton" type="Button" parent="TutorialPanel/VBox"]
 layout_mode = 2
 text = "Back"
 
