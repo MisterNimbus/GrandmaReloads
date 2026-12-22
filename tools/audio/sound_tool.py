@@ -3,6 +3,8 @@
 Every file it writes: 16-bit WAV, a short fade-in, a fade-out that ends at exactly zero, 20 ms of
 silence after it, peak-normalized (sets of variants share one gain, so their natural loudness
 differences survive). Stereo recordings whose channels are identical are written mono.
+Each write prints the loudest 400 ms in LUFS (perceived loudness); to make sounds from different
+recordings equally loud, cut them once, then again with --loudness set to the quietest LUFS shown.
 
   analyze FILE                  levels, auto-detected sounds, waveform PNG in tools/audio/out/
   split FILE OUT_PREFIX         every detected sound -> OUT_PREFIX0.wav, OUT_PREFIX1.wav, ...
@@ -67,15 +69,41 @@ def shape(x, sr, fade_in_ms, fade_out):
     return x
 
 
-def write(pieces, sr, out_paths, peak_db):
+def loudness_max(x, sr):
+    """Loudest 400 ms window in LUFS (ITU BS.1770 momentary loudness). Mono is measured as played
+    on both speakers, so mono and stereo files compare fairly. None if pyloudnorm is missing."""
+    try:
+        import pyloudnorm
+    except ImportError:
+        return None
+    if x.shape[1] == 1:
+        x = np.repeat(x, 2, axis=1)
+    n, hop = int(0.4 * sr), int(0.1 * sr)
+    if len(x) < n:
+        x = np.r_[x, np.zeros((n - len(x), x.shape[1]))]
+    meter = pyloudnorm.Meter(sr, block_size=0.4)
+    return max(meter.integrated_loudness(x[i:i + n]) for i in range(0, len(x) - n + 1, hop))
+
+
+def write(pieces, sr, out_paths, peak_db, loudness=None):
+    """Default: one gain for all pieces, loudest peak at peak_db. With loudness (LUFS): each piece
+    gets its own gain to reach it, but its peak never goes above peak_db."""
     top = max(np.abs(p).max() for p in pieces) or 1.0
-    gain = 10 ** (peak_db / 20) / top
+    ceiling = 10 ** (peak_db / 20)
     for p, path in zip(pieces, out_paths):
+        gain = ceiling / top
+        note = ""
+        if loudness is not None:
+            gain = 10 ** ((loudness - loudness_max(p, sr)) / 20)
+            if np.abs(p).max() * gain > ceiling:
+                gain = ceiling / np.abs(p).max()
+                note = f"  (capped at {peak_db} dB peak: quieter than {loudness} LUFS)"
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         y = np.r_[p * gain, np.zeros((int(sr * 0.02), p.shape[1]))]
         sf.write(path, y, sr, subtype="PCM_16")
+        lufs = loudness_max(y, sr)
         print(f"wrote {path}  {len(y) / sr:.3f}s  peak {20 * np.log10(np.abs(y).max() + 1e-12):.1f} dB"
-              f"  {'mono' if y.shape[1] == 1 else 'stereo'}")
+              f"  {'' if lufs is None else f'loudness {lufs:.1f} LUFS  '}{'mono' if y.shape[1] == 1 else 'stereo'}{note}")
 
 
 def cmd_analyze(a):
@@ -126,13 +154,13 @@ def cmd_split(a):
     skip = {int(i) for i in a.skip.split(",")} if a.skip else set()
     keep = [(s, e) for i, (s, e) in enumerate(segs) if i not in skip]
     pieces = [shape(data[int(s * sr): int(e * sr)], sr, a.fade_in, a.fade_out) for s, e in keep]
-    write(pieces, sr, [f"{a.out_prefix}{i}.wav" for i in range(len(pieces))], a.peak)
+    write(pieces, sr, [f"{a.out_prefix}{i}.wav" for i in range(len(pieces))], a.peak, a.loudness)
 
 
 def cmd_cut(a):
     data, sr = load(a.file)
     piece = shape(data[int(a.start * sr): int(a.end * sr)], sr, a.fade_in, a.fade_out)
-    write([piece], sr, [a.out], a.peak)
+    write([piece], sr, [a.out], a.peak, a.loudness)
 
 
 def main(argv):
@@ -147,7 +175,8 @@ def main(argv):
     def output(q):
         q.add_argument("--fade-in", type=float, default=3.0, help="ms")
         q.add_argument("--fade-out", type=float, default=None, help="seconds (default min(0.25, 35%% of length))")
-        q.add_argument("--peak", type=float, default=-1.0, help="peak level in dBFS")
+        q.add_argument("--peak", type=float, default=-1.0, help="peak level in dBFS (the ceiling when --loudness is set)")
+        q.add_argument("--loudness", type=float, default=None, help="make each piece this loud (LUFS, loudest 400 ms)")
 
     q = sub.add_parser("analyze")
     q.add_argument("file")

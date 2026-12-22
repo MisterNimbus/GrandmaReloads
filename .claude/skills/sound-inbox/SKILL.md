@@ -44,6 +44,11 @@ For each audio file in `sound_inbox/` (skip README.txt, .gdignore):
    The tool always fades in (3 ms) and fades out to exactly zero, pads 20 ms of silence and
    normalizes to -1 dBFS peak (variants share one gain). Change `--peak` only when the note asks
    for louder/quieter relative to other sounds, or use volume in Godot instead.
+   Takes from different recordings (or "make them equally loud"): peaks don't tell loudness
+   (a clipped recording can be 10 dB louder at the same peak). Every write prints LUFS; cut once,
+   then re-cut all with `--loudness <quietest LUFS>`. Compare with the game's other sounds of the
+   same kind (loudness_max in the tool) so the new ones sit at a sensible level; the revolver shots
+   are about -14.5 LUFS, the shotgun shots -13.8.
 4. **Check**: run `analyze` on each output and read the PNG: one clean sound, nothing from a
    neighbouring sound at the edges, decay reaches silence.
 5. **Wire into Godot** at the hook from SOUNDS_NEEDED.md. Edit the `.tscn` as text:

@@ -20,7 +20,7 @@ Packs with several takes are welcome: more takes = less repetitive in game.
 | revolver-fire | `scenes/revolver.tscn` → shoot_sound | 0.5-1.0 s | Revolver shot | 3+ | DONE: `assets/sounds/Revolver Fire/revolver-fire0-6.wav` |
 | revolver-cock | `scenes/revolver.tscn` → cock_sound | < 0.5 s | Hammer pulled back, cylinder clicks round (right mouse) | 1-3 | DONE: `assets/sounds/Revolver Fire/revolver-cock.wav` |
 | revolver-dry-fire | `scenes/main.tscn` Revolver → empty_click_sound | < 0.2 s | Hammer falling on an empty chamber | 1-3 | needed (placeholder: pistol-trigger.mp3) |
-| shotgun-fire | `scenes/shotgun.tscn` → shoot_sound | 0.8-1.5 s | Double-barrel shotgun blast | 3+ | needed |
+| shotgun-fire | `scenes/shotgun.tscn` → shoot_sound | 0.8-1.5 s | Double-barrel shotgun blast | 3+ | DONE: `assets/sounds/Shotgun/shotgun-fire0-1.wav` (2 takes; more welcome) |
 | shotgun-dry-fire | `scenes/main.tscn` Shotgun → empty_click_sound | < 0.2 s | Shotgun trigger on an empty barrel | 1-3 | needed (placeholder: pistol-trigger.mp3) |
 
 ## Reloading

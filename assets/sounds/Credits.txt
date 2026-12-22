@@ -12,3 +12,5 @@ Saw metal bounce 1 by SamsterBirdies -- https://freesound.org/s/581592/ -- Licen
 weapon_revolver_shots_stereo.wav by nox_sound -- https://freesound.org/s/541818/ (cut into revolver-fire0-6.wav)
 cock-fire-bleed-effect.mp3 by uhnji -- https://freesound.org/s/623824/ (cock cut into revolver-cock.wav)
 Single Barreled Shotgun Loading.wav by sentryx86 -- https://freesound.org/s/52202/ -- License: Creative Commons 0 (cut into Shotgun/shotgun-break-open.wav and Shotgun/barrel-close.wav)
+Shotgun, 12 gage, Winchester pump shotgun, single shot by joseignaciotriay -- https://freesound.org/s/515223/ -- License: unknown, please fill in (cut into Shotgun/shotgun-fire0.wav)
+Shotgun Fire by hyperix6 -- https://freesound.org/s/660299/ -- License: unknown, please fill in (cut into Shotgun/shotgun-fire1.wav)
