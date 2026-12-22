@@ -163,6 +163,7 @@ ammo_display_scene = ExtResource("90_ammo")
 flash_pan_particles = [NodePath("Sprite2D/triggerParticles"), NodePath("Sprite2D/TriggerSmokeParticles")]
 muzzle_particles = [NodePath("Sprite2D/MuzzleParticles2"), NodePath("Sprite2D/MuzzleParticles")]
 gun_id = "muzzleloader"
+display_name = "Muzzleloader"
 max_ammo = 1
 points_per_target = 4
 view_model = ExtResource("3_view")
