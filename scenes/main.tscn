@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://dayx24ltikgh7" path="res://scenes/ui/pause_menu.tscn" id="31_pause"]
 [ext_resource type="Script" uid="uid://b3xntyukcftx1" path="res://scripts/shot_feedback.gd" id="32_shotfx"]
 [ext_resource type="Script" uid="uid://duel8l43d1hfl" path="res://scripts/screen_shake.gd" id="33_shake"]
-[ext_resource type="AudioStream" path="res://assets/sounds/Ambience/village-wind-loop.wav" id="34_ambience"]
+[ext_resource type="AudioStream" uid="uid://2w1c2886mtoq" path="res://assets/sounds/Ambience/village-wind-loop.wav" id="34_ambience"]
 [ext_resource type="AudioStream" path="res://assets/sounds/UI/alarm-short.wav" id="35_countdown"]
 [ext_resource type="AudioStream" path="res://assets/sounds/UI/alarm-go.wav" id="36_go"]
 [ext_resource type="AudioStream" path="res://assets/sounds/UI/time-up-alarm.wav" id="37_timeup"]
@@ -29,6 +29,7 @@ time_up_sound = ExtResource("37_timeup")
 warning_loop = ExtResource("38_ticking")
 star_sound = ExtResource("39_star")
 ambience = ExtResource("34_ambience")
+ambience_volume_db = -11.76
 
 [node name="Background" type="TextureRect" parent="." unique_id=1611286441]
 anchors_preset = 15

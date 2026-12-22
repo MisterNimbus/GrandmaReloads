@@ -2,6 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://2w1c2886mtoq"
+path="res://.godot/imported/village-wind-loop.wav-b26f9df274870337d7aed763e01a4c16.sample"
+
+[deps]
+
+source_file="res://assets/sounds/Ambience/village-wind-loop.wav"
+dest_files=["res://.godot/imported/village-wind-loop.wav-b26f9df274870337d7aed763e01a4c16.sample"]
 
 [params]
 

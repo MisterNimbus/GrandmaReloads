@@ -2,12 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-path="res://.godot/imported/clock-ticking-loop.wav-0.sample"
+uid="uid://dmxenab85qc0q"
+path="res://.godot/imported/clock-ticking-loop.wav-e975ea90b5ed5f801390bbf363df93ca.sample"
 
 [deps]
 
 source_file="res://assets/sounds/UI/clock-ticking-loop.wav"
-dest_files=["res://.godot/imported/clock-ticking-loop.wav-0.sample"]
+dest_files=["res://.godot/imported/clock-ticking-loop.wav-e975ea90b5ed5f801390bbf363df93ca.sample"]
 
 [params]
 

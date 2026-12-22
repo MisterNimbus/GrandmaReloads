@@ -2,8 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
+uid="uid://bg7jd5fhhhmpt"
+path="res://.godot/imported/drone-hum.wav-4e3e5e2f4e92494e9c4cf4c0402712e4.sample"
 
+[deps]
 
+source_file="res://assets/sounds/Targets/drone-hum.wav"
+dest_files=["res://.godot/imported/drone-hum.wav-4e3e5e2f4e92494e9c4cf4c0402712e4.sample"]
 
 [params]
 

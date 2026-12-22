@@ -1,16 +1,33 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cbs5brb0qlnlx"]
 
-[ext_resource type="Script" path="res://scripts/muzzleloader_ammo_display.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dgi2wsa5kxh0e" path="res://scripts/muzzleloader_ammo_display.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://y4d8608e3dn1" path="res://assets/sprites/BlackpowderGranule.png" id="2_grain"]
 [ext_resource type="Texture2D" uid="uid://defv31us232gr" path="res://assets/sprites/MusketBullet.png" id="3_ball"]
 [ext_resource type="Texture2D" uid="uid://6l5nmelpqbcp" path="res://assets/sprites/smoke.png" id="4_smoke"]
+[ext_resource type="Texture2D" uid="uid://udqflrcin4pt" path="res://assets/sprites/Muzzleloader/AmmoDisplay/MuzzleloaderAmmoDisplaySlice.png" id="5_barrel"]
 
-[node name="MuzzleloaderAmmo" type="Control"]
+[node name="MuzzleloaderAmmo" type="Control" unique_id=1970395150]
+custom_minimum_size = Vector2(128, 176)
 clip_contents = true
 layout_mode = 3
 anchors_preset = 0
+offset_right = 128.0
+offset_bottom = 176.0
 mouse_filter = 2
 script = ExtResource("1_script")
+barrel_texture = ExtResource("5_barrel")
 grain_texture = ExtResource("2_grain")
 ball_texture = ExtResource("3_ball")
 smoke_texture = ExtResource("4_smoke")
+grain_scale = 0.975
+grain_jitter = 3.09
+grain_overlap = 0.582
+ball_sink = 2.13
+ball_drop_time = 0.16
+shot_time = 0.08
+burn_time = 0.04
+smoke_amount = 100
+smoke_lifetime = 0.88
+smoke_speed = Vector2(5, 500)
+display_scale = 2.0
+smooth = false

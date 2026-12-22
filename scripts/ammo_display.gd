@@ -1,3 +1,4 @@
+@tool # So displays that preview themselves in the editor (e.g. the muzzleloader) can use the helpers
 class_name AmmoDisplay
 extends Control
 ## Base for a gun's ammo picture in the HUD. Make a scene whose root extends this and assign it to
