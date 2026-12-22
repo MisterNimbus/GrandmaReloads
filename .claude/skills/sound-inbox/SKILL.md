@@ -62,7 +62,14 @@ For each audio file in `sound_inbox/` (skip README.txt, .gdignore):
      `play_sound` in minigames). Gun sounds already get their own player per sound, so they
      overlap instead of cutting each other off; when adding a new player elsewhere, don't reuse one
      player for sounds that can overlap.
-   - Long music: OGG, loop set on import (`.import` → `loop=true`), not cut by this tool.
+   - Loops (ambience, music beds): `sound_tool.py loop <file> <out.wav> --start S --end E
+     --crossfade 3-4 --loudness -30` (integrated LUFS; ambience about -30 sits under the guns).
+     It needs `crossfade` seconds of audio after E (stay clear of a recorder fade-out at the end
+     and of loud one-off events in that stretch) and prints a seam check: the seam jump should be
+     below the typical sample step and the level across the seam close to the whole loop's.
+     Write `<out>.wav.import` BEFORE the wav (copy `assets/sounds/Ambience/village-wind-loop.wav.import`:
+     `edit/loop_mode=2` = Forward) so Godot imports it looping. Level ambience plays through
+     `GameState.play_ambience` (fades in/out, survives scene changes), set on Main's `ambience`.
 6. **Credit**: append a line to `assets/sounds/Credits.txt` from the note's `credit:` (or the
    freesound ID in the file name), plus which game files were cut from it. If the license is
    unknown, say so to the user rather than guessing.

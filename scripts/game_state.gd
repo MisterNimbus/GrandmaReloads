@@ -30,6 +30,13 @@ var last_result: Dictionary = {}
 ## level index -> {"stars": int, "score": int, "badges": {key: bool}}
 var _best: Dictionary = {}
 
+## Seconds the background ambience takes to fade in or out.
+const AMBIENCE_FADE := 1.5
+## Plays the level's background ambience. It lives here, not in the level, so it carries on
+## unbroken through the end screen and retries; it fades out on the way to the menu.
+var _ambience_player: AudioStreamPlayer
+var _ambience_tween: Tween
+
 func _ready() -> void:
 	for path in LEVEL_PATHS:
 		var level := load(path) as LevelData
@@ -38,6 +45,36 @@ func _ready() -> void:
 		else:
 			push_warning("GameState: could not load level " + path)
 	_load()
+	_ambience_player = AudioStreamPlayer.new()
+	_ambience_player.name = "Ambience"
+	_ambience_player.process_mode = Node.PROCESS_MODE_ALWAYS # Pausing doesn't cut it off
+	add_child(_ambience_player)
+
+## Fades in a looping background sound (its import must set the loop). Already playing the same
+## stream: it keeps going, only its volume moves to volume_db. null = fade out.
+func play_ambience(stream: AudioStream, volume_db: float = 0.0) -> void:
+	if stream == null:
+		stop_ambience()
+		return
+	if _ambience_player.stream != stream or not _ambience_player.playing:
+		_ambience_player.stream = stream
+		_ambience_player.volume_linear = 0.0
+		_ambience_player.play()
+	_fade_ambience(db_to_linear(volume_db), false)
+
+## Fades the ambience out and stops it.
+func stop_ambience() -> void:
+	if _ambience_player.playing:
+		_fade_ambience(0.0, true)
+
+func _fade_ambience(to_linear: float, then_stop: bool) -> void:
+	if _ambience_tween and _ambience_tween.is_valid():
+		_ambience_tween.kill()
+	_ambience_tween = _ambience_player.create_tween()
+	_ambience_tween.tween_property(_ambience_player, "volume_linear", to_linear, AMBIENCE_FADE) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if then_stop:
+		_ambience_tween.tween_callback(_ambience_player.stop)
 
 func current_level() -> LevelData:
 	if levels.is_empty():
@@ -117,6 +154,7 @@ func get_best(index: int) -> Dictionary:
 	return {"stars": 0, "score": 0, "badges": {}}
 
 func go_to_menu() -> void:
+	stop_ambience()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
 

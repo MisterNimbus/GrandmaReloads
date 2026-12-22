@@ -20,6 +20,10 @@ const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 @export var star_sound: AudioStream
 ## Callouts for reaching 1, 2 and 3 stars mid-level. Empty = no callout for that star.
 @export var star_callouts: Array[String] = ["Passed!", "2 stars!", "3 stars!"]
+## Looping background sound for the level (fades in; see GameState.play_ambience). Unset = silence.
+@export var ambience: AudioStream
+## Volume of the ambience, in dB (0 = as the file is).
+@export var ambience_volume_db: float = 0.0
 
 @onready var tooltip_label: Label = $TooltipLabel
 @onready var background: TextureRect = $Background
@@ -80,6 +84,7 @@ func _ready() -> void:
 	hud.set_score(score, level.hits_for_stars)
 	hud.set_time(level.time_limit)
 	hud.show_intro(level)
+	GameState.play_ambience(ambience, ambience_volume_db)
 
 func _process(delta: float) -> void:
 	_align_background(delta)

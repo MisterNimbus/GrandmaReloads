@@ -15,3 +15,4 @@ Single Barreled Shotgun Loading.wav by sentryx86 -- https://freesound.org/s/5220
 Shotgun, 12 gage, Winchester pump shotgun, single shot by joseignaciotriay -- https://freesound.org/s/515223/ -- License: unknown, please fill in (cut into Shotgun/shotgun-fire0.wav)
 Shotgun Fire by hyperix6 -- https://freesound.org/s/660299/ -- License: unknown, please fill in (cut into Shotgun/shotgun-fire1.wav)
 Bottle Shattering by spookymodem -- https://freesound.org/s/202093/ -- License: unknown, please fill in (0.322-0.713 s cut into Targets/bottle-break.wav)
+Street Village Ambience on a Summer Windy Day by sounds_from_palestine -- https://freesound.org/s/818390/ -- License: unknown, please fill in (15-97 s made into the seamless loop Ambience/village-wind-loop.wav)

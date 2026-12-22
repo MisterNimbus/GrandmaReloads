@@ -9,6 +9,10 @@ recordings equally loud, cut them once, then again with --loudness set to the qu
   analyze FILE                  levels, auto-detected sounds, waveform PNG in tools/audio/out/
   split FILE OUT_PREFIX         every detected sound -> OUT_PREFIX0.wav, OUT_PREFIX1.wav, ...
   cut FILE OUT --start S --end E   one piece, times in seconds
+  loop FILE OUT --start S --end E  seamless loop (ambience, music beds): no fades; the first
+                                   --crossfade seconds blend in the audio just after E, so the
+                                   last sample flows into the first. Needs E + crossfade <= length.
+                                   Set the loop on import (.import edit/loop_mode=2, Forward).
 
 Run with tools/audio/.venv/Scripts/python (pip install -r tools/audio/requirements.txt).
 """
@@ -106,6 +110,38 @@ def write(pieces, sr, out_paths, peak_db, loudness=None):
               f"  {'' if lufs is None else f'loudness {lufs:.1f} LUFS  '}{'mono' if y.shape[1] == 1 else 'stereo'}{note}")
 
 
+def cmd_loop(a):
+    data, sr = load(a.file)
+    s, e, x = int(a.start * sr), int(a.end * sr), int(a.crossfade * sr)
+    if e + x > len(data):
+        sys.exit(f"need {a.crossfade}s of audio after --end; the file ends at {len(data) / sr:.3f}s")
+    if x > e - s:
+        sys.exit("crossfade is longer than the loop")
+    body = data[s:e].copy()
+    t = np.linspace(0.0, np.pi / 2, x)[:, None]
+    # Equal-power: constant level for uncorrelated material (noise, ambience).
+    body[:x] = data[s:s + x] * np.sin(t) + data[e:e + x] * np.cos(t)
+    gain = 10 ** (a.peak / 20) / (np.abs(body).max() or 1.0)
+    note = ""
+    if a.loudness is not None:
+        import pyloudnorm
+        meas = body if body.shape[1] > 1 else np.repeat(body, 2, axis=1)
+        gain = 10 ** ((a.loudness - pyloudnorm.Meter(sr).integrated_loudness(meas)) / 20)
+        if np.abs(body).max() * gain > 10 ** (a.peak / 20):
+            gain = 10 ** (a.peak / 20) / np.abs(body).max()
+            note = f"  (capped at {a.peak} dB peak)"
+    y = body * gain
+    os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+    sf.write(a.out, y, sr, subtype="PCM_16")
+    step = np.abs(np.diff(y, axis=0)).max(axis=1)
+    seam = np.abs(y[0] - y[-1]).max()
+    print(f"wrote {a.out}  {len(y) / sr:.3f}s loop  peak {20 * np.log10(np.abs(y).max()):.1f} dB{note}")
+    print(f"  seam jump {seam:.5f} vs typical sample step {np.median(step):.5f} (99th pct {np.percentile(step, 99):.5f})")
+    win = int(sr * 2)
+    seam_rms = 20 * np.log10(np.sqrt((np.r_[y[-win:], y[:win]] ** 2).mean()))
+    print(f"  level across the seam (+-2 s) {seam_rms:.1f} dB RMS vs whole loop {20 * np.log10(np.sqrt((y ** 2).mean())):.1f} dB RMS")
+
+
 def cmd_analyze(a):
     data, sr = load(a.file)
     env = envelope_db(data, sr)
@@ -199,6 +235,16 @@ def main(argv):
     q.add_argument("--end", type=float, required=True)
     output(q)
     q.set_defaults(fn=cmd_cut)
+
+    q = sub.add_parser("loop")
+    q.add_argument("file")
+    q.add_argument("out")
+    q.add_argument("--start", type=float, required=True)
+    q.add_argument("--end", type=float, required=True)
+    q.add_argument("--crossfade", type=float, default=3.0, help="seconds blended at the loop point")
+    q.add_argument("--peak", type=float, default=-1.0, help="peak level in dBFS (ceiling with --loudness)")
+    q.add_argument("--loudness", type=float, default=None, help="integrated LUFS of the whole loop")
+    q.set_defaults(fn=cmd_loop)
 
     a = p.parse_args(argv)
     a.fn(a)

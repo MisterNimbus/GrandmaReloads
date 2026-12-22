@@ -51,6 +51,12 @@ Packs with several takes are welcome: more takes = less repetitive in game.
 | level-fail | code needed (end screen) | 1-3 s | Short failure stinger | 1 | needed |
 | ui-click | code needed (menu buttons) | < 0.2 s | Menu button click | 1-3 | needed |
 
+## Ambience
+
+| ID | Hook | Length | Should resemble | Variants | Status |
+|---|---|---|---|---|---|
+| level-ambience | `scenes/main.tscn` Main → ambience (+ ambience_volume_db) | 30 s+ seamless loop | Outdoor background: wind, distant village life | 1 | DONE: `assets/sounds/Ambience/village-wind-loop.wav` (82 s loop) |
+
 ## Music (optional)
 
 | ID | Hook | Length | Should resemble | Variants | Status |
