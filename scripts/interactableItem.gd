@@ -19,6 +19,11 @@ var hover_scale: Vector2
 
 const GROUP := "interactable_items"
 
+## True while the player is dragging any item.
+static func is_any_held(tree: SceneTree) -> bool:
+	return tree.get_nodes_in_group(GROUP).any(
+		func(node: Node) -> bool: return node is InteractableItem and node.is_dragged)
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	original_gravity = gravity_scale

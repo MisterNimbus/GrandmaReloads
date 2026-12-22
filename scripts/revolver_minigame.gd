@@ -15,6 +15,8 @@ enum Step { CLOSED, OUT, DUMPING, EMPTIED, RAISING, HELD, CLOSING }
 @export var flick_speed: float = 1800.0
 ## Let the player turn the open cylinder by dragging on it.
 @export var can_turn_cylinder: bool = false
+## How much faster than a normal swipe hint the arrow for the opening flick moves.
+@export var flick_hint_tempo: float = 2.2
 
 @export_category("Animation")
 ## Seconds the cylinder takes to swing out or in.
@@ -63,11 +65,14 @@ func setup(gun: Gun) -> void:
 	super.setup(gun)
 	_sync_rig()
 	set_chambers_accepting(false)
-	set_prompt("Flick LEFT fast to swing the cylinder out")
+	set_step(&"open")
+	_hint_swipe(Vector2i.LEFT, flick_hint_tempo)
 
 func _on_chamber_filled() -> void:
 	super._on_chamber_filled()
 	_sync_rig()
+	if _step == Step.HELD:
+		_show_held_step()
 	if rig.pose >= RevolverRig.FIRST_EJECT_POSE: # Tipped up: it won't stay in
 		for index in _chambers.size():
 			if _chambers[index].is_live() and not _is_sliding(index):
@@ -124,6 +129,8 @@ func _settle_cylinder() -> void:
 		var to: int = ring[posmod(j + steps, ring.size())]
 		_chambers[to].set_state(old[ring[j]])
 	_sync_rig()
+	if _step == Step.HELD:
+		_show_held_step() # The free chambers moved
 	play_sound(click_sound)
 
 func _mouse() -> Vector2:
@@ -143,7 +150,7 @@ func _on_swiped(direction: Vector2i, speed: float) -> void:
 				if speed >= flick_speed:
 					_swing_out()
 				else:
-					set_prompt("Faster! Flick LEFT to swing the cylinder out")
+					hint.show_cue("Faster!")
 		Step.OUT:
 			if direction == Vector2i.DOWN:
 				_dump()
@@ -167,12 +174,13 @@ func _swing_out() -> void:
 		_on_raised() # Nothing to dump: load straight away
 		return
 	_step = Step.OUT
-	set_prompt("Swipe DOWN to dump the shells")
+	set_step(&"dump")
+	_hint_swipe(Vector2i.DOWN)
 
 func _dump() -> void:
 	_settle_cylinder()
 	_step = Step.DUMPING
-	set_prompt("")
+	hint.clear()
 	_play_poses(range(RevolverRig.POSES), _drop_rounds)
 
 func _drop_rounds() -> void:
@@ -222,7 +230,8 @@ func _release_round(index: int, slide: float, speed: float) -> void:
 
 func _on_dumped() -> void:
 	_step = Step.EMPTIED
-	set_prompt("Swipe UP to hold the cylinder")
+	set_step(&"raise")
+	_hint_swipe(Vector2i.UP)
 	if _raise_queued and _sliding == 0:
 		_raise()
 
@@ -230,7 +239,7 @@ func _raise() -> void:
 	_raise_queued = false
 	_step = Step.RAISING
 	set_chambers_accepting(false)
-	set_prompt("")
+	hint.clear()
 	var back := range(RevolverRig.POSES)
 	back.reverse()
 	_play_poses(back, _on_raised)
@@ -238,14 +247,22 @@ func _raise() -> void:
 func _on_raised() -> void:
 	_step = Step.HELD
 	set_chambers_accepting(true)
-	var turn_hint := " (drag the cylinder to turn it)" if can_turn_cylinder else ""
-	set_prompt("Load rounds%s, then swipe RIGHT to close" % turn_hint)
+	_show_held_step()
+
+## Load while a chamber is free, then close.
+func _show_held_step() -> void:
+	if not show_load_step():
+		set_step(&"close")
+		_hint_swipe(Vector2i.RIGHT)
+
+func _hint_swipe(direction: Vector2i, tempo: float = 1.0) -> void:
+	hint.show_swipe(swipe_zone.global_position, direction, tempo)
 
 func _close() -> void:
 	_settle_cylinder()
 	_step = Step.CLOSING
 	set_chambers_accepting(false)
-	set_prompt("")
+	hint.clear()
 	_swing_cylinder(1.0)
 	close_and_finish()
 

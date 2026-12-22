@@ -45,6 +45,12 @@ scale = Vector2(2.87, 2.87)
 texture_filter = 1
 texture = ExtResource("3_bu1o3")
 
+[node name="Mouth" type="Marker2D" parent="MusketMuzzle"]
+position = Vector2(0, -88)
+
+[node name="AboveMouth" type="Marker2D" parent="MusketMuzzle"]
+position = Vector2(-9, -141)
+
 [node name="MuzzleZone" type="Area2D" parent="MusketMuzzle" unique_id=1251156940]
 position = Vector2(0, -11)
 collision_mask = 3
@@ -146,11 +152,10 @@ rotation = -1.5707964
 shape = SubResource("WorldBoundaryShape2D_tg8xp")
 
 [node name="Label" type="Label" parent="." unique_id=731067017]
-offset_right = 40.0
-offset_bottom = 23.0
-scale = Vector2(1.0035979, 1.0251516)
-theme_override_font_sizes/font_size = 77
-text = "Test"
+offset_left = 24.0
+offset_top = 72.0
+offset_right = 840.0
+offset_bottom = 172.0
 
 [node name="InteractableItem" parent="." unique_id=1400161391 instance=ExtResource("5_srps1")]
 position = Vector2(1486, 686)

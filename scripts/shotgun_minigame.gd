@@ -47,18 +47,19 @@ func setup(gun: Gun) -> void:
 	super.setup(gun)
 	set_chambers_accepting(false)
 	_show_frame(0)
-	set_prompt("Swipe DOWN on the gun to break it open")
+	set_step(&"open")
+	hint.show_swipe(swipe_zone.global_position, Vector2i.DOWN)
 
 func _on_swiped(direction: Vector2i, _speed: float) -> void:
 	if _step == Step.CLOSED and direction == Vector2i.DOWN:
 		_step = Step.OPENING
-		set_prompt("")
+		hint.clear()
 		play_sound(open_sound)
 		_play_frames(range(opening_frames.size()), _on_opened)
 	elif _step == Step.OPEN and direction == Vector2i.UP:
 		_step = Step.CLOSING
 		set_chambers_accepting(false)
-		set_prompt("")
+		hint.clear()
 		var back := range(opening_frames.size())
 		back.reverse()
 		_play_frames(back, close_and_finish)
@@ -73,7 +74,17 @@ func _on_opened() -> void:
 	if popped:
 		play_sound(eject_sound)
 	set_chambers_accepting(true)
-	set_prompt("Load shells, then swipe UP to close")
+	_show_open_step()
+
+func _on_chamber_filled() -> void:
+	super._on_chamber_filled()
+	_show_open_step()
+
+## Load while a barrel is free, then close.
+func _show_open_step() -> void:
+	if not show_load_step():
+		set_step(&"close")
+		hint.show_swipe(swipe_zone.global_position, Vector2i.UP)
 
 ## Steps through frames on a tween (dies with the minigame if it is closed mid-animation).
 func _play_frames(order: Array, done: Callable) -> void:

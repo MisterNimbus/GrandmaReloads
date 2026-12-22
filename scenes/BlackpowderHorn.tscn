@@ -57,3 +57,6 @@ shape = SubResource("CircleShape2D_bhunq")
 
 [node name="Nozzle" type="Marker2D" parent="." unique_id=1802271702]
 position = Vector2(-177, 56)
+
+[node name="HintCenter" type="Marker2D" parent="."]
+position = Vector2(55, 5)

@@ -190,25 +190,11 @@ shape = SubResource("RectangleShape2D_box")
 scale = Vector2(3, 3)
 texture = ExtResource("8_box")
 
-[node name="Label" type="Label" parent="AmmoSpawner" unique_id=1423185985]
-offset_left = -100.0
-offset_top = -150.0
-offset_right = 100.0
-offset_bottom = -110.0
-text = "Shells (click and drag)"
-horizontal_alignment = 1
-
 [node name="InstructionLabel" type="Label" parent="." unique_id=1917854374]
-offset_left = 40.0
-offset_top = 40.0
+offset_left = 24.0
+offset_top = 72.0
 offset_right = 840.0
-offset_bottom = 140.0
-
-[node name="TooltipLabel" type="Label" parent="." unique_id=1989216324]
-offset_left = 40.0
-offset_top = 150.0
-offset_right = 640.0
-offset_bottom = 200.0
+offset_bottom = 172.0
 
 [node name="BottomBoundary" type="StaticBody2D" parent="." unique_id=1392057398]
 position = Vector2(0, 1080)

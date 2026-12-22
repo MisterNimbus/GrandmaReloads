@@ -28,6 +28,7 @@ distance = 19.0
 script = ExtResource("1_mg")
 swipe_zone = NodePath("SwipeZone")
 rig = NodePath("Rig")
+chamber_ring_radius = 30.0
 insert_sound = ExtResource("9_insert")
 finish_sound = ExtResource("10_finish")
 auto_finish = false
@@ -125,25 +126,11 @@ shape = SubResource("RectangleShape2D_box")
 scale = Vector2(3, 3)
 texture = ExtResource("8_box")
 
-[node name="Label" type="Label" parent="AmmoSpawner" unique_id=290524320]
-offset_left = -100.0
-offset_top = -150.0
-offset_right = 100.0
-offset_bottom = -110.0
-text = "Cartridges (click and drag)"
-horizontal_alignment = 1
-
 [node name="InstructionLabel" type="Label" parent="." unique_id=1455573127]
-offset_left = 40.0
-offset_top = 40.0
+offset_left = 24.0
+offset_top = 72.0
 offset_right = 1240.0
-offset_bottom = 140.0
-
-[node name="TooltipLabel" type="Label" parent="." unique_id=461075460]
-offset_left = 40.0
-offset_top = 150.0
-offset_right = 640.0
-offset_bottom = 200.0
+offset_bottom = 172.0
 
 [node name="BottomBoundary" type="StaticBody2D" parent="." unique_id=1108518472]
 position = Vector2(0, 1080)

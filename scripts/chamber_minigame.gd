@@ -12,6 +12,11 @@ extends ReloadMinigame
 ## Finish as soon as every chamber is live. Off for guns that must be closed by a gesture.
 @export var auto_finish: bool = true
 
+@export_category("Hints")
+## Radius of the hint rings around the ammo box and around each free chamber.
+@export var ammo_ring_radius: float = 120.0
+@export var chamber_ring_radius: float = 45.0
+
 @export_category("Ejected rounds")
 ## Sprite for spent shells/casings thrown out by eject_round(). Unset = nothing is drawn.
 @export var spent_round_texture: Texture2D
@@ -20,9 +25,8 @@ extends ReloadMinigame
 @export var smoke_texture: Texture2D
 
 var _chambers: Array[ChamberZone] = []
+var _ammo_spawner: AmmoSpawner
 var _finishing: bool = false
-## Current step instruction, shown above the loaded count.
-var _prompt: String = ""
 
 func _ready() -> void:
 	super._ready()
@@ -30,6 +34,8 @@ func _ready() -> void:
 		if node is ChamberZone:
 			_chambers.append(node)
 			node.chamber_filled.connect(_on_chamber_filled)
+		elif node is AmmoSpawner:
+			_ammo_spawner = node
 	_update_label()
 
 func setup(gun: Gun) -> void:
@@ -39,6 +45,7 @@ func setup(gun: Gun) -> void:
 	for i in mini(state.size(), _chambers.size()):
 		_chambers[i].set_state(state[i])
 	_update_label()
+	show_load_step()
 
 func result_chambers() -> Array[int]:
 	var state: Array[int] = []
@@ -50,8 +57,23 @@ func _on_chamber_filled() -> void:
 	rounds_loaded += 1
 	play_sound(insert_sound)
 	_update_label()
-	if auto_finish and filled_count() == _chambers.size():
-		close_and_finish()
+	if auto_finish:
+		show_load_step()
+		if filled_count() == _chambers.size():
+			close_and_finish()
+
+## Step "load": hints at the ammo and every free chamber. Returns false, with no hint, when no
+## chamber is free (time to close the gun).
+func show_load_step() -> bool:
+	set_step(&"load")
+	var free: Array[Node2D] = []
+	for chamber in _chambers:
+		if chamber.state == Gun.Chamber.EMPTY:
+			free.append(chamber)
+	if free.is_empty():
+		return false
+	hint.show_drag(_ammo_spawner, ammo_ring_radius, free, chamber_ring_radius)
+	return true
 
 ## Plays finish_sound and finishes after finish_delay.
 func close_and_finish() -> void:
@@ -136,15 +158,9 @@ func _spawn_smoke(at: Vector2) -> void:
 	puff.emitting = true
 	puff.finished.connect(puff.queue_free)
 
-func set_prompt(text: String) -> void:
-	_prompt = text
-	_update_label()
-
 func _update_label() -> void:
-	if not instruction_label:
-		return
-	var count: String = "Loaded %d / %d" % [filled_count(), _chambers.size()]
-	instruction_label.text = count if _prompt.is_empty() else _prompt + "\n" + count
+	if instruction_label:
+		instruction_label.text = "Loaded %d / %d" % [filled_count(), _chambers.size()]
 
 ## One-off player per sound so overlapping sounds don't cut each other off.
 func play_sound(stream: AudioStream) -> void:

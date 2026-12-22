@@ -4,13 +4,20 @@ class_name ReloadMinigame
 signal reload_finished
 signal minigame_closed
 
-@onready var tooltip_label: Label = $TooltipLabel
+const HINT_SCENE := preload("res://scenes/ui/reload_hint.tscn")
+
+## Shows how far along the loading is ("Loaded 1 / 2").
 @export var instruction_label: Label
 ## If true, closing early (R / Esc) keeps the rounds_loaded so far.
 @export var partial_reload: bool = false
 
 ## Rounds inserted during this session; used for partial reloads.
 var rounds_loaded: int = 0
+
+## The arrows and rings that show what to do next.
+var hint: ReloadHint
+## Name of the step the player is on. Tutorials look up their sentence for it (TutorialData.reload_texts).
+var current_step: StringName = &""
 
 ## Called by WeaponManager right after the minigame is added. Override to show the gun's state.
 func setup(_gun: Gun) -> void:
@@ -28,34 +35,20 @@ func is_gun_open() -> bool:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	if tooltip_label:
-		tooltip_label.text = ""
-	_connect_tooltips()
-	
+	hint = HINT_SCENE.instantiate()
+	add_child(hint)
+
+## Starts a step: clears the last step's hint. Follow it with the hint call for this one.
+func set_step(id: StringName) -> void:
+	current_step = id
+	hint.clear()
+
 func _input(event: InputEvent) -> void:
 	# If they press Reload again, or press Esc (assuming "ui_cancel" is mapped to Esc)
 	if event.is_action_pressed("reload") or event.is_action_pressed("ui_cancel"):
 		# Stop this input from triggering other things behind the screen
 		get_viewport().set_input_as_handled() 
 		minigame_closed.emit()
-
-# Automatically finds all items and zones in this scene and wires up the tooltips
-func _connect_tooltips() -> void:
-	# We use a recursive function to find all children that are Items or Zones
-	var all_nodes = _get_all_children(self)
-	for node in all_nodes:
-		if node is InteractableItem:
-			node.hover_started.connect(_on_hover_started)
-			node.hover_ended.connect(_on_hover_ended)
-		elif node is DropZone:
-			node.mouse_entered.connect(_on_hover_started.bind(node.zone_name))
-			node.mouse_exited.connect(_on_hover_ended)
-
-func _on_hover_started(hover_text: String) -> void:
-	if tooltip_label: tooltip_label.text = hover_text
-
-func _on_hover_ended() -> void:
-	if tooltip_label: tooltip_label.text = ""
 
 # Helper to get every nested child node
 func _get_all_children(node: Node) -> Array:
