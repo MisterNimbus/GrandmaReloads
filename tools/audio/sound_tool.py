@@ -1,0 +1,179 @@
+"""Cuts game-ready sounds out of raw recordings (see .claude/skills/sound-inbox/SKILL.md).
+
+Every file it writes: 16-bit WAV, a short fade-in, a fade-out that ends at exactly zero, 20 ms of
+silence after it, peak-normalized (sets of variants share one gain, so their natural loudness
+differences survive). Stereo recordings whose channels are identical are written mono.
+
+  analyze FILE                  levels, auto-detected sounds, waveform PNG in tools/audio/out/
+  split FILE OUT_PREFIX         every detected sound -> OUT_PREFIX0.wav, OUT_PREFIX1.wav, ...
+  cut FILE OUT --start S --end E   one piece, times in seconds
+
+Run with tools/audio/.venv/Scripts/python (pip install -r tools/audio/requirements.txt).
+"""
+import argparse
+import os
+import sys
+
+import numpy as np
+import soundfile as sf
+
+OUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
+HOP = 0.005  # envelope resolution, seconds
+
+
+def load(path):
+    data, sr = sf.read(path, always_2d=True)
+    if data.shape[1] > 1 and np.allclose(data[:, 0], data[:, 1:].T, atol=1e-4):
+        data = data[:, :1]  # identical channels: mono
+    return data, sr
+
+
+def envelope_db(data, sr):
+    mono = np.abs(data).max(axis=1)
+    hop = max(int(sr * HOP), 1)
+    n = len(mono) // hop
+    env = mono[: n * hop].reshape(n, hop).max(axis=1)
+    return 20 * np.log10(env + 1e-9)
+
+
+def detect(data, sr, threshold, min_gap, tail):
+    """Sounds louder than `threshold` dB below the file's peak, joined across gaps < min_gap,
+    each extended by `tail` seconds (stopping short of the next sound) so its decay is kept."""
+    env = envelope_db(data, sr)
+    loud = np.flatnonzero(env > env.max() + threshold)
+    if loud.size == 0:
+        return []
+    breaks = np.flatnonzero(np.diff(loud) * HOP > min_gap)
+    starts = np.r_[loud[0], loud[breaks + 1]] * HOP
+    ends = (np.r_[loud[breaks], loud[-1]] + 1) * HOP
+    total = len(data) / sr
+    segs = []
+    for i, (s, e) in enumerate(zip(starts, ends)):
+        nxt = starts[i + 1] - 0.005 if i + 1 < len(starts) else total
+        segs.append((max(s - 0.003, 0.0), min(e + tail, nxt, total)))
+    return segs
+
+
+def shape(x, sr, fade_in_ms, fade_out):
+    x = x.copy()
+    n = len(x)
+    fi = min(int(sr * fade_in_ms / 1000), n)
+    if fi:
+        x[:fi] *= (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, fi)))[:, None]
+    fo_s = fade_out if fade_out is not None else min(0.25, 0.35 * n / sr)
+    fo = min(int(sr * fo_s), n)
+    if fo:
+        x[n - fo:] *= ((0.5 + 0.5 * np.cos(np.linspace(0, np.pi, fo))) ** 1.5)[:, None]
+    return x
+
+
+def write(pieces, sr, out_paths, peak_db):
+    top = max(np.abs(p).max() for p in pieces) or 1.0
+    gain = 10 ** (peak_db / 20) / top
+    for p, path in zip(pieces, out_paths):
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
+        y = np.r_[p * gain, np.zeros((int(sr * 0.02), p.shape[1]))]
+        sf.write(path, y, sr, subtype="PCM_16")
+        print(f"wrote {path}  {len(y) / sr:.3f}s  peak {20 * np.log10(np.abs(y).max() + 1e-12):.1f} dB"
+              f"  {'mono' if y.shape[1] == 1 else 'stereo'}")
+
+
+def cmd_analyze(a):
+    data, sr = load(a.file)
+    env = envelope_db(data, sr)
+    info = sf.info(a.file)
+    print(f"{a.file}\n  {sr} Hz, {info.channels} ch{' (identical -> mono)' if data.shape[1] == 1 and info.channels > 1 else ''},"
+          f" {len(data) / sr:.3f}s, peak {env.max():.1f} dB, quietest 5 ms {env.min():.0f} dB (noise floor)")
+    segs = detect(data, sr, a.threshold, a.min_gap, a.tail)
+    print(f"  {len(segs)} sound(s) above {a.threshold} dB rel. peak (gap > {a.min_gap}s):")
+    for i, (s, e) in enumerate(segs):
+        seg = env[int(s / HOP): int(e / HOP)]
+        pk = np.argmax(seg) * HOP + s
+        print(f"   [{i}] {s:7.3f} - {e:7.3f}  ({e - s:.3f}s)  peak {seg.max():5.1f} dB at {pk:.3f}")
+    step = max(int(a.step / HOP), 1)
+    print(f"  level every {a.step}s (time:dB):")
+    row = [f"{i * HOP:.2f}:{env[i]:.0f}" for i in range(0, len(env), step)]
+    for k in range(0, len(row), 12):
+        print("   " + " ".join(row[k:k + 12]))
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        os.makedirs(OUT_DIR, exist_ok=True)
+        t = np.arange(len(data)) / sr
+        fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(16, 5), sharex=True)
+        ax1.plot(t, data[:, 0], lw=0.3)
+        ax1.set_ylim(-1, 1)
+        ax2.plot(np.arange(len(env)) * HOP, env, lw=0.6)
+        ax2.set_ylim(-90, 3)
+        ax2.set_xlabel("seconds")
+        ax2.set_ylabel("dB")
+        for i, (s, e) in enumerate(segs):
+            for ax in (ax1, ax2):
+                ax.axvspan(s, e, color="orange", alpha=0.15)
+            ax1.text(s, 0.9, str(i), fontsize=9)
+        ax2.grid(alpha=0.3)
+        png = os.path.join(OUT_DIR, os.path.splitext(os.path.basename(a.file))[0] + ".png")
+        fig.savefig(png, dpi=70, bbox_inches="tight")
+        print(f"  plot: {png}")
+    except ImportError:
+        pass
+
+
+def cmd_split(a):
+    data, sr = load(a.file)
+    segs = detect(data, sr, a.threshold, a.min_gap, a.tail)
+    skip = {int(i) for i in a.skip.split(",")} if a.skip else set()
+    keep = [(s, e) for i, (s, e) in enumerate(segs) if i not in skip]
+    pieces = [shape(data[int(s * sr): int(e * sr)], sr, a.fade_in, a.fade_out) for s, e in keep]
+    write(pieces, sr, [f"{a.out_prefix}{i}.wav" for i in range(len(pieces))], a.peak)
+
+
+def cmd_cut(a):
+    data, sr = load(a.file)
+    piece = shape(data[int(a.start * sr): int(a.end * sr)], sr, a.fade_in, a.fade_out)
+    write([piece], sr, [a.out], a.peak)
+
+
+def main(argv):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    def detection(q):
+        q.add_argument("--threshold", type=float, default=-45.0, help="dB below the file's peak that counts as sound")
+        q.add_argument("--min-gap", type=float, default=0.08, help="quieter stretches shorter than this (s) don't split a sound")
+        q.add_argument("--tail", type=float, default=0.15, help="seconds kept after a sound drops below threshold")
+
+    def output(q):
+        q.add_argument("--fade-in", type=float, default=3.0, help="ms")
+        q.add_argument("--fade-out", type=float, default=None, help="seconds (default min(0.25, 35%% of length))")
+        q.add_argument("--peak", type=float, default=-1.0, help="peak level in dBFS")
+
+    q = sub.add_parser("analyze")
+    q.add_argument("file")
+    q.add_argument("--step", type=float, default=0.02, help="seconds between printed levels")
+    detection(q)
+    q.set_defaults(fn=cmd_analyze)
+
+    q = sub.add_parser("split")
+    q.add_argument("file")
+    q.add_argument("out_prefix")
+    q.add_argument("--skip", default="", help="comma-separated indices (from analyze) to leave out")
+    detection(q)
+    output(q)
+    q.set_defaults(fn=cmd_split)
+
+    q = sub.add_parser("cut")
+    q.add_argument("file")
+    q.add_argument("out")
+    q.add_argument("--start", type=float, required=True)
+    q.add_argument("--end", type=float, required=True)
+    output(q)
+    q.set_defaults(fn=cmd_cut)
+
+    a = p.parse_args(argv)
+    a.fn(a)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

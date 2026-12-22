@@ -7,7 +7,7 @@ enum State { INTRO, COUNTDOWN, PLAYING, ENDED }
 
 const PLAYFIELD := Rect2(0, 0, 1920, 1080)
 
-## Optional sounds (see docs/ASSETS_NEEDED.txt).
+## Optional sounds (see docs/SOUNDS_NEEDED.md).
 @export var countdown_sound: AudioStream
 @export var time_up_sound: AudioStream
 ## Seconds "Time!" stays on screen before the end screen.
