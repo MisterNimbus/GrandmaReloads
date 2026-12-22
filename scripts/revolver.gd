@@ -6,6 +6,10 @@ class_name Revolver
 ## After a reload the cylinder closes uncocked with the top chamber (as seen while loading) under
 ## the hammer, so the first cock brings up the next chamber in firing_order and the top one fires last.
 
+signal hammer_cocked ## Right mouse cocked it; ready to fire after cock_time
+signal hammer_fell(live: bool) ## Trigger pulled; live = a round went off (false = dry click)
+signal hammer_lowered ## Uncocked without firing (the cylinder was opened for a reload)
+
 ## Chamber indices in the order they come under the hammer (indices as in the reload minigame:
 ## 0 top, 1 upper-left, 2 upper-right, 3 lower-left, 4 lower-right, 5 bottom).
 ## Default turns counter-clockwise as seen from behind.
@@ -38,6 +42,7 @@ func try_fire_alt() -> bool:
 	_hammer = (_hammer + 1) % firing_order.size()
 	_cocked = true
 	_play_sound(cock_sound)
+	hammer_cocked.emit()
 	ammo_changed.emit(current_ammo, max_ammo) # The cylinder turned (the HUD turns with it)
 	_lock_trigger(cock_time)
 	return true
@@ -49,12 +54,14 @@ func try_fire() -> bool:
 	_cocked = false
 	var chamber := firing_order[_hammer]
 	if chamber >= chambers.size() or chambers[chamber] != Chamber.LIVE:
+		hammer_fell.emit(false)
 		_play_sound(empty_click_sound)
 		if current_ammo <= 0:
 			out_of_ammo.emit() # Only nag about reloading when nothing is left to fire
 		_lock_trigger(fire_delay) # A dry pull takes as long as a shot
 		return false
 	_firing_chamber = chamber
+	hammer_fell.emit(true)
 	_fire()
 	return true
 
@@ -86,14 +93,19 @@ func _next_position() -> int:
 
 # The hammer resets before super(), which tells the HUD about the new chambers.
 func set_chamber_state(state: Array[int]) -> void:
-	_hammer = 0 # The cylinder was swung out and closed again, uncocked
-	_cocked = false
+	_uncock_for_reload()
 	super.set_chamber_state(state)
 
 func complete_reload(amount: int = -1) -> void:
-	_hammer = 0
-	_cocked = false
+	_uncock_for_reload()
 	super.complete_reload(amount)
+
+## The cylinder was swung out and closed again: top chamber under the hammer, uncocked.
+func _uncock_for_reload() -> void:
+	_hammer = 0
+	if _cocked:
+		_cocked = false
+		hammer_lowered.emit()
 
 func _consume_round() -> void:
 	chambers[_firing_chamber] = Chamber.SPENT

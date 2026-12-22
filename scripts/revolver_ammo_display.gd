@@ -4,11 +4,18 @@ extends AmmoDisplay
 ## in every loaded hole. The top hole is the one under the hammer. Cocking turns the cylinder one
 ## hole; a trigger pull then greys the round on top once it has fired, like the real thing.
 ## The rims are children of the cylinder, so they turn with it.
+## To the right of the cylinder a CockingIndicator shows the hammer: uncocked, cocked, firing.
 
 ## Seconds the cylinder takes to turn one hole. 0 = jump.
 @export var turn_time: float = 0.12
 ## Room reserved around the cylinder axis, in source pixels (the cylinder plus its rims).
 @export var radius: float = 100.0
+
+@export_group("Cocking indicator")
+## Whole-number scale of the hammer art (pixel art: keep it a whole number). 0 = no indicator.
+@export var cock_indicator_scale: int = 2
+## Screen pixels between the cylinder and the hammer art.
+@export var cock_indicator_gap: float = 12.0
 
 var _art: Node2D
 var _cylinder: Node2D
@@ -18,10 +25,17 @@ var _shown: bool = false
 var _turn: Tween
 ## Latest chamber states, applied once the cylinder has finished turning.
 var _pending_states: Array[int] = []
+var _indicator: CockingIndicator
 
 func _ready() -> void:
 	_art = make_art_root()
-	custom_minimum_size = Vector2.ONE * radius * 2.0 * display_scale
+	custom_minimum_size = Vector2.ONE * _cylinder_size()
+	if cock_indicator_scale > 0:
+		_indicator = CockingIndicator.new()
+		_indicator.scale = Vector2.ONE * cock_indicator_scale
+		add_child(_indicator)
+		custom_minimum_size.x += cock_indicator_gap + _indicator_size().x
+		custom_minimum_size.y = maxf(custom_minimum_size.y, _indicator_size().y)
 	resized.connect(_center_art)
 	_center_art()
 	_cylinder = Node2D.new()
@@ -35,6 +49,18 @@ func _ready() -> void:
 			var seat := _add_sprite("shell_bottom", -RevolverRig.SEATED_ANCHOR)
 			seat.position = RevolverRig.HOLES[0][chamber] - RevolverRig.CYLINDER_CENTER
 			_seats[chamber] = seat
+
+func bind_gun(gun: Gun) -> void:
+	if _indicator == null or not gun is Revolver:
+		return
+	var revolver := gun as Revolver
+	revolver.hammer_cocked.connect(func() -> void: _indicator.cock(revolver.cock_time))
+	revolver.hammer_fell.connect(func(live: bool) -> void:
+		if live:
+			_indicator.fire()
+		else:
+			_indicator.dry_fire())
+	revolver.hammer_lowered.connect(_indicator.snap_to.bind(false))
 
 func show_states(states: Array[int], current_chamber: int) -> void:
 	_pending_states = states.duplicate()
@@ -83,6 +109,22 @@ func _add_sprite(file: String, offset: Vector2) -> Sprite2D:
 	_cylinder.add_child(sprite)
 	return sprite
 
+## Cylinder on the left, hammer to its right, the pair centred in the control.
 func _center_art() -> void:
-	if _art:
-		_art.position = size / 2.0
+	if not _art:
+		return
+	var width := _cylinder_size()
+	if _indicator:
+		width += cock_indicator_gap + _indicator_size().x
+	var left := (size.x - width) / 2.0
+	_art.position = Vector2(left + _cylinder_size() / 2.0, size.y / 2.0)
+	if _indicator:
+		# Whole pixels keep the pixel art crisp.
+		_indicator.position = Vector2(left + _cylinder_size() + cock_indicator_gap + _indicator_size().x / 2.0, size.y / 2.0).round()
+
+func _cylinder_size() -> float:
+	return radius * 2.0 * display_scale
+
+## Screen size of the drawn hammer art (32x50 source pixels).
+func _indicator_size() -> Vector2:
+	return Vector2(32, 50) * cock_indicator_scale

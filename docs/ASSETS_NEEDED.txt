@@ -42,6 +42,8 @@ assets/sprites/minigames/smoke_puff.png           | 16x16   | Soft smoke puff pa
 DONE: assets/sprites/Revolver/reload/*.png - one 2048x832 sheet per Aseprite layer (4 poses side by side), exported from
       assets/sprites/Revolver/Revolver-Split.aseprite with the command in Revolver-Godot-Handoff.md (output folder: reload).
       Covers the gun, cylinder, cartridge and spent casing. Draw order and hole positions are in scripts/revolver_rig.gd.
+DONE: assets/sprites/Revolver/Ammo-Cocking-Animation/cocking_indicator.png - 640x64 sheet (10 frames of 64x64), HUD hammer
+      indicator beside the revolver's ammo cylinder (scripts/cocking_indicator.gd). Export command in Revolver-Cocking-Godot-Handoff.md.
 assets/sprites/minigames/revolver/cartridge_tray.png | 256x128 | Tray/pile of cartridges that spawns cartridges | placeholders/target.png
 
 --- UI ---
