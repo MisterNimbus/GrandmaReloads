@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" uid="uid://bkuw2vtadac7u" path="res://scripts/bottle.gd" id="1_qr18b"]
 [ext_resource type="Texture2D" uid="uid://depgeujr7lt06" path="res://assets/sprites/placeholders/bottle.png" id="2_emwc0"]
+[ext_resource type="AudioStream" path="res://assets/sounds/Targets/bottle-break.wav" id="3_break"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_break"]
+random_pitch = 1.12
+random_volume_offset_db = 1.5
+streams_count = 1
+stream_0/stream = ExtResource("3_break")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_emwc0"]
 particle_flag_disable_z = true
@@ -16,6 +23,7 @@ scale_max = 8.0
 collision_layer = 8
 collision_mask = 8
 script = ExtResource("1_qr18b")
+break_sound = SubResource("AudioStreamRandomizer_break")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1124563204]
 texture = ExtResource("2_emwc0")

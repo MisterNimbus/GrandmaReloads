@@ -41,8 +41,8 @@ Packs with several takes are welcome: more takes = less repetitive in game.
 
 | ID | Hook | Length | Should resemble | Variants | Status |
 |---|---|---|---|---|---|
-| bottle-break | code needed (target destroyed) | 0.3-1.0 s | Glass bottle shattering | 3+ | needed |
-| drone-hit | code needed (target hit / destroyed) | 0.3-1.0 s | Drone hit: sparks, crunch, crash | 2-3 | needed |
+| bottle-break | `scenes/bottle.tscn` → break_sound (any Target) | 0.3-1.0 s | Glass bottle shattering | 3+ | DONE: `assets/sounds/Targets/bottle-break.wav` (1 take, pitch varies per bottle; more takes welcome) |
+| drone-hit | `scenes/drone.tscn` → break_sound (destroyed) | 0.3-1.0 s | Drone hit: sparks, crunch, crash | 2-3 | needed |
 | countdown-beep | `scenes/main.tscn` Main → countdown_sound | 0.1-0.3 s | 3-2-1 tick; also the last-seconds tick unless last-seconds-tick exists | 1 | needed |
 | last-seconds-tick (optional) | `scenes/main.tscn` Main → warning_sound | 0.1-0.3 s | Clock tick / urgent beep for the last 5 seconds | 1 | needed |
 | time-up | `scenes/main.tscn` Main → time_up_sound | 1-2 s | Round-over horn or bell | 1 | needed |

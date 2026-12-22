@@ -15,6 +15,10 @@ signal destroyed(points: int, at: Vector2)
 ## this many seconds to fall back into view before it is freed. 0 = free it right away.
 @export var fall_back_time: float = 4.0
 
+## Played when destroyed. Use an AudioStreamRandomizer with random_pitch for a different pitch
+## per target. It plays from a player that outlives the target, so freeing it doesn't cut it off.
+@export var break_sound: AudioStream
+
 var broken: bool = false
 
 func _ready() -> void:
@@ -49,7 +53,20 @@ func hit(damage: float) -> void:
 	broken = true
 	linear_velocity = Vector2.ZERO
 	destroyed.emit(points, global_position)
+	_play_break_sound()
 	_on_destroyed()
+
+## A one-off player on the current scene (not on the target, which is about to be freed) that
+## frees itself when the sound ends; several targets breaking at once each get their own.
+func _play_break_sound() -> void:
+	if not break_sound or not is_inside_tree():
+		return
+	var player := AudioStreamPlayer.new()
+	player.stream = break_sound
+	player.finished.connect(player.queue_free)
+	var host := get_tree().current_scene if get_tree().current_scene else get_tree().root
+	host.add_child(player)
+	player.play()
 
 ## Default break: hide the sprite, stop colliding, play BreakParticles, then free.
 ## Uses whichever of these optional children exist.
