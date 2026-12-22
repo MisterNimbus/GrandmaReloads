@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://dljxtfngl4m5x"]
 
 [ext_resource type="Script" uid="uid://b0q0qovv1svkt" path="res://scripts/shotgun.gd" id="1_voyse"]
-[ext_resource type="Texture2D" uid="uid://bs2xvqeqnl1lq" path="res://assets/sprites/placeholders/PlaceholderGun1.png" id="2_tex"]
+[ext_resource type="Resource" path="res://assets/view_models/shotgun.tres" id="2_view"]
 [ext_resource type="PackedScene" uid="uid://pt3qpm8balym" path="res://scenes/shotgun_reload_minigame.tscn" id="3_mg"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ammo/shotgun_ammo.tscn" id="90_ammo"]
 [ext_resource type="AudioStream" path="res://assets/sounds/Shotgun/shotgun-fire0.wav" id="20_fire0"]
@@ -17,8 +17,14 @@ stream_1/stream = ExtResource("20_fire1")
 [node name="Shotgun" type="Node2D" unique_id=1456038327]
 script = ExtResource("1_voyse")
 ammo_display_scene = ExtResource("90_ammo")
-view_model_straight_texture = ExtResource("2_tex")
-view_model_left_texture = ExtResource("2_tex")
-view_model_right_texture = ExtResource("2_tex")
+view_model = ExtResource("2_view")
+muzzle_distance = 255.0
 reload_minigame_scene = ExtResource("3_mg")
 shoot_sound = SubResource("AudioStreamRandomizer_fire")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+z_index = 2
+texture_filter = 1
+position = Vector2(81, 0)
+rotation = 1.5707964
+scale = Vector2(2, 2)

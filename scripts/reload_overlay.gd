@@ -21,6 +21,11 @@ func setup(_gun: Gun) -> void:
 func result_chambers() -> Array[int]:
 	return []
 
+## True while the gun is broken open / swung out. Leaving the reload like that (R / Esc) makes the
+## gun close in the player's hands.
+func is_gun_open() -> bool:
+	return false
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if tooltip_label:

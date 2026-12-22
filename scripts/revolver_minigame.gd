@@ -56,6 +56,9 @@ func _ready() -> void:
 	else:
 		push_warning("RevolverMinigame needs a swipe_zone")
 
+func is_gun_open() -> bool:
+	return _step != Step.CLOSED
+
 func setup(gun: Gun) -> void:
 	super.setup(gun)
 	_sync_rig()

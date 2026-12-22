@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="GunViewModel" format=3]
+
+[ext_resource type="Script" path="res://scripts/gun_view_model.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b5v6aees4wt3b" path="res://assets/sprites/Small-Guns/DoubleBarreled-Small.png" id="2_sheet"]
+[ext_resource type="Texture2D" uid="uid://b411hoijr4h2x" path="res://assets/sprites/Small-Guns/DoubleBarreled-Small-Empty.png" id="3_empty"]
+
+[resource]
+script = ExtResource("1_script")
+sheet = ExtResource("2_sheet")
+empty_sheet = ExtResource("3_empty")
+durations = PackedFloat32Array(0.1, 0.06, 0.06, 0.06, 0.06, 0.06, 0.06, 0.1, 0.05, 0.05, 0.06)
+animations = Dictionary[StringName, Vector2i]({
+&"idle": Vector2i(0, 0),
+&"open": Vector2i(1, 7),
+&"opened": Vector2i(7, 7),
+&"close": Vector2i(8, 10)
+})

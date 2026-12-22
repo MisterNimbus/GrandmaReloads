@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="GunViewModel" format=3]
+
+[ext_resource type="Script" path="res://scripts/gun_view_model.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c3ii6solwixg3" path="res://assets/sprites/Small-Guns/Muzzleloader-Small.png" id="2_sheet"]
+
+[resource]
+script = ExtResource("1_script")
+sheet = ExtResource("2_sheet")
+durations = PackedFloat32Array(0.1, 0.07, 0.07, 0.07, 0.06, 0.1, 0.04, 0.04, 0.06, 0.08)
+animations = Dictionary[StringName, Vector2i]({
+&"rest": Vector2i(0, 0),
+&"cocking": Vector2i(1, 5),
+&"cocked": Vector2i(5, 5),
+&"fire": Vector2i(6, 9)
+})

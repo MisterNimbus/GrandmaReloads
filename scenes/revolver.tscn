@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://boiwatkg7igfa"]
 
 [ext_resource type="Script" uid="uid://b2owyd1suqd04" path="res://scripts/revolver.gd" id="1_37vaw"]
-[ext_resource type="Texture2D" uid="uid://dpvuuyitfa86e" path="res://assets/sprites/placeholders/PlaceholderGun2.png" id="2_tex"]
+[ext_resource type="Resource" path="res://assets/view_models/revolver.tres" id="2_view"]
 [ext_resource type="PackedScene" path="res://scenes/revolver_reload_minigame.tscn" id="3_mg"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ammo/revolver_ammo.tscn" id="90_ammo"]
 [ext_resource type="AudioStream" path="res://assets/sounds/Revolver Fire/revolver-fire0.wav" id="20_fire0"]
@@ -33,9 +33,15 @@ stream_0/stream = ExtResource("27_cock")
 [node name="Revolver" type="Node2D" unique_id=104171618]
 script = ExtResource("1_37vaw")
 ammo_display_scene = ExtResource("90_ammo")
-view_model_straight_texture = ExtResource("2_tex")
-view_model_left_texture = ExtResource("2_tex")
-view_model_right_texture = ExtResource("2_tex")
+view_model = ExtResource("2_view")
+muzzle_distance = 235.0
 reload_minigame_scene = ExtResource("3_mg")
 shoot_sound = SubResource("AudioStreamRandomizer_fire")
 cock_sound = SubResource("AudioStreamRandomizer_cock")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+z_index = 2
+texture_filter = 1
+position = Vector2(81, 0)
+rotation = 1.5707964
+scale = Vector2(2, 2)

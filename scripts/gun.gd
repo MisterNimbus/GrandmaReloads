@@ -44,6 +44,8 @@ enum Chamber { EMPTY, LIVE, SPENT }
 @export var screen_kick: float = 0.0
 
 @export_category("Visuals")
+## Animated art, one row per aim direction. Unset = the three still textures below.
+@export var view_model: GunViewModel
 @export var view_model_straight_texture: Texture2D
 @export var view_model_left_texture: Texture2D
 @export var view_model_right_texture: Texture2D
@@ -77,6 +79,10 @@ const SOUND_POLYPHONY := 4
 var _sound_players: Dictionary = {} ## AudioStream -> AudioStreamPlayer
 var sprite: Sprite2D
 
+## View model frame shown when no animation is playing (see set_view_rest).
+var _view_rest: int = 0
+var _view_tween: Tween
+
 var sprite_original_position: Vector2
 var recoil_tween: Tween
 
@@ -99,7 +105,11 @@ func _ready() -> void:
 		sprite.name = "Sprite2D"
 		add_child(sprite)
 	
-	if view_model_straight_texture:
+	if view_model:
+		sprite.texture = view_model.sheet
+		sprite.hframes = view_model.columns()
+		sprite.vframes = GunViewModel.Row.size()
+	elif view_model_straight_texture:
 		sprite.texture = view_model_straight_texture
 		
 	sprite_original_position = sprite.position
@@ -111,6 +121,10 @@ func _process(_delta: float) -> void:
 	
 	look_at(get_global_mouse_position())
 	
+	if view_model:
+		sprite.frame_coords.y = _view_row()
+		return
+
 	if abs(global_rotation_degrees) > 100:
 		sprite.texture = view_model_left_texture
 	elif abs(global_rotation_degrees) < 80:
@@ -118,6 +132,54 @@ func _process(_delta: float) -> void:
 	else:
 		sprite.texture = view_model_straight_texture
 		
+func _view_row() -> GunViewModel.Row:
+	if abs(global_rotation_degrees) > 100:
+		return GunViewModel.Row.LEFT
+	if abs(global_rotation_degrees) < 80:
+		return GunViewModel.Row.RIGHT
+	return GunViewModel.Row.CENTER
+
+## Plays a view model animation once, then holds `rest`: the last frame of the animation named by
+## it (e.g. &"cocked"). seconds = time until the rest frame shows; 0 = the art's own timing.
+## Does nothing if the gun has no view model or no such animation.
+func play_view(animation: StringName, rest: StringName, seconds: float = 0.0) -> void:
+	if not view_model or not view_model.animations.has(animation):
+		return
+	set_view_rest(rest)
+	var span: Vector2i = view_model.animations[animation]
+	var frames := range(span.x, span.y + 1)
+	if frames.back() == _view_rest:
+		frames.pop_back() # The animation ends on the rest frame, which stays anyway
+	var total := 0.0
+	for frame: int in frames:
+		total += view_model.durations[frame]
+	if total <= 0.0:
+		return
+	var time_scale := seconds / total if seconds > 0.0 else 1.0
+	_view_tween = create_tween()
+	for frame: int in frames:
+		_view_tween.tween_callback(_show_view_frame.bind(frame))
+		_view_tween.tween_interval(view_model.durations[frame] * time_scale)
+	_view_tween.tween_callback(func() -> void: _show_view_frame(_view_rest))
+
+## Stops any view model animation and holds the last frame of the one named `rest`.
+func set_view_rest(rest: StringName) -> void:
+	if not view_model or not view_model.animations.has(rest):
+		return
+	if _view_tween and _view_tween.is_valid():
+		_view_tween.kill()
+	_view_rest = view_model.animations[rest].y
+	_show_view_frame(_view_rest)
+
+func _show_view_frame(frame: int) -> void:
+	var empty := chambers.count(Chamber.EMPTY) == chambers.size()
+	sprite.texture = view_model.empty_sheet if empty and view_model.empty_sheet else view_model.sheet
+	sprite.frame_coords.x = frame
+
+## The reload was left with the gun still open: snap it shut in the hands.
+func show_closing() -> void:
+	play_view(&"close", &"idle")
+
 func equip() -> void:
 	show()
 	weapon_switched.emit(crosshair_texture)

@@ -42,6 +42,7 @@ func try_fire_alt() -> bool:
 	_hammer = (_hammer + 1) % firing_order.size()
 	_cocked = true
 	_play_sound(cock_sound)
+	play_view(&"cocking", &"cocked", cock_time)
 	hammer_cocked.emit()
 	ammo_changed.emit(current_ammo, max_ammo) # The cylinder turned (the HUD turns with it)
 	_lock_trigger(cock_time)
@@ -52,6 +53,7 @@ func try_fire() -> bool:
 	if not can_shoot or not _cocked or firing_order.is_empty():
 		return false
 	_cocked = false
+	play_view(&"fire", &"idle")
 	var chamber := firing_order[_hammer]
 	if chamber >= chambers.size() or chambers[chamber] != Chamber.LIVE:
 		hammer_fell.emit(false)
@@ -105,6 +107,7 @@ func _uncock_for_reload() -> void:
 	_hammer = 0
 	if _cocked:
 		_cocked = false
+		set_view_rest(&"idle")
 		hammer_lowered.emit()
 
 func _consume_round() -> void:

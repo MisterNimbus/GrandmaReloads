@@ -40,6 +40,9 @@ func _ready() -> void:
 	else:
 		push_warning("ShotgunMinigame needs a swipe_zone")
 
+func is_gun_open() -> bool:
+	return _step != Step.CLOSED
+
 func setup(gun: Gun) -> void:
 	super.setup(gun)
 	set_chambers_accepting(false)

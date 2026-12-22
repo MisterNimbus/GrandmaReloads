@@ -2,9 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://dh4el70ab6fj6" path="res://scenes/gun_base.tscn" id="1_7oefl"]
 [ext_resource type="Script" uid="uid://c2vbs05oxey3u" path="res://scripts/muzzleloader.gd" id="2_jjwa6"]
-[ext_resource type="Texture2D" uid="uid://depbp7blcxgrg" path="res://assets/sprites/Muzzleloader/straight.png" id="3_bobuc"]
-[ext_resource type="Texture2D" uid="uid://dq4yrw4u6go5i" path="res://assets/sprites/Muzzleloader/left.png" id="4_wje8q"]
-[ext_resource type="Texture2D" uid="uid://c33ualbicren8" path="res://assets/sprites/Muzzleloader/right.png" id="5_13323"]
+[ext_resource type="Resource" path="res://assets/view_models/muzzleloader.tres" id="3_view"]
 [ext_resource type="Texture2D" uid="uid://demtu3ibckuh1" path="res://assets/sprites/placeholders/Crosshair1.png" id="6_h807p"]
 [ext_resource type="AudioStream" uid="uid://xt1ptiiqbblb" path="res://assets/sounds/Musket Fires/musket-fire0.mp3" id="7_5ikgg"]
 [ext_resource type="AudioStream" uid="uid://c3ayogwocigc7" path="res://assets/sounds/Musket Fires/musket-fire1.mp3" id="8_ppr6t"]
@@ -167,9 +165,8 @@ muzzle_particles = [NodePath("Sprite2D/MuzzleParticles2"), NodePath("Sprite2D/Mu
 gun_id = "muzzleloader"
 max_ammo = 1
 points_per_target = 4
-view_model_straight_texture = ExtResource("3_bobuc")
-view_model_left_texture = ExtResource("4_wje8q")
-view_model_right_texture = ExtResource("5_13323")
+view_model = ExtResource("3_view")
+muzzle_distance = 267.0
 crosshair_texture = ExtResource("6_h807p")
 shoot_sound = SubResource("AudioStreamRandomizer_a8y0u")
 empty_click_sound = ExtResource("14_jofa8")
@@ -177,14 +174,16 @@ reload_minigame_scene = ExtResource("15_esyip")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1766233589]
 z_index = 2
+texture_filter = 1
 position = Vector2(81, 0)
 rotation = 1.5707964
-texture = ExtResource("3_bobuc")
+scale = Vector2(2, 2)
 
 [node name="triggerParticles" type="GPUParticles2D" parent="Sprite2D" index="0" unique_id=486944506]
 z_index = 3
 texture_filter = 1
-position = Vector2(13, 9)
+position = Vector2(12, -4)
+scale = Vector2(0.5, 0.5)
 emitting = false
 amount = 42
 texture = ExtResource("16_13323")
@@ -198,7 +197,8 @@ process_material = SubResource("ParticleProcessMaterial_13323")
 [node name="TriggerSmokeParticles" type="GPUParticles2D" parent="Sprite2D" index="1" unique_id=647515547]
 z_index = 3
 texture_filter = 1
-position = Vector2(14, 9)
+position = Vector2(12, -4)
+scale = Vector2(0.5, 0.5)
 emitting = false
 amount = 5
 texture = ExtResource("17_h807p")
@@ -211,7 +211,8 @@ process_material = SubResource("ParticleProcessMaterial_x6o27")
 [node name="MuzzleParticles2" type="GPUParticles2D" parent="Sprite2D" index="2" unique_id=866009810]
 z_as_relative = false
 texture_filter = 1
-position = Vector2(-6.9064e-06, -158)
+position = Vector2(0, -86)
+scale = Vector2(0.5, 0.5)
 emitting = false
 amount = 79
 texture = ExtResource("16_13323")
@@ -225,7 +226,8 @@ process_material = SubResource("ParticleProcessMaterial_sjaox")
 [node name="MuzzleParticles" type="GPUParticles2D" parent="Sprite2D" index="3" unique_id=266623232]
 z_as_relative = false
 texture_filter = 1
-position = Vector2(-6.9064e-06, -158)
+position = Vector2(0, -86)
+scale = Vector2(0.5, 0.5)
 emitting = false
 amount = 50
 texture = ExtResource("17_h807p")

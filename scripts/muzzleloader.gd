@@ -21,11 +21,19 @@ func _ready() -> void:
 	
 	trigger_pulled.connect(_on_trigger_pulled)
 	fired.connect(_on_fired)
+	set_view_rest(&"cocked") # Starts loaded, so ready to fire
 
 func _on_trigger_pulled() -> void:
+	play_view(&"fire", &"rest") # The cock falls; the shot follows after ignition_delay
 	for particle in flash_pan_particles:
 		if is_instance_valid(particle):
 			particle.restart()
+
+## Loaded again: the cock is pulled back as the gun comes up.
+func complete_reload(amount: int = -1) -> void:
+	super.complete_reload(amount)
+	if current_ammo > 0:
+		play_view(&"cocking", &"cocked")
 
 func _on_fired(_dmg: int, _spread: float) -> void:
 	
