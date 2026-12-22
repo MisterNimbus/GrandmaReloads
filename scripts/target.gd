@@ -22,6 +22,15 @@ signal destroyed(points: int, at: Vector2)
 @export var combo_pitch_semitones: float = 2.0
 ## The combo rise stops this many semitones above normal.
 @export var combo_pitch_max_semitones: float = 12.0
+## Played as it is launched (a throw whoosh, ...), from where it spawns: panned to that side.
+## Use an AudioStreamRandomizer with several takes so throws don't repeat.
+@export var launch_sound: AudioStream
+
+## Positional target sounds fade with distance from the screen centre up to this many pixels
+## (big, so a target at the screen edge is only a little quieter).
+const SOUND_MAX_DISTANCE := 4000.0
+## How far left/right positional target sounds pan (0 = centre, 1 = fully to one speaker).
+const SOUND_PANNING := 0.7
 
 var broken: bool = false
 
@@ -37,11 +46,32 @@ func _on_screen_exited(notifier: VisibleOnScreenNotifier2D) -> void:
 		# (e.g. it flew past a side while up there), it is freed when the time runs out.
 		get_tree().create_timer(fall_back_time, false).timeout.connect(_free_if_off_screen.bind(notifier))
 		return
-	queue_free()
+	_remove()
 
 func _free_if_off_screen(notifier: VisibleOnScreenNotifier2D) -> void:
 	if not is_instance_valid(notifier) or not notifier.is_on_screen():
-		queue_free()
+		_remove()
+
+## Frees the target. Override to finish something first (the Drone fades its hum out).
+func _remove() -> void:
+	queue_free()
+
+## A positional player on this target, panned with it. Not for sounds that must outlive it.
+func _make_sound_player(stream: AudioStream) -> AudioStreamPlayer2D:
+	var player := AudioStreamPlayer2D.new()
+	player.stream = stream
+	player.max_distance = SOUND_MAX_DISTANCE
+	player.panning_strength = SOUND_PANNING
+	add_child(player)
+	return player
+
+## Called by TargetManager right after launch().
+func play_launch_sound() -> void:
+	if not launch_sound:
+		return
+	var player := _make_sound_player(launch_sound)
+	player.finished.connect(player.queue_free)
+	player.play()
 
 ## Called by TargetManager right after the target is placed at its spawn point.
 ## toward_center is +1 when spawned on the left edge, -1 on the right edge.
@@ -88,4 +118,4 @@ func _on_destroyed() -> void:
 	if particles:
 		particles.emitting = true
 		await particles.finished
-	queue_free()
+	_remove()

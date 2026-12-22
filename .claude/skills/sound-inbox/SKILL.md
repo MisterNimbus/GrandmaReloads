@@ -39,6 +39,12 @@ For each audio file in `sound_inbox/` (skip README.txt, .gdignore):
    - One part of a longer recording: `cut <file> <out.wav> --start S --end E`. Start a few ms before
      the first transient so it responds instantly; end before anything that isn't this sound (e.g. a
      shot after a cock) and let `--fade-out` cover the decay.
+   - Layering several recordings into one sound: `mix <out.wav> --layer FILE,START,END,DB[,OFFSET[,FADE]]
+     ... --loudness L` (each layer is leveled first; DB 0 = main, -3 = a bit under, -20 = very faint).
+   - `--highpass 150-200` removes mic wind thumps / rumble (whooshes, handling noise): look for a
+     slow low bump in the PNG, and for pieces the loudness target caps at the peak ceiling.
+   - `--pre 0.03 --fade-in 20` on split keeps the swell-in of soft sounds (whooshes) instead of
+     starting at the detection threshold.
    - Output goes in `assets/sounds/<Group>/` (Group = the weapon, "Targets", "UI", "Music", ...),
      file names `<id>.wav` or `<id>N.wav`.
    The tool always fades in (3 ms) and fades out to exactly zero, pads 20 ms of silence and
@@ -70,6 +76,9 @@ For each audio file in `sound_inbox/` (skip README.txt, .gdignore):
      Write `<out>.wav.import` BEFORE the wav (copy `assets/sounds/Ambience/village-wind-loop.wav.import`:
      `edit/loop_mode=2` = Forward) so Godot imports it looping. Level ambience plays through
      `GameState.play_ambience` (fades in/out, survives scene changes), set on Main's `ambience`.
+   - Target sounds (`scripts/target.gd`): `launch_sound` (positional, at spawn), `break_sound`
+     (pitched up by combo), and Drone `hum_sound` (positional loop, pitch follows acceleration).
+     Sounds on a node that can be freed must fade out first (see `Target._remove`).
 6. **Credit**: append a line to `assets/sounds/Credits.txt` from the note's `credit:` (or the
    freesound ID in the file name), plus which game files were cut from it. If the license is
    unknown, say so to the user rather than guessing.

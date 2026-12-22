@@ -16,3 +16,8 @@ Shotgun, 12 gage, Winchester pump shotgun, single shot by joseignaciotriay -- ht
 Shotgun Fire by hyperix6 -- https://freesound.org/s/660299/ -- License: unknown, please fill in (cut into Shotgun/shotgun-fire1.wav)
 Bottle Shattering by spookymodem -- https://freesound.org/s/202093/ -- License: unknown, please fill in (0.322-0.713 s cut into Targets/bottle-break.wav)
 Street Village Ambience on a Summer Windy Day by sounds_from_palestine -- https://freesound.org/s/818390/ -- License: unknown, please fill in (15-97 s made into the seamless loop Ambience/village-wind-loop.wav)
+Fast Whoosh Violin Bow Through Air by yufestus -- https://freesound.org/s/774629/ -- License: unknown, please fill in (29 whooshes -> Targets/bottle-throw0-28.wav)
+Dron by monosfera -- https://freesound.org/s/569665/ -- License: unknown, please fill in (12-30 s looped -> Targets/drone-hum.wav)
+Break04 by johnny97 -- https://freesound.org/s/566453/ -- License: unknown, please fill in (layer of Targets/drone-break.wav)
+22 caliber with ricochet by c-v -- https://freesound.org/s/523403/ -- License: unknown, please fill in (layer of Targets/drone-break.wav)
+Velcro tape spark by bolkmar -- https://freesound.org/s/503475/ -- License: unknown, please fill in (faint layer of Targets/drone-break.wav)

@@ -13,6 +13,10 @@ recordings equally loud, cut them once, then again with --loudness set to the qu
                                    --crossfade seconds blend in the audio just after E, so the
                                    last sample flows into the first. Needs E + crossfade <= length.
                                    Set the loop on import (.import edit/loop_mode=2, Forward).
+  mix OUT --layer FILE,START,END,DB[,OFFSET[,FADE_OUT]] ...   layers parts of several recordings:
+                                   each part is first set to the same loudness, then DB moves it
+                                   (0 = main layer, -20 = very faint); OFFSET = seconds it starts
+                                   after the mix starts. --loudness sets the whole mix.
 
 Run with tools/audio/.venv/Scripts/python (pip install -r tools/audio/requirements.txt).
 """
@@ -42,7 +46,7 @@ def envelope_db(data, sr):
     return 20 * np.log10(env + 1e-9)
 
 
-def detect(data, sr, threshold, min_gap, tail):
+def detect(data, sr, threshold, min_gap, tail, pre=0.003):
     """Sounds louder than `threshold` dB below the file's peak, joined across gaps < min_gap,
     each extended by `tail` seconds (stopping short of the next sound) so its decay is kept."""
     env = envelope_db(data, sr)
@@ -56,8 +60,17 @@ def detect(data, sr, threshold, min_gap, tail):
     segs = []
     for i, (s, e) in enumerate(zip(starts, ends)):
         nxt = starts[i + 1] - 0.005 if i + 1 < len(starts) else total
-        segs.append((max(s - 0.003, 0.0), min(e + tail, nxt, total)))
+        prev_end = segs[-1][1] if segs else 0.0
+        segs.append((max(s - pre, prev_end, 0.0), min(e + tail, nxt, total)))
     return segs
+
+
+def highpass(x, sr, hz):
+    """Removes rumble below hz (mic wind thumps, handling noise); zero-phase, so timing is kept."""
+    if not hz:
+        return x
+    from scipy.signal import butter, sosfiltfilt  # installed with pyloudnorm
+    return sosfiltfilt(butter(4, hz, btype="highpass", fs=sr, output="sos"), x, axis=0)
 
 
 def shape(x, sr, fade_in_ms, fade_out):
@@ -142,13 +155,37 @@ def cmd_loop(a):
     print(f"  level across the seam (+-2 s) {seam_rms:.1f} dB RMS vs whole loop {20 * np.log10(np.sqrt((y ** 2).mean())):.1f} dB RMS")
 
 
+def cmd_mix(a):
+    layers, sr = [], None
+    for spec in a.layer:
+        parts = spec.split(",")
+        path, start, end, db = parts[0], float(parts[1]), float(parts[2]), float(parts[3])
+        offset = float(parts[4]) if len(parts) > 4 and parts[4] else 0.0
+        fade = float(parts[5]) if len(parts) > 5 and parts[5] else None
+        data, lsr = load(path)
+        if sr is not None and lsr != sr:
+            sys.exit(f"{path} is {lsr} Hz, the other layers {sr} Hz")
+        sr = lsr
+        piece = shape(data[int(start * sr): int(end * sr)], sr, a.fade_in, fade)
+        lufs = loudness_max(piece, sr)
+        piece = piece * 10 ** ((-20.0 + db - lufs) / 20)  # all at -20 LUFS, then DB
+        layers.append((int(offset * sr), piece))
+    channels = max(p.shape[1] for _, p in layers)
+    total = max(o + len(p) for o, p in layers)
+    out = np.zeros((total, channels))
+    for o, p in layers:
+        out[o:o + len(p)] += p if p.shape[1] == channels else np.repeat(p, channels, axis=1)
+        print(f"  layer at {o / sr:.3f}s  {len(p) / sr:.3f}s")
+    write([out], sr, [a.out], a.peak, a.loudness)
+
+
 def cmd_analyze(a):
     data, sr = load(a.file)
     env = envelope_db(data, sr)
     info = sf.info(a.file)
     print(f"{a.file}\n  {sr} Hz, {info.channels} ch{' (identical -> mono)' if data.shape[1] == 1 and info.channels > 1 else ''},"
           f" {len(data) / sr:.3f}s, peak {env.max():.1f} dB, quietest 5 ms {env.min():.0f} dB (noise floor)")
-    segs = detect(data, sr, a.threshold, a.min_gap, a.tail)
+    segs = detect(data, sr, a.threshold, a.min_gap, a.tail, a.pre)
     print(f"  {len(segs)} sound(s) above {a.threshold} dB rel. peak (gap > {a.min_gap}s):")
     for i, (s, e) in enumerate(segs):
         seg = env[int(s / HOP): int(e / HOP)]
@@ -186,16 +223,17 @@ def cmd_analyze(a):
 
 def cmd_split(a):
     data, sr = load(a.file)
-    segs = detect(data, sr, a.threshold, a.min_gap, a.tail)
+    segs = detect(data, sr, a.threshold, a.min_gap, a.tail, a.pre)
     skip = {int(i) for i in a.skip.split(",")} if a.skip else set()
     keep = [(s, e) for i, (s, e) in enumerate(segs) if i not in skip]
+    data = highpass(data, sr, a.highpass)
     pieces = [shape(data[int(s * sr): int(e * sr)], sr, a.fade_in, a.fade_out) for s, e in keep]
     write(pieces, sr, [f"{a.out_prefix}{i}.wav" for i in range(len(pieces))], a.peak, a.loudness)
 
 
 def cmd_cut(a):
     data, sr = load(a.file)
-    piece = shape(data[int(a.start * sr): int(a.end * sr)], sr, a.fade_in, a.fade_out)
+    piece = shape(highpass(data, sr, a.highpass)[int(a.start * sr): int(a.end * sr)], sr, a.fade_in, a.fade_out)
     write([piece], sr, [a.out], a.peak, a.loudness)
 
 
@@ -207,12 +245,14 @@ def main(argv):
         q.add_argument("--threshold", type=float, default=-45.0, help="dB below the file's peak that counts as sound")
         q.add_argument("--min-gap", type=float, default=0.08, help="quieter stretches shorter than this (s) don't split a sound")
         q.add_argument("--tail", type=float, default=0.15, help="seconds kept after a sound drops below threshold")
+        q.add_argument("--pre", type=float, default=0.003, help="seconds kept before a sound rises above threshold (swells)")
 
     def output(q):
         q.add_argument("--fade-in", type=float, default=3.0, help="ms")
         q.add_argument("--fade-out", type=float, default=None, help="seconds (default min(0.25, 35%% of length))")
         q.add_argument("--peak", type=float, default=-1.0, help="peak level in dBFS (the ceiling when --loudness is set)")
         q.add_argument("--loudness", type=float, default=None, help="make each piece this loud (LUFS, loudest 400 ms)")
+        q.add_argument("--highpass", type=float, default=0.0, help="Hz: remove rumble / mic thumps below this")
 
     q = sub.add_parser("analyze")
     q.add_argument("file")
@@ -245,6 +285,14 @@ def main(argv):
     q.add_argument("--peak", type=float, default=-1.0, help="peak level in dBFS (ceiling with --loudness)")
     q.add_argument("--loudness", type=float, default=None, help="integrated LUFS of the whole loop")
     q.set_defaults(fn=cmd_loop)
+
+    q = sub.add_parser("mix")
+    q.add_argument("out")
+    q.add_argument("--layer", action="append", required=True, help="FILE,START,END,DB[,OFFSET[,FADE_OUT]]")
+    q.add_argument("--fade-in", type=float, default=3.0, help="ms, every layer")
+    q.add_argument("--peak", type=float, default=-1.0, help="peak level in dBFS (ceiling with --loudness)")
+    q.add_argument("--loudness", type=float, default=None, help="LUFS of the mix (loudest 400 ms)")
+    q.set_defaults(fn=cmd_mix)
 
     a = p.parse_args(argv)
     a.fn(a)

@@ -76,6 +76,7 @@ func spawn(entry: TargetSpawn) -> void:
 	target.destroyed.connect(_on_target_destroyed)
 	var toward_center := 1.0 if at.x < Main.PLAYFIELD.get_center().x else -1.0
 	target.launch(at, toward_center)
+	target.play_launch_sound()
 
 func _on_spawn_timer_timeout(timer: Timer) -> void:
 	var entry: TargetSpawn = _timers.get(timer)

@@ -2,6 +2,14 @@
 
 [ext_resource type="Script" uid="uid://8ftxwu2f8f64" path="res://scripts/drone.gd" id="1_knnud"]
 [ext_resource type="Texture2D" uid="uid://c7t3esa2ecbsm" path="res://icon.svg" id="2_knnud"]
+[ext_resource type="AudioStream" path="res://assets/sounds/Targets/drone-hum.wav" id="3_hum"]
+[ext_resource type="AudioStream" path="res://assets/sounds/Targets/drone-break.wav" id="4_break"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_break"]
+random_pitch = 1.05
+random_volume_offset_db = 1.0
+streams_count = 1
+stream_0/stream = ExtResource("4_break")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_emwc0"]
 particle_flag_disable_z = true
@@ -19,6 +27,8 @@ gravity_scale = 0.0
 script = ExtResource("1_knnud")
 flight_speed = 600.0
 points = 25
+break_sound = SubResource("AudioStreamRandomizer_break")
+hum_sound = ExtResource("3_hum")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1124563204]
 texture = ExtResource("2_knnud")
