@@ -1,4 +1,4 @@
-# Weapon tutorials & bold reload hints - design (awaiting approval, 2026-12-22)
+# Weapon tutorials & bold reload hints - design (approved 2026-12-22)
 
 ## Intent
 Players should learn to operate and reload each weapon without time pressure, and understand every
@@ -77,7 +77,7 @@ Hints:
 - `scenes/ui/reload_hint.tscn` + `scripts/reload_hint.gd`: `show_swipe`, `show_drag`, `show_cue`,
   `clear`. Ignores the mouse. Arrow and ring textures, size and speed are exports; drawn shapes
   stand in until art exists.
-- `ReloadMinigame` owns the hint and emits `step_changed(step_id)`. Each reload script names its
+- `ReloadMinigame` owns the hint and exposes `current_step` (the tutorial reads it every frame). Each reload script names its
   steps and says which hint each one shows. It does not know whether a tutorial is running.
 - `TutorialData` resource, one file per gun in `tutorials/`: `gun_id`, title, ordered operating
   steps (text + the event that completes it), reload texts by step id, closing text.
