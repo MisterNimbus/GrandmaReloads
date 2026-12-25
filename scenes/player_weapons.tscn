@@ -10,9 +10,10 @@
 
 [node name="WeaponManager" unique_id=211571345 node_paths=PackedStringArray("weapons") instance=ExtResource("2_0wfyh")]
 position = Vector2(1024, 1002)
-weapons = [NodePath("MuzzleLoader"), NodePath("Shotgun"), NodePath("Revolver")]
+weapons = [NodePath("Shotgun"), NodePath("Revolver"), NodePath("MuzzleLoader")]
 
 [node name="MuzzleLoader" parent="." unique_id=1011224488 instance=ExtResource("5_trceg")]
+visible = false
 ignition_delay = 0.35
 recoil_distance = 30.0
 max_recoil_distance = 35.0
@@ -27,7 +28,6 @@ crosshair_texture = ExtResource("10_a8y0u")
 empty_click_sound = ExtResource("6_ya4ey")
 
 [node name="Shotgun" parent="." unique_id=1456038327 instance=ExtResource("5_o6xl0")]
-visible = false
 gun_id = "shotgun"
 crosshair_texture = ExtResource("12_trceg")
 empty_click_sound = ExtResource("6_ya4ey")

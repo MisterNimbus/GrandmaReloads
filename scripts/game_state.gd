@@ -18,9 +18,9 @@ const LEVEL_PATHS: Array[String] = [
 const TUTORIAL_SCENE := "res://scenes/tutorial.tscn"
 ## One per weapon, in menu order.
 const TUTORIAL_PATHS: Array[String] = [
-	"res://tutorials/muzzleloader.tres",
 	"res://tutorials/shotgun.tres",
 	"res://tutorials/revolver.tres",
+	"res://tutorials/muzzleloader.tres",
 ]
 
 ## Soft criteria shown as badges. Key -> display name.

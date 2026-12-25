@@ -58,7 +58,7 @@ layout_mode = 2
 text = "1"
 
 [node name="Icon" parent="WeaponPanel/WeaponList/Weapon1" index="1"]
-texture = ExtResource("3_icon")
+texture = ExtResource("4_icon")
 
 [node name="Weapon2" parent="WeaponPanel/WeaponList" instance=ExtResource("2_row")]
 modulate = Color(0.75, 0.75, 0.75, 0.55)
@@ -68,7 +68,7 @@ layout_mode = 2
 text = "2"
 
 [node name="Icon" parent="WeaponPanel/WeaponList/Weapon2" index="1"]
-texture = ExtResource("4_icon")
+texture = ExtResource("5_icon")
 
 [node name="Weapon3" parent="WeaponPanel/WeaponList" instance=ExtResource("2_row")]
 modulate = Color(0.75, 0.75, 0.75, 0.55)
@@ -78,7 +78,7 @@ layout_mode = 2
 text = "3"
 
 [node name="Icon" parent="WeaponPanel/WeaponList/Weapon3" index="1"]
-texture = ExtResource("5_icon")
+texture = ExtResource("3_icon")
 
 [node name="AmmoPanel" type="PanelContainer" parent="." unique_id=1442608209]
 anchors_preset = 2
@@ -97,11 +97,11 @@ layout_mode = 2
 mouse_filter = 2
 
 [node name="MuzzleloaderAmmo" parent="AmmoPanel/AmmoArea" instance=ExtResource("6_ammo")]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 0
 
 [node name="ShotgunAmmo" parent="AmmoPanel/AmmoArea" instance=ExtResource("7_ammo")]
-visible = false
 layout_mode = 2
 size_flags_horizontal = 0
 
@@ -179,7 +179,7 @@ horizontal_alignment = 1
 
 [node name="Note" type="Label" parent="IntroPanel/VBox" unique_id=1835788330]
 layout_mode = 2
-text = "New: Shotgun"
+text = "New: Revolver"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="IntroPanel/VBox" unique_id=1995785932]

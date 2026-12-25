@@ -16,9 +16,9 @@ extends Resource
 @export var target_avg_reload_time: float = 8.0
 ## Tempo badge: shots fired per minute must be at least this.
 @export var target_shots_per_minute: float = 10.0
-## Gun.gun_id values available in this level, e.g. "muzzleloader", "shotgun", "revolver".
-@export var weapon_ids: Array[String] = ["muzzleloader"]
-## Shown on the intro card, e.g. "New: Shotgun". Leave empty for none.
+## Gun.gun_id values available in this level, e.g. "shotgun", "revolver", "muzzleloader".
+@export var weapon_ids: Array[String] = ["shotgun"]
+## Shown on the intro card, e.g. "New: Revolver". Leave empty for none.
 @export var new_weapon_note: String = ""
 ## Which targets spawn and how often.
 @export var target_spawns: Array[TargetSpawn] = []

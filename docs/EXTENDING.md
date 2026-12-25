@@ -29,7 +29,7 @@ Spawn points are every `Marker2D` child of `scenes/target_manager.tscn`. Add mor
    - **Something different:** make a `CanvasLayer` scene with a script that `extends ReloadMinigame` and call `finish_minigame()` when done. For partial reloads, set `partial_reload = true` and keep `rounds_loaded` up to date.
    - Assign the minigame scene to the gun's `reload_minigame_scene`.
    - **Reload hints:** instance `scenes/ui/reload_hint.tscn` as the last child of the minigame, named `ReloadHint` (shared by all guns; its look is set there once, with a sample drawn in the editor). The script reaches it as `hint`. At the start of each step call `set_step(&"step_id")`, then `hint.show_swipe(at, direction)` or `hint.show_drag(item, item_radius, targets, target_radius)`, plus `hint.show_cue("Faster!")` if a picture isn't enough. Call `hint.clear()` while the gun animates. A `ChamberMinigame` without gestures shows its drag hints by itself; ring sizes are in its "Hints" category.
-3. Instance the gun in `scenes/player_weapons.tscn` (used by the levels and the tutorials) and add it to the `weapons` array.
+3. Instance the gun in `scenes/player_weapons.tscn` (used by the levels and the tutorials) and add it to the `weapons` array. Its place there is its place in the HUD list and its number key; the first gun a level allows is the one in hand at the start. Keep `weapon_ids` in the levels in the same order.
 4. Add its `gun_id` to `weapon_ids` in the levels that should have it, and to `new_weapon_note` on the level that introduces it.
 
 ## Add a weapon tutorial

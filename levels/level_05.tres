@@ -26,5 +26,5 @@ hits_for_stars = Vector3i(18, 24, 30)
 target_accuracy = 0.7
 target_avg_reload_time = 5.0
 target_shots_per_minute = 26.0
-weapon_ids = Array[String](["muzzleloader", "shotgun", "revolver"])
+weapon_ids = Array[String](["shotgun", "revolver", "muzzleloader"])
 target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle"), SubResource("Resource_drone")])

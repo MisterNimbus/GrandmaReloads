@@ -144,10 +144,6 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Muzzleloader" type="Button" parent="TutorialPanel/VBox/TutorialButtons"]
-layout_mode = 2
-text = "Muzzleloader"
-
 [node name="Shotgun" type="Button" parent="TutorialPanel/VBox/TutorialButtons"]
 layout_mode = 2
 text = "Shotgun"
@@ -155,6 +151,10 @@ text = "Shotgun"
 [node name="Revolver" type="Button" parent="TutorialPanel/VBox/TutorialButtons"]
 layout_mode = 2
 text = "Revolver"
+
+[node name="Muzzleloader" type="Button" parent="TutorialPanel/VBox/TutorialButtons"]
+layout_mode = 2
+text = "Muzzleloader"
 
 [node name="BackButton" type="Button" parent="TutorialPanel/VBox"]
 layout_mode = 2
