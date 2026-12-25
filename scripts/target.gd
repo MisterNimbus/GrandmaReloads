@@ -78,6 +78,11 @@ func play_launch_sound() -> void:
 func launch(_spawn_point: Vector2, _toward_center: float) -> void:
 	pass
 
+## Called right after launch() on every target of a group but the first, with that first one: fly the
+## same way next to it, so the group stays together. Override if the flight isn't just a velocity.
+func follow(leader: Target) -> void:
+	linear_velocity = leader.linear_velocity
+
 func hit(damage: float) -> void:
 	if broken:
 		return

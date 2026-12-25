@@ -10,3 +10,10 @@ extends Resource
 @export var first_delay: float = 0.0
 ## Properties set on each spawned target before launch, e.g. {"flight_speed": 250.0}.
 @export var property_overrides: Dictionary = {}
+
+@export_group("Group")
+## How many come together in one spawn: x = min, y = max. They fly side by side (Target.follow).
+@export var group_size: Vector2i = Vector2i(1, 1)
+## Pixels between neighbours in a group. For one shotgun blast to catch them all, stay below its
+## spread_radius.
+@export var group_spacing: float = 70.0

@@ -30,6 +30,13 @@ func launch(spawn_point: Vector2, _toward_center: float) -> void:
 	route = _generate_route(spawn_point)
 	_start_hum()
 
+## The leader's route, moved over by the distance between the two.
+func follow(leader: Target) -> void:
+	var offset := global_position - leader.global_position
+	var lead_route: Curve2D = leader.get(&"route")
+	for i in route.point_count:
+		route.set_point_position(i, lead_route.get_point_position(i) + offset)
+
 func _physics_process(delta: float) -> void:
 	if route == null or broken:
 		return

@@ -31,6 +31,7 @@ func _init() -> void:
 	max_ammo = 6
 	damage = 20 # Two hits break a health-30 target
 	fire_delay = 0.4
+	points_per_target = 2
 	combo_window = 1.0 # Consecutive hits less than 1 s apart build a combo
 	max_combo_multiplier = 3
 	screen_kick = 5.0

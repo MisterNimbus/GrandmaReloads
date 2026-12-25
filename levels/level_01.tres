@@ -9,10 +9,22 @@ script = ExtResource("2_spawn")
 scene = ExtResource("3_bottle")
 interval = Vector2(1.5, 3)
 
+[sub_resource type="Resource" id="Resource_bottle_group"]
+script = ExtResource("2_spawn")
+scene = ExtResource("3_bottle")
+interval = Vector2(6, 9)
+first_delay = 5.0
+property_overrides = {
+"throw_speed_x": Vector2(450, 800),
+"throw_speed_y": Vector2(800, 1050)
+}
+group_size = Vector2i(2, 3)
+
 [resource]
 script = ExtResource("1_level")
 level_name = "Level 1"
-hits_for_stars = Vector3i(4, 8, 12)
+time_limit = 45.0
+hits_for_stars = Vector3i(5, 10, 16)
 target_accuracy = 0.75
-target_shots_per_minute = 6.0
-target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle")])
+target_shots_per_minute = 12.0
+target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle"), SubResource("Resource_bottle_group")])

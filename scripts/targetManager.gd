@@ -60,23 +60,50 @@ func spawn(entry: TargetSpawn) -> void:
 	if _spawn_markers.is_empty():
 		push_warning("TargetManager has no Marker2D spawn points")
 		return
+	var spawn_point: Marker2D = _spawn_markers.pick_random()
+	var center := spawn_point.global_position + Vector2(
+		randf_range(-spawn_jitter.x, spawn_jitter.x), randf_range(-spawn_jitter.y, spawn_jitter.y))
+	var toward_center := 1.0 if center.x < Main.PLAYFIELD.get_center().x else -1.0
+	var group: Array[Target] = []
+	for place in _group_places(entry, toward_center):
+		var target := _make_target(entry)
+		if target == null:
+			return
+		add_child(target)
+		target.global_position = center + place
+		target.destroyed.connect(_on_target_destroyed)
+		target.launch(target.global_position, toward_center)
+		if not group.is_empty():
+			target.follow(group[0])
+		for other in group: # Targets bounce off each other, which would scatter the group
+			target.add_collision_exception_with(other)
+		group.append(target)
+		target.play_launch_sound()
+
+## A target of the entry's kind with its overrides set, or null if its scene isn't a Target.
+func _make_target(entry: TargetSpawn) -> Target:
 	var node := entry.scene.instantiate()
 	var target := node as Target
 	if target == null:
 		push_warning("TargetSpawn scene root must extend Target: " + entry.scene.resource_path)
 		node.queue_free()
-		return
+		return null
 	for key in entry.property_overrides:
 		target.set(key, entry.property_overrides[key])
-	var spawn_point: Marker2D = _spawn_markers.pick_random()
-	var at := spawn_point.global_position + Vector2(
-		randf_range(-spawn_jitter.x, spawn_jitter.x), randf_range(-spawn_jitter.y, spawn_jitter.y))
-	add_child(target)
-	target.global_position = at
-	target.destroyed.connect(_on_target_destroyed)
-	var toward_center := 1.0 if at.x < Main.PLAYFIELD.get_center().x else -1.0
-	target.launch(at, toward_center)
-	target.play_launch_sound()
+	return target
+
+## Where each target of one spawn starts, relative to the spawn point: on a circle with neighbours
+## group_spacing apart, turned at random and kept off the screen. A single target is on the point.
+func _group_places(entry: TargetSpawn, toward_center: float) -> Array[Vector2]:
+	var count := randi_range(maxi(entry.group_size.x, 1), maxi(entry.group_size.x, entry.group_size.y))
+	if count <= 1:
+		return [Vector2.ZERO]
+	var radius := entry.group_spacing / (2.0 * sin(PI / count))
+	var turn := randf() * TAU
+	var places: Array[Vector2] = []
+	for i in count:
+		places.append(Vector2(-toward_center * radius, 0) + Vector2.from_angle(turn + TAU * i / count) * radius)
+	return places
 
 func _on_spawn_timer_timeout(timer: Timer) -> void:
 	var entry: TargetSpawn = _timers.get(timer)
