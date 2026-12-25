@@ -23,6 +23,8 @@ var _spawn_markers: Array[Marker2D] = []
 var _timers: Dictionary = {}
 ## Series still being thrown (TargetSpawn.group_delay).
 var _series: Array[Tween] = []
+## TargetSpawn -> the side its latest spawn came from: 1 = left, -1 = right (TargetSpawn.alternate_sides).
+var _last_sides: Dictionary = {}
 var _resolving_shot: bool = false
 var _shot_kills: Array[Vector2] = []
 
@@ -37,6 +39,7 @@ func configure(level: LevelData) -> void:
 	for timer in _timers:
 		timer.queue_free()
 	_timers.clear()
+	_last_sides.clear()
 	if level == null:
 		return
 	for entry in level.target_spawns:
@@ -61,30 +64,46 @@ func stop() -> void:
 		series.kill()
 	_series.clear()
 
-func spawn(entry: TargetSpawn) -> void:
+## Spawns the entry's target, group or series. Returns the seconds until the last one is thrown.
+func spawn(entry: TargetSpawn) -> float:
 	if _spawn_markers.is_empty():
 		push_warning("TargetManager has no Marker2D spawn points")
-		return
-	var spawn_point: Marker2D = _spawn_markers.pick_random()
+		return 0.0
+	var spawn_point := _pick_spawn_point(entry)
 	var center := spawn_point.global_position + Vector2(
 		randf_range(-spawn_jitter.x, spawn_jitter.x), randf_range(-spawn_jitter.y, spawn_jitter.y))
-	var toward_center := 1.0 if center.x < Main.PLAYFIELD.get_center().x else -1.0
+	var toward_center := _toward_center(center)
+	_last_sides[entry] = toward_center
 	var count := randi_range(maxi(entry.group_size.x, 1), maxi(entry.group_size.x, entry.group_size.y))
 	if entry.group_delay > 0.0:
 		_launch(entry, center, toward_center)
 		if count > 1:
 			_start_series(entry, center, toward_center, count - 1)
-		return
+		return entry.group_delay * (count - 1)
 	var group: Array[Target] = []
 	for place in _group_places(count, entry.group_spacing, toward_center):
 		var target := _launch(entry, center + place, toward_center)
 		if target == null:
-			return
+			return 0.0
 		if not group.is_empty():
 			target.follow(group[0])
 		for other in group: # Targets bounce off each other, which would scatter the group
 			target.add_collision_exception_with(other)
 		group.append(target)
+	return 0.0
+
+## A random spawn point; with alternate_sides one across from the entry's latest spawn, if there is any.
+func _pick_spawn_point(entry: TargetSpawn) -> Marker2D:
+	if entry.alternate_sides and _last_sides.has(entry):
+		var across := _spawn_markers.filter(func(marker: Marker2D) -> bool:
+			return _toward_center(marker.global_position) != _last_sides[entry])
+		if not across.is_empty():
+			return across.pick_random()
+	return _spawn_markers.pick_random()
+
+## The way to the middle of the screen: 1 = right (from the left side), -1 = left.
+func _toward_center(at: Vector2) -> float:
+	return 1.0 if at.x < Main.PLAYFIELD.get_center().x else -1.0
 
 ## Launches `count` more targets from the same spot, group_delay apart. stop() ends it early.
 func _start_series(entry: TargetSpawn, at: Vector2, toward_center: float, count: int) -> void:
@@ -134,8 +153,7 @@ func _on_spawn_timer_timeout(timer: Timer) -> void:
 	var entry: TargetSpawn = _timers.get(timer)
 	if entry == null:
 		return
-	spawn(entry)
-	timer.start(_random_interval(entry))
+	timer.start(spawn(entry) + _random_interval(entry))
 
 func _random_interval(entry: TargetSpawn) -> float:
 	return randf_range(entry.interval.x, maxf(entry.interval.x, entry.interval.y))
