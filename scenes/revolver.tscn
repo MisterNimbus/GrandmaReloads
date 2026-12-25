@@ -2,16 +2,25 @@
 
 [ext_resource type="Script" uid="uid://b2owyd1suqd04" path="res://scripts/revolver.gd" id="1_37vaw"]
 [ext_resource type="Resource" path="res://assets/view_models/revolver.tres" id="2_view"]
-[ext_resource type="PackedScene" path="res://scenes/revolver_reload_minigame.tscn" id="3_mg"]
+[ext_resource type="PackedScene" uid="uid://b6hpv6yv1v3ii" path="res://scenes/revolver_reload_minigame.tscn" id="3_mg"]
+[ext_resource type="Texture2D" uid="uid://4c05s7cj4rrt" path="res://assets/sprites/Small-Guns/Revolver-Small.png" id="4_sheet"]
+[ext_resource type="Texture2D" uid="uid://di4nvfwuvwg2u" path="res://assets/sprites/spark.png" id="15_6tyoo"]
+[ext_resource type="Texture2D" uid="uid://6l5nmelpqbcp" path="res://assets/sprites/smoke.png" id="16_s6pep"]
+[ext_resource type="AudioStream" uid="uid://bpddd0c7km3eu" path="res://assets/sounds/Revolver Fire/revolver-fire0.wav" id="20_fire0"]
+[ext_resource type="AudioStream" uid="uid://do4l6i1wavhjq" path="res://assets/sounds/Revolver Fire/revolver-fire1.wav" id="20_fire1"]
+[ext_resource type="AudioStream" uid="uid://p01tmkkd64bc" path="res://assets/sounds/Revolver Fire/revolver-fire2.wav" id="20_fire2"]
+[ext_resource type="AudioStream" uid="uid://1mbvvf4fgmt5" path="res://assets/sounds/Revolver Fire/revolver-fire3.wav" id="20_fire3"]
+[ext_resource type="AudioStream" uid="uid://bkoy1ul70c5xs" path="res://assets/sounds/Revolver Fire/revolver-fire4.wav" id="20_fire4"]
+[ext_resource type="AudioStream" uid="uid://6nl22aln77jh" path="res://assets/sounds/Revolver Fire/revolver-fire5.wav" id="20_fire5"]
+[ext_resource type="AudioStream" uid="uid://cbnh26i51k7cg" path="res://assets/sounds/Revolver Fire/revolver-fire6.wav" id="20_fire6"]
+[ext_resource type="AudioStream" uid="uid://duwxcj7erfxpp" path="res://assets/sounds/Revolver Fire/revolver-cock.wav" id="27_cock"]
 [ext_resource type="PackedScene" path="res://scenes/ui/ammo/revolver_ammo.tscn" id="90_ammo"]
-[ext_resource type="AudioStream" path="res://assets/sounds/Revolver Fire/revolver-fire0.wav" id="20_fire0"]
-[ext_resource type="AudioStream" path="res://assets/sounds/Revolver Fire/revolver-fire1.wav" id="20_fire1"]
-[ext_resource type="AudioStream" path="res://assets/sounds/Revolver Fire/revolver-fire2.wav" id="20_fire2"]
-[ext_resource type="AudioStream" path="res://assets/sounds/Revolver Fire/revolver-fire3.wav" id="20_fire3"]
-[ext_resource type="AudioStream" path="res://assets/sounds/Revolver Fire/revolver-fire4.wav" id="20_fire4"]
-[ext_resource type="AudioStream" path="res://assets/sounds/Revolver Fire/revolver-fire5.wav" id="20_fire5"]
-[ext_resource type="AudioStream" path="res://assets/sounds/Revolver Fire/revolver-fire6.wav" id="20_fire6"]
-[ext_resource type="AudioStream" path="res://assets/sounds/Revolver Fire/revolver-cock.wav" id="27_cock"]
+[ext_resource type="Texture2D" uid="uid://bryh47a3wlj7o" path="res://assets/sprites/Silhouettes/Revolver-Menu.png" id="91_icon"]
+
+[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_cock"]
+random_pitch = 1.04
+streams_count = 1
+stream_0/stream = ExtResource("27_cock")
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_fire"]
 random_pitch = 1.06
@@ -25,23 +34,129 @@ stream_4/stream = ExtResource("20_fire4")
 stream_5/stream = ExtResource("20_fire5")
 stream_6/stream = ExtResource("20_fire6")
 
-[sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_cock"]
-random_pitch = 1.04
-streams_count = 1
-stream_0/stream = ExtResource("27_cock")
+[sub_resource type="Curve" id="Curve_yvyks"]
+_limits = [0.0, 100.0, 0.0, 1.0]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.37693098, 64.51613), 0.0, 0.0, 0, 0, Vector2(1, 90.01536), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_vtxlb"]
+curve = SubResource("Curve_yvyks")
+
+[sub_resource type="Curve" id="Curve_q75lk"]
+_limits = [0.0, 1.5, 0.0, 1.0]
+_data = [Vector2(0, 1.5), 0.0, 0.0, 0, 0, Vector2(0.45623067, 1.5), 0.0, 0.0, 0, 0, Vector2(0.95365596, 0.050691247), -1.2678205, -1.2678205, 0, 0, Vector2(1, 0.007680416), -0.15583374, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_khjux"]
+curve = SubResource("Curve_q75lk")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_8crw4"]
+lifetime_randomness = 1.0
+particle_flag_disable_z = true
+direction = Vector3(0, -1, 0)
+spread = 9.989
+initial_velocity_min = 200.0
+initial_velocity_max = 800.0
+gravity = Vector3(0, 0, 0)
+damping_min = 2.0
+damping_max = 3.0
+damping_curve = SubResource("CurveTexture_vtxlb")
+scale_max = 2.6
+scale_curve = SubResource("CurveTexture_khjux")
+
+[sub_resource type="Curve" id="Curve_quiw1"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.4346035, 0.48079872), 0.0, 0.0, 0, 0, Vector2(0.48609686, 0.44854063), -2.5291526, -2.5291526, 0, 0, Vector2(0.554068, 0.23809516), -1.0813752, -1.0813752, 0, 0, Vector2(0.7765191, 0.06451607), 0.0, 0.0, 0, 0, Vector2(0.9495366, 0.0015360117), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.05736864, 0.0, 0, 0]
+point_count = 7
+
+[sub_resource type="CurveTexture" id="CurveTexture_jkv2x"]
+curve = SubResource("Curve_quiw1")
+
+[sub_resource type="Curve" id="Curve_wp17m"]
+_limits = [0.0, 100.0, 0.0, 1.0]
+_data = [Vector2(0, 100), 0.0, -150.0, 0, 0, Vector2(0.4, 40), -80.0, -80.0, 0, 0, Vector2(1, 10), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_ppr6t"]
+curve = SubResource("Curve_wp17m")
+
+[sub_resource type="Curve" id="Curve_surlv"]
+_limits = [0.0, 17.54, 0.0, 1.0]
+_data = [Vector2(0, 1.2624493), 0.0, 9.0, 0, 0, Vector2(0.09969166, 2.5786219), 5.0, 3.0, 0, 0, Vector2(0.55, 4.4), 1.8, 1.8, 0, 0, Vector2(1, 5.2), 1.5, 0.0, 0, 0]
+point_count = 4
+
+[sub_resource type="CurveTexture" id="CurveTexture_a8y0u"]
+curve = SubResource("Curve_surlv")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ccyno"]
+lifetime_randomness = 0.03
+particle_flag_disable_z = true
+velocity_pivot = Vector3(0, 0.37, 0)
+direction = Vector3(0, -1, 0)
+spread = 9.686
+initial_velocity_min = 30.0
+initial_velocity_max = 720.0
+gravity = Vector3(0, 0, 0)
+linear_accel_min = -22.860003
+linear_accel_max = -2.2351742e-06
+damping_min = 7.0
+damping_max = 8.0
+damping_curve = SubResource("CurveTexture_ppr6t")
+scale_max = 3.0
+scale_curve = SubResource("CurveTexture_a8y0u")
+scale_over_velocity_max = 78.57
+alpha_curve = SubResource("CurveTexture_jkv2x")
 
 [node name="Revolver" type="Node2D" unique_id=104171618]
 script = ExtResource("1_37vaw")
-ammo_display_scene = ExtResource("90_ammo")
-view_model = ExtResource("2_view")
-muzzle_distance = 235.0
-reload_minigame_scene = ExtResource("3_mg")
-shoot_sound = SubResource("AudioStreamRandomizer_fire")
 cock_sound = SubResource("AudioStreamRandomizer_cock")
+view_model = ExtResource("2_view")
+shoot_sound = SubResource("AudioStreamRandomizer_fire")
+reload_minigame_scene = ExtResource("3_mg")
+hud_icon = ExtResource("91_icon")
+ammo_display_scene = ExtResource("90_ammo")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1402525335]
 z_index = 2
 texture_filter = 1
 position = Vector2(81, 0)
 rotation = 1.5707964
 scale = Vector2(2, 2)
+texture = ExtResource("4_sheet")
+hframes = 17
+vframes = 3
+frame = 17
+
+[node name="MuzzleParticles2" type="GPUParticles2D" parent="Sprite2D" unique_id=282550972]
+z_index = 1
+z_as_relative = false
+texture_filter = 1
+position = Vector2(-0.50000256, -59)
+scale = Vector2(0.5, 0.5)
+emitting = false
+amount = 79
+texture = ExtResource("15_6tyoo")
+lifetime = 0.3
+one_shot = true
+preprocess = 0.08
+speed_scale = 4.9
+explosiveness = 1.0
+randomness = 0.19
+process_material = SubResource("ParticleProcessMaterial_8crw4")
+
+[node name="MuzzleParticles1" type="GPUParticles2D" parent="Sprite2D" unique_id=1913393502]
+z_as_relative = false
+texture_filter = 1
+position = Vector2(-2.861023e-06, -75.5)
+scale = Vector2(0.5, 0.5)
+emitting = false
+amount = 50
+texture = ExtResource("16_s6pep")
+lifetime = 1.12
+one_shot = true
+preprocess = 0.32
+speed_scale = 4.41
+explosiveness = 1.0
+process_material = SubResource("ParticleProcessMaterial_ccyno")
+
+[node name="Muzzle" type="Marker2D" parent="." unique_id=1357781147]
+position = Vector2(235, 0)

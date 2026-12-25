@@ -22,24 +22,34 @@ signal intro_confirmed
 
 var _time_pulse: Tween
 var _center_flash: Tween
-## Gun -> its AmmoDisplay (one per gun, so e.g. the revolver's cylinder keeps its turn).
+## Gun -> its AmmoDisplay in AmmoArea (one per gun, so e.g. the revolver's cylinder keeps its turn).
 var _ammo_displays: Dictionary = {}
+## Guns in the weapon list, and their rows in the same order.
+var _listed_guns: Array[Gun] = []
+var _weapon_rows: Array[Node] = []
 
 @onready var score_label: Label = $ScoreLabel
 @onready var time_label: Label = $TimeLabel
-@onready var weapon_list: Label = $WeaponPanel/WeaponList
-@onready var ammo_label: Label = $WeaponPanel/AmmoLabel
+@onready var weapon_panel: Control = $WeaponPanel
+@onready var weapon_list: VBoxContainer = $WeaponPanel/WeaponList
+@onready var ammo_area: VBoxContainer = $AmmoPanel/AmmoArea
+@onready var ammo_label: Label = $AmmoPanel/AmmoArea/AmmoLabel
 @onready var reload_prompt: Label = $ReloadPrompt
 @onready var center_label: Label = $CenterLabel
 @onready var intro_panel: Control = $IntroPanel
 @onready var intro_title: Label = $IntroPanel/VBox/Title
 @onready var intro_goal: Label = $IntroPanel/VBox/Goal
 @onready var intro_note: Label = $IntroPanel/VBox/Note
+@onready var hit_popup: Label = $HitPopup
 
 func _ready() -> void:
 	reload_prompt.hide()
 	center_label.hide()
 	intro_panel.hide()
+	hit_popup.hide()
+	for child in ammo_area.get_children():
+		if child is AmmoDisplay:
+			child.hide()
 
 func _input(event: InputEvent) -> void:
 	if intro_panel.visible and event.is_action_pressed("shoot"):
@@ -78,22 +88,26 @@ func set_score(score: int, stars_at: Vector3i) -> void:
 		score_label.text = "Score: %d (3 stars)" % score
 
 func set_weapons(guns: Array[Gun], active: Gun) -> void:
-	var lines: PackedStringArray = []
-	for gun in guns:
-		lines.append(("> " if gun == active else "   ") + gun.display_name)
-	weapon_list.text = "\n".join(lines)
+	if guns != _listed_guns:
+		_listed_guns = guns.duplicate()
+		_weapon_rows = SceneList.rows(weapon_list, guns.size())
+		for i in guns.size():
+			(_weapon_rows[i] as WeaponRow).setup(guns[i], i + 1)
+	for i in guns.size():
+		(_weapon_rows[i] as WeaponRow).set_chosen(guns[i] == active)
 
-## Ammo count plus the gun's AmmoDisplay (its rounds as art). Guns without one get a text row:
+## Shows the gun's AmmoDisplay (its rounds as art). Guns without one get a text row instead:
 ## one glyph per chamber in the order they fire, the next one in brackets.
 func set_ammo(gun: Gun) -> void:
+	weapon_panel.show() # Also called when a reload closes, which had hidden it
 	if gun.current_ammo > 0:
 		reload_prompt.hide()
 	var display := _ammo_display_for(gun)
 	for other: Gun in _ammo_displays:
 		_ammo_displays[other].visible = other == gun
+	ammo_label.visible = display == null
 	if display:
 		display.show_gun(gun)
-		ammo_label.text = "Ammo: %d / %d" % [gun.current_ammo, gun.max_ammo]
 		return
 	var states := gun.display_chambers()
 	var next := gun.next_display_index()
@@ -105,28 +119,37 @@ func set_ammo(gun: Gun) -> void:
 		elif states[i] == Gun.Chamber.EMPTY:
 			glyph = empty_glyph
 		row.append("[%s]" % glyph if i == next else glyph)
-	ammo_label.text = "Ammo: %d / %d   %s" % [gun.current_ammo, gun.max_ammo, " ".join(row)]
+	ammo_label.text = " ".join(row)
 
-## The gun's AmmoDisplay, made on first use and placed above the ammo count. Null if it has none.
+## The gun's AmmoDisplay: the instance of its ammo_display_scene placed in AmmoArea, or else a new one
+## above the text row. Null if it has none.
 func _ammo_display_for(gun: Gun) -> AmmoDisplay:
 	if _ammo_displays.has(gun):
 		return _ammo_displays[gun]
 	if gun.ammo_display_scene == null:
 		return null
-	var display := gun.ammo_display_scene.instantiate() as AmmoDisplay
+	var display: AmmoDisplay
+	for child in ammo_area.get_children():
+		if child is AmmoDisplay and child.scene_file_path == gun.ammo_display_scene.resource_path \
+				and not child in _ammo_displays.values():
+			display = child
+			break
 	if display == null:
-		push_warning("%s: ammo_display_scene root must extend AmmoDisplay" % gun.name)
-		return null
-	display.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var panel := ammo_label.get_parent()
-	panel.add_child(display)
-	panel.move_child(display, ammo_label.get_index())
+		display = gun.ammo_display_scene.instantiate() as AmmoDisplay
+		if display == null:
+			push_warning("%s: ammo_display_scene root must extend AmmoDisplay" % gun.name)
+			return null
+		display.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		ammo_area.add_child(display)
+		ammo_area.move_child(display, ammo_label.get_index())
 	_ammo_displays[gun] = display
 	display.bind_gun(gun)
 	return display
 
-## Called every frame while `gun`'s reload minigame is open: its display shows the loading live.
+## Called every frame while `gun`'s reload minigame is open: its display shows the loading live
+## and the weapon list is hidden.
 func show_reload(gun: Gun, minigame: ReloadMinigame) -> void:
+	weapon_panel.hide()
 	var display := _ammo_display_for(gun)
 	if display:
 		display.show_reload(gun, minigame)
@@ -135,9 +158,9 @@ func show_reload_prompt() -> void:
 	reload_prompt.show()
 
 func show_hit_popup(text: String, at: Vector2) -> void:
-	var label := Label.new()
+	var label: Label = hit_popup.duplicate()
 	label.text = text
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label.show()
 	add_child(label)
 	label.position = at
 	var tween := label.create_tween()

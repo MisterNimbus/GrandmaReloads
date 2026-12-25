@@ -5,6 +5,11 @@ class_name Shotgun
 const LEFT := 0
 const RIGHT := 1
 
+@export_category("Shotgun Particles")
+## Restarted each time that barrel fires (muzzle sparks, smoke).
+@export var left_barrel_particles: Array[GPUParticles2D] = []
+@export var right_barrel_particles: Array[GPUParticles2D] = []
+
 var _firing_barrel: int = LEFT
 
 func _init() -> void:
@@ -15,7 +20,21 @@ func _init() -> void:
 	fire_delay = 0.3 # Short, so both barrels can go off in quick succession
 	spread_radius = 75.0 # Pixels around the crosshair that take damage
 	multi_kill_multiplier = 2 # Bunched-up targets hit by one shot count double
+	recoil_distance = 40.0 # Kicks hardest of the guns in the hands
+	max_recoil_distance = 60.0
+	recoil_recovery_time = 0.35
 	screen_kick = 14.0
+	screen_shake = 0.5
+
+func _ready() -> void:
+	super._ready()
+	fired.connect(_on_fired)
+
+func _on_fired(_dmg: int, _spread: float) -> void:
+	var particles := left_barrel_particles if _firing_barrel == LEFT else right_barrel_particles
+	for particle in particles:
+		if is_instance_valid(particle):
+			particle.restart()
 
 ## Each barrel has its own trigger, so no single "next" round.
 func next_display_index() -> int:

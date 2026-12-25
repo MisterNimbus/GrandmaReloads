@@ -1,6 +1,8 @@
 [gd_scene format=3 uid="uid://cl2dojdmsi077"]
 
 [ext_resource type="Script" uid="uid://c265wulmgfy0q" path="res://scripts/main_menu.gd" id="1_menu"]
+[ext_resource type="PackedScene" path="res://scenes/ui/level_row.tscn" id="2_row"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="3_settings"]
 
 [node name="MainMenu" type="Control" unique_id=580518793]
 layout_mode = 3
@@ -55,6 +57,10 @@ text = "Level Select"
 layout_mode = 2
 text = "Tutorial"
 
+[node name="SettingsButton" type="Button" parent="Center/VBox"]
+layout_mode = 2
+text = "Settings"
+
 [node name="ControlsButton" type="Button" parent="Center/VBox" unique_id=1347613593]
 layout_mode = 2
 text = "Controls"
@@ -64,6 +70,7 @@ layout_mode = 2
 text = "Quit"
 
 [node name="LevelSelectPanel" type="PanelContainer" parent="." unique_id=512872032]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -90,11 +97,27 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 16
 
+[node name="Level1" parent="LevelSelectPanel/VBox/LevelButtons" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Level2" parent="LevelSelectPanel/VBox/LevelButtons" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Level3" parent="LevelSelectPanel/VBox/LevelButtons" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Level4" parent="LevelSelectPanel/VBox/LevelButtons" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Level5" parent="LevelSelectPanel/VBox/LevelButtons" instance=ExtResource("2_row")]
+layout_mode = 2
+
 [node name="BackButton" type="Button" parent="LevelSelectPanel/VBox" unique_id=333580229]
 layout_mode = 2
 text = "Back"
 
 [node name="TutorialPanel" type="PanelContainer" parent="."]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -121,11 +144,28 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 16
 
+[node name="Muzzleloader" type="Button" parent="TutorialPanel/VBox/TutorialButtons"]
+layout_mode = 2
+text = "Muzzleloader"
+
+[node name="Shotgun" type="Button" parent="TutorialPanel/VBox/TutorialButtons"]
+layout_mode = 2
+text = "Shotgun"
+
+[node name="Revolver" type="Button" parent="TutorialPanel/VBox/TutorialButtons"]
+layout_mode = 2
+text = "Revolver"
+
 [node name="BackButton" type="Button" parent="TutorialPanel/VBox"]
 layout_mode = 2
 text = "Back"
 
+[node name="SettingsPanel" parent="." instance=ExtResource("3_settings")]
+visible = false
+layout_mode = 1
+
 [node name="ControlsPanel" type="PanelContainer" parent="." unique_id=1174204377]
+visible = false
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5

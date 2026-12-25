@@ -5,7 +5,7 @@
 
 [sub_resource type="AtlasTexture" id="Atlas_breech"]
 atlas = ExtResource("2_sheet")
-region = Rect2(195, 295, 110, 67)
+region = Rect2(195, 286, 110, 88)
 
 [sub_resource type="AtlasTexture" id="Atlas_left"]
 atlas = ExtResource("2_sheet")
@@ -16,12 +16,30 @@ atlas = ExtResource("2_sheet")
 region = Rect2(257, 809, 41, 40)
 
 [node name="ShotgunAmmo" type="Control"]
+custom_minimum_size = Vector2(220, 176)
 layout_mode = 3
 anchors_preset = 0
+offset_right = 220.0
+offset_bottom = 176.0
 mouse_filter = 2
 script = ExtResource("1_script")
-background = SubResource("Atlas_breech")
-round_textures = Array[Texture2D]([SubResource("Atlas_left"), SubResource("Atlas_right")])
-round_positions = Array[Vector2]([Vector2(7, 14), Vector2(62, 14)])
-display_scale = 2.0
-smooth = false
+
+[node name="Art" type="Node2D" parent="."]
+texture_filter = 1
+scale = Vector2(2, 2)
+
+[node name="Breech" type="Sprite2D" parent="Art"]
+texture = SubResource("Atlas_breech")
+centered = false
+
+[node name="Rounds" type="Node2D" parent="Art"]
+
+[node name="Left" type="Sprite2D" parent="Art/Rounds"]
+position = Vector2(7, 23)
+texture = SubResource("Atlas_left")
+centered = false
+
+[node name="Right" type="Sprite2D" parent="Art/Rounds"]
+position = Vector2(62, 23)
+texture = SubResource("Atlas_right")
+centered = false

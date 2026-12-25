@@ -21,11 +21,13 @@ screen_shake = 0.345
 sprite_offset = Vector2(0, 50)
 
 [node name="Revolver" parent="." unique_id=104171618 instance=ExtResource("4_tefeu")]
+visible = false
 gun_id = "revolver"
 crosshair_texture = ExtResource("10_a8y0u")
 empty_click_sound = ExtResource("6_ya4ey")
 
 [node name="Shotgun" parent="." unique_id=1456038327 instance=ExtResource("5_o6xl0")]
+visible = false
 gun_id = "shotgun"
 crosshair_texture = ExtResource("12_trceg")
 empty_click_sound = ExtResource("6_ya4ey")

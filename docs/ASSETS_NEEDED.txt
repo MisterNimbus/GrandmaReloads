@@ -31,34 +31,40 @@ assets/sprites/targets/drone_debris.png | 8x8   | Metal/plastic debris particle 
 DONE: assets/sprites/Shotgun/reload/DoubleBarreledReloadMinigame.png (+ .json) - Aseprite sheet, 500x500 per layer,
       layers stacked vertically in the order the .json lists. If you re-export, keep the same layer order and
       canvas size; regions are set in scenes/shotgun_reload_minigame.tscn and scenes/items/*shotgun_shell*.tscn.
-assets/sprites/minigames/shotgun/shell_box.png    | 256x128 | Open box/pouch of shells that spawns shells | placeholders/target.png
+DONE: assets/sprites/Shotgun/reload/ammo_box.png - shell box, one 247x309 cell per layer of assets/sprites/Ammo-Box-Filled.aseprite
+      (back to front, 5 per row), drawn by scripts/ammo_box.gd. Re-export from the project folder with:
+      Aseprite -b --layer Back --layer Bottom --layer Right --layer "Shotgun-Lid/*" --layer "Shotgun-Shells/*" --layer Left --layer Front --split-layers assets/sprites/Ammo-Box-Filled.aseprite --trim-sprite --sheet assets/sprites/Shotgun/reload/ammo_box.png --sheet-type rows --sheet-width 1235
+      If the trimmed size or the number of layers changes, update cell_size / origin / the layer counts on the AmmoSpawner node.
 assets/sprites/minigames/smoke_puff.png           | 16x16   | Soft smoke puff particle (set as texture on the Smoke node in scenes/items/ejected_shotgun_shell_*.tscn) | default square particles
 
 --- REVOLVER RELOAD MINIGAME ---
 DONE: assets/sprites/Revolver/reload/*.png - one 2048x832 sheet per Aseprite layer (4 poses side by side), exported from
       assets/sprites/Revolver/Revolver-Split.aseprite with the command in Revolver-Godot-Handoff.md (output folder: reload).
-      Covers the gun, cylinder, cartridge and spent casing. Draw order and hole positions are in scripts/revolver_rig.gd.
+      Covers the gun, cylinder, cartridge and spent casing. Draw order and positions are the nodes under Rig in scenes/revolver_reload_minigame.tscn.
 DONE: assets/sprites/Revolver/Ammo-Cocking-Animation/cocking_indicator.png - 640x64 sheet (10 frames of 64x64), HUD hammer
       indicator beside the revolver's ammo cylinder (scripts/cocking_indicator.gd). Export command in Revolver-Cocking-Godot-Handoff.md.
-assets/sprites/minigames/revolver/cartridge_tray.png | 256x128 | Tray/pile of cartridges that spawns cartridges | placeholders/target.png
+DONE: assets/sprites/Revolver/reload/ammo_box.png - cartridge box, one 247x309 cell per layer of assets/sprites/Ammo-Box-Filled.aseprite
+      (back to front, 7 per row), drawn by scripts/ammo_box.gd. Re-export from the project folder with:
+      Aseprite -b --layer Back --layer Bottom --layer Right --layer "Revolver-Lid/*" --layer "Revolver-Bullets/*" --layer Left --layer Front --split-layers assets/sprites/Ammo-Box-Filled.aseprite --trim-sprite --sheet assets/sprites/Revolver/reload/ammo_box.png --sheet-type rows --sheet-width 1729
+      If the trimmed size or the number of layers changes, update cell_size / origin / the layer counts on the AmmoSpawner node.
 
 --- RELOAD HINTS (set on scenes/ui/reload_hint.tscn; tinted by its color) ---
 assets/ui/hints/arrow.png | 260x150 | Bold arrow pointing RIGHT (rotated in code; also shown at 110x80), readable on any background | drawn white arrow
 assets/ui/hints/ring.png  | 512x512 | Circle outline around the item to drag and where it goes (scaled in code) | drawn white ring
 
 --- TUTORIAL (scenes/tutorial.tscn) ---
-assets/sprites/targets/bottle_stand.png | 256x64 | Shelf, fence rail or crate the still bottles stand on (add one under each marker in TargetSpots) | none, bottles float
+assets/sprites/targets/bottle_stand.png | 256x64 | Shelf, fence rail or crate the still bottles stand on (add one behind each bottle under Targets) | none, bottles float
 
 --- UI ---
-assets/ui/menu_background.png   | 1920x1080 | Main menu backdrop | plain default background
-assets/ui/logo.png              | 1024x256  | "Grandma Reloads" title/logo | Label text
+assets/ui/menu_background.png   | 1920x1080 | Main menu backdrop (texture of the Background node in main_menu.tscn) | plain default background
+assets/ui/logo.png              | 1024x256  | "Grandma Reloads" title/logo (texture of the Logo node in main_menu.tscn) | Label text
 DONE: HUD ammo displays (scenes/ui/ammo/) reuse existing art: MusketBullet.png (muzzleloader), the shotgun reload sheet
       (open breech + shell rims) and the revolver reload layers (cylinder + shell_bottom). Fired rounds are greyed in code.
-assets/ui/icons/gun_muzzleloader.png  | 128x64 | HUD weapon-list icon, side silhouette | Label text
-assets/ui/icons/gun_shotgun.png       | 128x64 | HUD weapon-list icon, side silhouette | Label text
-assets/ui/icons/gun_revolver.png      | 128x64 | HUD weapon-list icon, side silhouette | Label text
-assets/ui/banner_passed.png     | 800x200 | End-screen "Level passed" banner | Label text
-assets/ui/banner_failed.png     | 800x200 | End-screen "Level failed / time's up" banner | Label text
+DONE: HUD weapon-list icons: assets/sprites/Silhouettes/*-Menu.png (96x48, white on transparent, tinted in weapon_row.tscn)
+assets/ui/banner_passed.png     | 800x200 | End-screen "Level passed" banner (PassedBanner node in level_end.tscn) | Label text
+assets/ui/banner_failed.png     | 800x200 | End-screen "Level failed / time's up" banner (FailedBanner node in level_end.tscn) | Label text
+assets/ui/slider_grabber.png (optional) | 32x32 | Handle of the volume sliders (HSlider icons in ui_theme.tres) | Godot default slider
+assets/ui/toggle_on.png / toggle_off.png (optional) | 96x48 | Settings on/off switch (CheckButton icons in ui_theme.tres) | Godot default switch
 assets/ui/fonts/ (optional)     | .ttf/.otf | UI font of your choice | Godot default font
 
 --- AUDIO & MUSIC ---

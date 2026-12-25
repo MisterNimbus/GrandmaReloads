@@ -1,6 +1,13 @@
 [gd_scene format=3 uid="uid://drexajfdjrt2"]
 
 [ext_resource type="Script" uid="uid://kurjl48jh7rg" path="res://scripts/hud.gd" id="1_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/weapon_row.tscn" id="2_row"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Silhouettes/Muzzleloader-Menu.png" id="3_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Silhouettes/DoubleBarreled-Menu.png" id="4_icon"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Silhouettes/Revolver-Menu.png" id="5_icon"]
+[ext_resource type="PackedScene" uid="uid://cbs5brb0qlnlx" path="res://scenes/ui/ammo/muzzleloader_ammo.tscn" id="6_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ammo/shotgun_ammo.tscn" id="7_ammo"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ammo/revolver_ammo.tscn" id="8_ammo"]
 
 [node name="Hud" type="CanvasLayer" unique_id=616513441]
 script = ExtResource("1_hud")
@@ -8,43 +15,106 @@ script = ExtResource("1_hud")
 [node name="ScoreLabel" type="Label" parent="." unique_id=1208131503]
 offset_left = 24.0
 offset_top = 16.0
-offset_right = 424.0
-offset_bottom = 60.0
+offset_right = 24.0
+offset_bottom = 16.0
+theme_type_variation = &"HudLabel"
 text = "Score: 0"
 
 [node name="TimeLabel" type="Label" parent="." unique_id=829491902]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -150.0
 offset_top = 16.0
-offset_right = 150.0
-offset_bottom = 60.0
+offset_bottom = 16.0
 grow_horizontal = 2
+theme_type_variation = &"HudLabel"
 text = "0:00"
 horizontal_alignment = 1
 
-[node name="WeaponPanel" type="VBoxContainer" parent="." unique_id=1442608209]
+[node name="WeaponPanel" type="PanelContainer" parent="."]
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -360.0
-offset_top = -220.0
+offset_left = -24.0
+offset_top = -24.0
 offset_right = -24.0
 offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-alignment = 2
+theme_type_variation = &"HudPanel"
 
-[node name="WeaponList" type="Label" parent="WeaponPanel" unique_id=1160485904]
+[node name="WeaponList" type="VBoxContainer" parent="WeaponPanel" unique_id=1160485904]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Weapon1" parent="WeaponPanel/WeaponList" instance=ExtResource("2_row")]
+modulate = Color(1, 1, 1, 0.85)
 layout_mode = 2
 
-[node name="AmmoLabel" type="Label" parent="WeaponPanel" unique_id=2054018138]
+[node name="Key" parent="WeaponPanel/WeaponList/Weapon1" index="0"]
+text = "1"
+
+[node name="Icon" parent="WeaponPanel/WeaponList/Weapon1" index="1"]
+texture = ExtResource("3_icon")
+
+[node name="Weapon2" parent="WeaponPanel/WeaponList" instance=ExtResource("2_row")]
+modulate = Color(0.75, 0.75, 0.75, 0.55)
 layout_mode = 2
-text = "Ammo: 0 / 0"
+
+[node name="Key" parent="WeaponPanel/WeaponList/Weapon2" index="0"]
+text = "2"
+
+[node name="Icon" parent="WeaponPanel/WeaponList/Weapon2" index="1"]
+texture = ExtResource("4_icon")
+
+[node name="Weapon3" parent="WeaponPanel/WeaponList" instance=ExtResource("2_row")]
+modulate = Color(0.75, 0.75, 0.75, 0.55)
+layout_mode = 2
+
+[node name="Key" parent="WeaponPanel/WeaponList/Weapon3" index="0"]
+text = "3"
+
+[node name="Icon" parent="WeaponPanel/WeaponList/Weapon3" index="1"]
+texture = ExtResource("5_icon")
+
+[node name="AmmoPanel" type="PanelContainer" parent="." unique_id=1442608209]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -24.0
+offset_right = 24.0
+offset_bottom = -24.0
+grow_vertical = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="AmmoArea" type="VBoxContainer" parent="AmmoPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MuzzleloaderAmmo" parent="AmmoPanel/AmmoArea" instance=ExtResource("6_ammo")]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ShotgunAmmo" parent="AmmoPanel/AmmoArea" instance=ExtResource("7_ammo")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="RevolverAmmo" parent="AmmoPanel/AmmoArea" instance=ExtResource("8_ammo")]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="AmmoLabel" type="Label" parent="AmmoPanel/AmmoArea" unique_id=2054018138]
+editor_description = "Text row of rounds, shown only for guns without an ammo_display_scene."
+visible = false
+layout_mode = 2
+text = "[o] o"
 
 [node name="ReloadPrompt" type="Label" parent="." unique_id=63862246]
 anchors_preset = 7
@@ -52,12 +122,11 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -300.0
-offset_top = -180.0
-offset_right = 300.0
+offset_top = -130.0
 offset_bottom = -130.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_type_variation = &"HudLabel"
 text = "Press R to reload"
 horizontal_alignment = 1
 
@@ -73,10 +142,12 @@ offset_right = 400.0
 offset_bottom = 60.0
 grow_horizontal = 2
 grow_vertical = 2
+text = "Go!"
 horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="IntroPanel" type="PanelContainer" parent="." unique_id=1371133100]
+visible = false
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
@@ -97,17 +168,34 @@ alignment = 1
 
 [node name="Title" type="Label" parent="IntroPanel/VBox" unique_id=1804254046]
 layout_mode = 2
+text = "Level 1"
 horizontal_alignment = 1
 
 [node name="Goal" type="Label" parent="IntroPanel/VBox" unique_id=1122767567]
 layout_mode = 2
+text = "Score 5 points in 60 seconds
+(8 for 2 stars, 12 for 3 stars)"
 horizontal_alignment = 1
 
 [node name="Note" type="Label" parent="IntroPanel/VBox" unique_id=1835788330]
 layout_mode = 2
+text = "New: Shotgun"
 horizontal_alignment = 1
 
 [node name="Hint" type="Label" parent="IntroPanel/VBox" unique_id=1995785932]
 layout_mode = 2
 text = "Click to start"
 horizontal_alignment = 1
+
+[node name="HitPopup" type="Label" parent="."]
+editor_description = "Look of the \"+N\" popups. Hidden in the game: each hit shows a copy of it where the target was."
+offset_left = 1300.0
+offset_top = 300.0
+offset_right = 1340.0
+offset_bottom = 345.0
+mouse_filter = 2
+text = "+1"
+
+[editable path="WeaponPanel/WeaponList/Weapon1"]
+[editable path="WeaponPanel/WeaponList/Weapon2"]
+[editable path="WeaponPanel/WeaponList/Weapon3"]

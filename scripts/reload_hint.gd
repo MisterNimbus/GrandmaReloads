@@ -1,3 +1,4 @@
+@tool # Draws a sample while its own scene is open in the editor
 class_name ReloadHint
 extends Node2D
 ## The one visual guide every reload minigame uses: a big arrow moving in the swipe direction, or
@@ -41,9 +42,14 @@ var _target_radius: float
 @onready var cue_label: Label = $Cue
 
 func _ready() -> void:
-	clear()
+	if not Engine.is_editor_hint():
+		clear()
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		if get_tree().edited_scene_root == self:
+			queue_redraw() # Shows Inspector changes right away
+		return
 	if _mode != Mode.NONE:
 		_time += delta
 		queue_redraw()
@@ -80,6 +86,10 @@ func _start(mode: Mode) -> void:
 	queue_redraw()
 
 func _draw() -> void:
+	if Engine.is_editor_hint():
+		if get_tree().edited_scene_root == self:
+			_draw_sample()
+		return
 	match _mode:
 		Mode.SWIPE:
 			var progress := fmod(_time * _tempo / swipe_time, 1.0)
@@ -87,6 +97,13 @@ func _draw() -> void:
 					_direction.angle(), swipe_arrow_size, _fade(progress))
 		Mode.DRAG:
 			_draw_drag()
+
+## Editor only: one of each shape, so their look can be set up. In the game the reload screens place them.
+func _draw_sample() -> void:
+	_draw_arrow(Vector2(960, 430), 0.0, swipe_arrow_size, 1.0)
+	_draw_ring(Vector2(1300, 780), 120.0)
+	_draw_arrow(Vector2(960, 780), PI, drag_arrow_size, 1.0)
+	_draw_ring(Vector2(660, 780), 45.0)
 
 func _draw_drag() -> void:
 	var pulse := 1.0 + pulse_amount * (0.5 + 0.5 * sin(_time * TAU / pulse_time))

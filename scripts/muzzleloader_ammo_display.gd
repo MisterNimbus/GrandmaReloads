@@ -20,6 +20,10 @@ extends AmmoDisplay
 @export var smoke_texture: Texture2D
 ## Height of the barrel picture (at least the texture's height). The straight part makes up the rest.
 @export var barrel_length: int = 88
+## Scale of the picture (it is drawn at its source pixel size times this).
+@export var display_scale: float = 1.0
+## Smooth (linear) filtering. Off = crisp pixels.
+@export var smooth: bool = true
 
 @export_group("Powder")
 ## Grains in a full charge (the reload's powder count is scaled to this).
@@ -206,6 +210,14 @@ func show_reload(_gun: Gun, minigame: ReloadMinigame) -> void:
 	_set_charge(roundi(clampf(fraction, 0.0, 1.0) * full_grains), zone.has_ball, true)
 
 #region Barrel
+
+## A Node2D child holding the picture, scaled and filtered as set above.
+func make_art_root() -> Node2D:
+	var art := Node2D.new()
+	art.scale = Vector2.ONE * display_scale
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth else CanvasItem.TEXTURE_FILTER_NEAREST
+	add_child(art)
+	return art
 
 ## Rows at the top of the image that match its top row: the straight part that may be stretched.
 func _straight_rows(image: Image) -> int:

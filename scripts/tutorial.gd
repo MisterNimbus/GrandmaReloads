@@ -3,8 +3,6 @@ extends Node2D
 ## Calm range for one weapon (GameState.current_tutorial): static targets, no clock, no score,
 ## nothing saved. Text at the top explains the current step; the player leaves from the pause menu.
 
-## Any scene whose root extends Target. One stands at each Marker2D under TargetSpots.
-@export var target_scene: PackedScene
 ## Seconds until a broken target is back.
 @export var respawn_time: float = 1.5
 ## Added under the step text while the gun is empty.
@@ -20,7 +18,8 @@ var _was_reloading: bool = false
 
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var target_manager: TargetManager = $TargetManager
-@onready var target_spots: Node2D = $TargetSpots
+## The targets of the range, placed in the scene: any instances whose root extends Target.
+@onready var targets: Node2D = $Targets
 @onready var shot_feedback: ShotFeedback = $ShotFeedback
 @onready var screen_shake: ScreenShake = $ScreenShake
 @onready var hud: Hud = $Hud
@@ -41,8 +40,9 @@ func _ready() -> void:
 	hud.hide_score_and_time()
 	weapon_manager.set_allowed_weapons([data.gun_id] as Array[String])
 	weapon_manager.input_enabled = true
-	for spot in target_spots.get_children():
-		_place_target(spot)
+	guide.text = "" # Filled in _process
+	for target: Target in targets.get_children():
+		_respawn_when_broken(target)
 	GameState.play_ambience(ambience, ambience_volume_db)
 
 func _process(_delta: float) -> void:
@@ -91,14 +91,17 @@ func _count(event: TutorialStep.Event) -> void:
 
 #endregion
 
-func _place_target(spot: Node2D) -> void:
-	var target := target_scene.instantiate() as Target
-	target_manager.add_child(target)
-	target.global_position = spot.global_position
-	target.destroyed.connect(_on_target_destroyed.bind(spot))
+## A new target of the same kind takes this one's place some time after it is broken.
+func _respawn_when_broken(target: Target) -> void:
+	var respawn := _place_target.bind(load(target.scene_file_path), target.transform)
+	target.destroyed.connect(func(_points: int, _at: Vector2) -> void:
+		get_tree().create_timer(respawn_time, false).timeout.connect(respawn))
 
-func _on_target_destroyed(_points: int, _at: Vector2, spot: Node2D) -> void:
-	get_tree().create_timer(respawn_time, false).timeout.connect(_place_target.bind(spot))
+func _place_target(scene: PackedScene, at: Transform2D) -> void:
+	var target: Target = scene.instantiate()
+	target.transform = at
+	targets.add_child(target)
+	_respawn_when_broken(target)
 
 func _on_gun_fired(_damage: int, _spread: float) -> void:
 	var gun := weapon_manager.last_fired_gun

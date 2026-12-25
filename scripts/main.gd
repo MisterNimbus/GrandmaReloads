@@ -1,6 +1,6 @@
 class_name Main
 extends Node
-## Level controller: intro card -> 3-2-1 -> timed play -> time up -> end screen.
+## Level controller: intro card -> 3-2-1 (unless turned off in the settings) -> timed play -> time up -> end screen.
 ## Reads the current LevelData from GameState and configures the managers from it.
 
 enum State { INTRO, COUNTDOWN, PLAYING, ENDED }
@@ -66,8 +66,9 @@ func _ready() -> void:
 			node.hover_started.connect(_on_item_hovered)
 			node.hover_ended.connect(_clear_tooltip)
 
-	# Align background image to the center
-	background.position = (viewport_rect.size - background.size) / 2.0
+	# Keep the background where it is in the scene relative to the middle of the screen, which moves
+	# when the window isn't 16:9
+	background.position += (viewport_rect.size - PLAYFIELD.size) / 2.0
 	initial_background_center = background.position
 
 	level = GameState.current_level()
@@ -120,10 +121,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _start_countdown() -> void:
 	state = State.COUNTDOWN
-	for n in [3, 2, 1]:
-		hud.show_center_text(str(n))
-		_play_sfx(countdown_sound)
-		await get_tree().create_timer(1.0, false).timeout
+	if GameSettings.countdown:
+		for n in [3, 2, 1]:
+			hud.show_center_text(str(n))
+			_play_sfx(countdown_sound)
+			await get_tree().create_timer(1.0, false).timeout
 	hud.show_center_text("Go!")
 	_play_sfx(go_sound)
 	_start_playing()

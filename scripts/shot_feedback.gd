@@ -1,7 +1,7 @@
 class_name ShotFeedback
 extends Node2D
 ## Shows where each shot landed: a fading impact mark (pellet specks + spread ring for spread guns)
-## and a short tracer from the gun. Lets players see if they were early or late.
+## and a faint tracer from the gun to each bullet or pellet. Lets players see if they were early or late.
 ## Visuals are placeholders: assign textures/colours in the Inspector.
 
 ## Seconds an impact mark stays visible (fades out).
@@ -19,7 +19,9 @@ extends Node2D
 @export_group("Tracer")
 @export var show_tracer: bool = true
 @export var tracer_lifetime: float = 0.12
-@export var tracer_width: float = 3.0
+@export var tracer_width: float = 1.5
+## Strength at the impact end; the line fades to nothing at the muzzle. Times the hit/miss alpha.
+@export_range(0.0, 1.0) var tracer_opacity: float = 0.35
 
 var _marks: Array[Dictionary] = []
 
@@ -34,7 +36,7 @@ func add_shot(at: Vector2, radius: float, hit: bool, gun: Gun) -> void:
 		pellets.append(at)
 	var muzzle := at
 	if is_instance_valid(gun):
-		muzzle = gun.global_position + Vector2.from_angle(gun.global_rotation) * gun.muzzle_distance
+		muzzle = gun.muzzle_position()
 	_marks.append({"at": at, "radius": radius, "pellets": pellets, "hit": hit,
 		"muzzle": muzzle, "age": 0.0})
 	queue_redraw()
@@ -55,7 +57,12 @@ func _draw() -> void:
 		var local_at := to_local(mark.at)
 		if show_tracer and mark.age < tracer_lifetime:
 			var tracer_fade: float = 1.0 - mark.age / tracer_lifetime
-			draw_line(to_local(mark.muzzle), local_at, Color(base, base.a * tracer_fade), tracer_width)
+			# Clear at the muzzle, so a spread gun's lines don't pile up into a bright spot there
+			var tracer_colors := PackedColorArray([Color(base, 0.0),
+				Color(base, base.a * tracer_opacity * tracer_fade)])
+			for pellet in mark.pellets:
+				draw_polyline_colors(PackedVector2Array([to_local(mark.muzzle), to_local(pellet)]),
+					tracer_colors, tracer_width, true)
 		if show_spread_ring and mark.radius > 0.0:
 			draw_arc(local_at, mark.radius, 0.0, TAU, 32, color, 2.0)
 		var size: float = impact_size if mark.radius <= 0.0 else impact_size * 0.5

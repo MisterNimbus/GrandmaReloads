@@ -27,31 +27,66 @@ grow_vertical = 2
 custom_minimum_size = Vector2(1000, 0)
 layout_mode = 2
 
-[node name="Banner" type="TextureRect" parent="Center/VBox" unique_id=608492393]
+[node name="PassedBanner" type="TextureRect" parent="Center/VBox"]
+layout_mode = 2
+stretch_mode = 5
+
+[node name="FailedBanner" type="TextureRect" parent="Center/VBox"]
 layout_mode = 2
 stretch_mode = 5
 
 [node name="Title" type="Label" parent="Center/VBox" unique_id=699541651]
 layout_mode = 2
+text = "Level passed!"
 horizontal_alignment = 1
 
 [node name="Stars" type="Label" parent="Center/VBox" unique_id=683498051]
 layout_mode = 2
+text = "2 / 3 stars"
 horizontal_alignment = 1
 
 [node name="StarImages" type="HBoxContainer" parent="Center/VBox" unique_id=514338827]
 layout_mode = 2
 alignment = 1
 
+[node name="Star1" type="TextureRect" parent="Center/VBox/StarImages"]
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Star2" type="TextureRect" parent="Center/VBox/StarImages"]
+layout_mode = 2
+stretch_mode = 5
+
+[node name="Star3" type="TextureRect" parent="Center/VBox/StarImages"]
+layout_mode = 2
+stretch_mode = 5
+
 [node name="Targets" type="Label" parent="Center/VBox" unique_id=1331356290]
 layout_mode = 2
+text = "Score: 9   (1 star: 5, 2 stars: 8, 3 stars: 12)"
 horizontal_alignment = 1
 
 [node name="Badges" type="VBoxContainer" parent="Center/VBox" unique_id=253995413]
 layout_mode = 2
 
+[node name="Accuracy" type="Label" parent="Center/VBox/Badges"]
+layout_mode = 2
+text = "[earned] Accuracy: 75%  (goal 60%)"
+horizontal_alignment = 1
+
+[node name="Reload" type="Label" parent="Center/VBox/Badges"]
+layout_mode = 2
+text = "[earned] Reload speed: 6.2 s  (goal 8.0 s)"
+horizontal_alignment = 1
+
+[node name="Tempo" type="Label" parent="Center/VBox/Badges"]
+layout_mode = 2
+text = "[missed] Shots per minute: 8.0  (goal 10.0)"
+horizontal_alignment = 1
+
 [node name="Best" type="Label" parent="Center/VBox" unique_id=1168811716]
 layout_mode = 2
+text = "Best: 2 / 3 stars, 9 points"
 horizontal_alignment = 1
 
 [node name="NewBest" type="Label" parent="Center/VBox" unique_id=1355005661]

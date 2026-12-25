@@ -1,9 +1,8 @@
 extends Control
 ## Result screen after a level. Reads GameState.last_result.
 
-## Optional art (see docs/ASSETS_NEEDED.txt). With both star textures set, stars show as images.
-@export var passed_banner: Texture2D
-@export var failed_banner: Texture2D
+## Optional art (see docs/ASSETS_NEEDED.txt). The banners are the textures of the PassedBanner and
+## FailedBanner nodes. With both star textures set here, stars show as images.
 @export var star_filled: Texture2D
 @export var star_empty: Texture2D
 ## Opacity of badges that weren't earned.
@@ -12,7 +11,8 @@ extends Control
 @export var pass_sound: AudioStream
 @export var fail_sound: AudioStream
 
-@onready var banner: TextureRect = $Center/VBox/Banner
+@onready var passed_banner: TextureRect = $Center/VBox/PassedBanner
+@onready var failed_banner: TextureRect = $Center/VBox/FailedBanner
 @onready var title_label: Label = $Center/VBox/Title
 @onready var stars_label: Label = $Center/VBox/Stars
 @onready var star_images: HBoxContainer = $Center/VBox/StarImages
@@ -55,20 +55,19 @@ func _ready() -> void:
 		"tempo": "%s: %.1f  (goal %.1f)" % [GameState.BADGES.tempo,
 			r.get("shots_per_minute", 0.0), level.target_shots_per_minute],
 	}
-	for key in GameState.BADGES:
+	var labels := SceneList.rows(badge_list, GameState.BADGES.size())
+	for i in labels.size():
+		var key: String = GameState.BADGES.keys()[i]
 		var earned: bool = badges.get(key, false)
-		var label := Label.new()
+		var label: Label = labels[i]
 		label.text = ("[earned] " if earned else "[missed] ") + lines[key]
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		if not earned:
-			label.modulate.a = unearned_alpha
-		badge_list.add_child(label)
+		label.modulate.a = 1.0 if earned else unearned_alpha
 
 	best_label.text = "Best: %d / 3 stars, %d points" % [r.get("best_stars", 0), r.get("best_score", 0)]
 	new_best_label.visible = r.get("new_best", false)
 
-	banner.texture = passed_banner if passed else failed_banner
-	banner.visible = banner.texture != null
+	passed_banner.visible = passed and passed_banner.texture != null
+	failed_banner.visible = not passed and failed_banner.texture != null
 
 	next_button.visible = passed and not is_last
 	_play_result_sound(pass_sound if passed else fail_sound)
@@ -91,8 +90,5 @@ func _show_stars(stars: int) -> void:
 	stars_label.visible = not use_images
 	if not use_images:
 		return
-	for i in 3:
-		var rect := TextureRect.new()
-		rect.texture = star_filled if i < stars else star_empty
-		rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		star_images.add_child(rect)
+	for i in star_images.get_child_count():
+		(star_images.get_child(i) as TextureRect).texture = star_filled if i < stars else star_empty

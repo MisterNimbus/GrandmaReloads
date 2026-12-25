@@ -4,7 +4,10 @@ extends Node
 const MAIN_SCENE := "res://scenes/main.tscn"
 const MENU_SCENE := "res://scenes/ui/main_menu.tscn"
 const END_SCENE := "res://scenes/ui/level_end.tscn"
-const SAVE_PATH := "user://save.cfg"
+## Progress made while running from the editor.
+const EDITOR_SAVE_PATH := "user://save.cfg"
+## Exported builds keep their own save, so they never start with (or change) the editor's.
+const PLAYER_SAVE_PATH := "user://player_save.cfg"
 const LEVEL_PATHS: Array[String] = [
 	"res://levels/level_01.tres",
 	"res://levels/level_02.tres",
@@ -40,6 +43,10 @@ var last_result: Dictionary = {}
 ## level index -> {"stars": int, "score": int, "badges": {key: bool}}
 var _best: Dictionary = {}
 
+## Audio buses (default_bus_layout.tres) with a slider each in the settings menu.
+const EFFECTS_BUS := &"Effects"
+const AMBIENCE_BUS := &"Ambience"
+
 ## Seconds the background ambience takes to fade in or out.
 const AMBIENCE_FADE := 1.5
 ## Plays the level's background ambience. It lives here, not in the level, so it carries on
@@ -52,7 +59,12 @@ var _ambience_tween: Tween
 const UI_CLICK_SOUND_PATH := "res://assets/sounds/UI/ui-click.wav"
 var _ui_click_player: AudioStreamPlayer
 
+## Connected before the first scene enters the tree, so its buttons and sounds are included.
+func _enter_tree() -> void:
+	get_tree().node_added.connect(_on_node_added)
+
 func _ready() -> void:
+	GameSettings.load_saved()
 	for path in LEVEL_PATHS:
 		var level := load(path) as LevelData
 		if level:
@@ -68,20 +80,24 @@ func _ready() -> void:
 	_load()
 	_ambience_player = AudioStreamPlayer.new()
 	_ambience_player.name = "Ambience"
+	_ambience_player.bus = AMBIENCE_BUS
 	_ambience_player.process_mode = Node.PROCESS_MODE_ALWAYS # Pausing doesn't cut it off
 	add_child(_ambience_player)
 	_ui_click_player = AudioStreamPlayer.new()
 	_ui_click_player.name = "UiClick"
+	_ui_click_player.bus = EFFECTS_BUS
 	_ui_click_player.process_mode = Node.PROCESS_MODE_ALWAYS # Pause menu buttons click too
 	_ui_click_player.stream = load(UI_CLICK_SOUND_PATH)
 	add_child(_ui_click_player)
-	get_tree().node_added.connect(_on_node_added)
 
+## Every button clicks, and every sound player not given a bus of its own is a sound effect.
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton:
-		node.pressed.connect(_play_ui_click)
+		node.pressed.connect(play_ui_click)
+	elif (node is AudioStreamPlayer or node is AudioStreamPlayer2D) and node.bus == &"Master":
+		node.bus = EFFECTS_BUS
 
-func _play_ui_click() -> void:
+func play_ui_click() -> void:
 	_ui_click_player.pitch_scale = randf_range(0.97, 1.03)
 	_ui_click_player.play()
 
@@ -208,25 +224,36 @@ func get_best(index: int) -> Dictionary:
 		return best
 	return {"stars": 0, "score": 0, "badges": {}}
 
+## Back to a first start: only level 1 unlocked, no stars or scores. Settings stay.
+func reset_progress() -> void:
+	unlocked_level_count = 1
+	current_level_index = 0
+	_best.clear()
+	last_result = {}
+	_save()
+
 func go_to_menu() -> void:
 	stop_ambience()
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MENU_SCENE)
+
+func _save_path() -> String:
+	return EDITOR_SAVE_PATH if OS.has_feature("editor") else PLAYER_SAVE_PATH
 
 func _save() -> void:
 	var config := ConfigFile.new()
 	config.set_value("progress", "unlocked_level_count", unlocked_level_count)
 	for index in _best:
 		config.set_value("best", "level_%d" % index, _best[index])
-	config.save(SAVE_PATH)
+	config.save(_save_path())
 
 func _load() -> void:
 	var config := ConfigFile.new()
-	if config.load(SAVE_PATH) != OK:
+	if config.load(_save_path()) != OK:
 		return
 	unlocked_level_count = clampi(config.get_value("progress", "unlocked_level_count", 1), 1, maxi(levels.size(), 1))
 	# Old points-based "best_N" keys are ignored.
 	for index in levels.size():
-		var best = config.get_value("best", "level_%d" % index, null)
-		if best is Dictionary:
+		var best = config.get_value("best", "level_%d" % index, {})
+		if best is Dictionary and not best.is_empty():
 			_best[index] = best

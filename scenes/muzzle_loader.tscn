@@ -15,7 +15,9 @@
 [ext_resource type="PackedScene" uid="uid://ci6rhe1fduwba" path="res://scenes/musket_reload_minigame.tscn" id="15_esyip"]
 [ext_resource type="Texture2D" uid="uid://di4nvfwuvwg2u" path="res://assets/sprites/spark.png" id="16_13323"]
 [ext_resource type="Texture2D" uid="uid://6l5nmelpqbcp" path="res://assets/sprites/smoke.png" id="17_h807p"]
-[ext_resource type="PackedScene" path="res://scenes/ui/ammo/muzzleloader_ammo.tscn" id="90_ammo"]
+[ext_resource type="PackedScene" uid="uid://cbs5brb0qlnlx" path="res://scenes/ui/ammo/muzzleloader_ammo.tscn" id="90_ammo"]
+[ext_resource type="Texture2D" uid="uid://chw5hojkgv4aq" path="res://assets/sprites/Silhouettes/Muzzleloader-Menu.png" id="91_icon"]
+[ext_resource type="Texture2D" uid="uid://c3ii6solwixg3" path="res://assets/sprites/Small-Guns/Muzzleloader-Small.png" id="92_sheet"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_a8y0u"]
 streams_count = 7
@@ -31,7 +33,7 @@ stream_6/stream = ExtResource("13_kstbi")
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.43151394, 0.99539167), 0.0, 0.0, 0, 0, Vector2(0.85993826, 0.07066047), -1.2678205, -1.2678205, 0, 0, Vector2(1, 0.007680416), -0.15583374, 0.0, 0, 0]
 point_count = 4
 
-[sub_resource type="CurveTexture" id="CurveTexture_13323"]
+[sub_resource type="CurveTexture" id="CurveTexture_h807p"]
 curve = SubResource("Curve_h807p")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_13323"]
@@ -44,13 +46,13 @@ initial_velocity_max = 128.56999
 gravity = Vector3(0, 0, 0)
 linear_accel_min = -34.29
 linear_accel_max = -34.29
-scale_curve = SubResource("CurveTexture_13323")
+scale_curve = SubResource("CurveTexture_h807p")
 
 [sub_resource type="Curve" id="Curve_vtxlb"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.32749745, 0.38556063), 0.0, 0.0, 0, 0, Vector2(0.40061793, 0.38863283), 0.0, 0.0, 0, 0, Vector2(0.554068, 0.23809516), -1.0813752, -1.0813752, 0, 0, Vector2(0.7765191, 0.06451607), 0.0, 0.0, 0, 0, Vector2(0.9495366, 0.0015360117), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.05736864, 0.0, 0, 0]
 point_count = 7
 
-[sub_resource type="CurveTexture" id="CurveTexture_sjaox"]
+[sub_resource type="CurveTexture" id="CurveTexture_5ikgg"]
 curve = SubResource("Curve_vtxlb")
 
 [sub_resource type="Curve" id="Curve_kstbi"]
@@ -58,7 +60,7 @@ _limits = [0.0, 100.0, 0.0, 1.0]
 _data = [Vector2(0, 14.132103), 0.0, 0.0, 0, 0, Vector2(0.38928938, 66.820274), -77.56061, -77.56061, 0, 0, Vector2(0.7651905, 13.51767), 0.0, 0.0, 0, 0, Vector2(1, 100), 922.0462, 0.0, 0, 0]
 point_count = 4
 
-[sub_resource type="CurveTexture" id="CurveTexture_jofa8"]
+[sub_resource type="CurveTexture" id="CurveTexture_ppr6t"]
 curve = SubResource("Curve_kstbi")
 
 [sub_resource type="Curve" id="Curve_esyip"]
@@ -66,7 +68,7 @@ _limits = [0.0, 17.54, 0.0, 1.0]
 _data = [Vector2(0, 0.518797), 0.0, -11.423438, 0, 0, Vector2(1e-05, 0.42201614), 0.0, 0.0, 0, 0, Vector2(0.10504635, 1.2663288), 8.086391, 8.086391, 0, 0, Vector2(0.5602472, 3.502612), 4.6040335, 4.6040335, 0, 0, Vector2(1, 5.7119513), 14.457862, 0.0, 0, 0]
 point_count = 5
 
-[sub_resource type="CurveTexture" id="CurveTexture_dppmb"]
+[sub_resource type="CurveTexture" id="CurveTexture_vtxlb"]
 curve = SubResource("Curve_esyip")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_x6o27"]
@@ -82,18 +84,18 @@ linear_accel_min = -22.860003
 linear_accel_max = -2.2351742e-06
 damping_min = 1.264
 damping_max = 1.264
-damping_curve = SubResource("CurveTexture_jofa8")
+damping_curve = SubResource("CurveTexture_ppr6t")
 scale_max = 4.5699997
-scale_curve = SubResource("CurveTexture_dppmb")
+scale_curve = SubResource("CurveTexture_vtxlb")
 scale_over_velocity_max = 78.57
-alpha_curve = SubResource("CurveTexture_sjaox")
+alpha_curve = SubResource("CurveTexture_5ikgg")
 
 [sub_resource type="Curve" id="Curve_5ikgg"]
 _limits = [0.0, 100.0, 0.0, 1.0]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.37693098, 64.51613), 0.0, 0.0, 0, 0, Vector2(1, 90.01536), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="CurveTexture" id="CurveTexture_vtxlb"]
+[sub_resource type="CurveTexture" id="CurveTexture_khjux"]
 curve = SubResource("Curve_5ikgg")
 
 [sub_resource type="Curve" id="Curve_ppr6t"]
@@ -101,7 +103,7 @@ _limits = [0.0, 1.5, 0.0, 1.0]
 _data = [Vector2(0, 1.5), 0.0, 0.0, 0, 0, Vector2(0.45623067, 1.5), 0.0, 0.0, 0, 0, Vector2(0.95365596, 0.050691247), -1.2678205, -1.2678205, 0, 0, Vector2(1, 0.007680416), -0.15583374, 0.0, 0, 0]
 point_count = 4
 
-[sub_resource type="CurveTexture" id="CurveTexture_khjux"]
+[sub_resource type="CurveTexture" id="CurveTexture_sjaox"]
 curve = SubResource("Curve_ppr6t")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_sjaox"]
@@ -112,14 +114,14 @@ spread = 17.149
 initial_velocity_min = 112.729996
 initial_velocity_max = 244.22
 gravity = Vector3(0, 0, 0)
-damping_curve = SubResource("CurveTexture_vtxlb")
-scale_curve = SubResource("CurveTexture_khjux")
+damping_curve = SubResource("CurveTexture_khjux")
+scale_curve = SubResource("CurveTexture_sjaox")
 
 [sub_resource type="Curve" id="Curve_jbj1t"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.4346035, 0.48079872), 0.0, 0.0, 0, 0, Vector2(0.48609686, 0.44854063), -2.5291526, -2.5291526, 0, 0, Vector2(0.554068, 0.23809516), -1.0813752, -1.0813752, 0, 0, Vector2(0.7765191, 0.06451607), 0.0, 0.0, 0, 0, Vector2(0.9495366, 0.0015360117), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.05736864, 0.0, 0, 0]
 point_count = 7
 
-[sub_resource type="CurveTexture" id="CurveTexture_jkv2x"]
+[sub_resource type="CurveTexture" id="CurveTexture_vuwwe"]
 curve = SubResource("Curve_jbj1t")
 
 [sub_resource type="Curve" id="Curve_vuwwe"]
@@ -127,7 +129,7 @@ _limits = [0.0, 100.0, 0.0, 1.0]
 _data = [Vector2(0, 14.132103), 0.0, 0.0, 0, 0, Vector2(0.38928938, 66.820274), -77.56061, -77.56061, 0, 0, Vector2(0.7651905, 13.51767), 0.0, 0.0, 0, 0, Vector2(1, 100), 922.0462, 0.0, 0, 0]
 point_count = 4
 
-[sub_resource type="CurveTexture" id="CurveTexture_ppr6t"]
+[sub_resource type="CurveTexture" id="CurveTexture_kstbi"]
 curve = SubResource("Curve_vuwwe")
 
 [sub_resource type="Curve" id="Curve_13323"]
@@ -135,7 +137,7 @@ _limits = [0.0, 17.54, 0.0, 1.0]
 _data = [Vector2(0, 0.518797), 0.0, -11.423438, 0, 0, Vector2(1e-05, 0.42201614), 0.0, 0.0, 0, 0, Vector2(0.10504635, 1.2663288), 8.086391, 8.086391, 0, 0, Vector2(0.5602472, 3.502612), 4.6040335, 4.6040335, 0, 0, Vector2(1, 5.7119513), 14.457862, 0.0, 0, 0]
 point_count = 5
 
-[sub_resource type="CurveTexture" id="CurveTexture_a8y0u"]
+[sub_resource type="CurveTexture" id="CurveTexture_jofa8"]
 curve = SubResource("Curve_13323")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_trceg"]
@@ -151,15 +153,14 @@ linear_accel_min = -22.860003
 linear_accel_max = -2.2351742e-06
 damping_min = 1.264
 damping_max = 1.264
-damping_curve = SubResource("CurveTexture_ppr6t")
+damping_curve = SubResource("CurveTexture_kstbi")
 scale_max = 4.5699997
-scale_curve = SubResource("CurveTexture_a8y0u")
+scale_curve = SubResource("CurveTexture_jofa8")
 scale_over_velocity_max = 78.57
-alpha_curve = SubResource("CurveTexture_jkv2x")
+alpha_curve = SubResource("CurveTexture_vuwwe")
 
 [node name="MuzzleLoader" unique_id=1011224488 node_paths=PackedStringArray("flash_pan_particles", "muzzle_particles") instance=ExtResource("1_7oefl")]
 script = ExtResource("2_jjwa6")
-ammo_display_scene = ExtResource("90_ammo")
 flash_pan_particles = [NodePath("Sprite2D/triggerParticles"), NodePath("Sprite2D/TriggerSmokeParticles")]
 muzzle_particles = [NodePath("Sprite2D/MuzzleParticles2"), NodePath("Sprite2D/MuzzleParticles")]
 gun_id = "muzzleloader"
@@ -167,11 +168,12 @@ display_name = "Muzzleloader"
 max_ammo = 1
 points_per_target = 4
 view_model = ExtResource("3_view")
-muzzle_distance = 267.0
 crosshair_texture = ExtResource("6_h807p")
 shoot_sound = SubResource("AudioStreamRandomizer_a8y0u")
 empty_click_sound = ExtResource("14_jofa8")
 reload_minigame_scene = ExtResource("15_esyip")
+hud_icon = ExtResource("91_icon")
+ammo_display_scene = ExtResource("90_ammo")
 
 [node name="Sprite2D" parent="." index="0" unique_id=1766233589]
 z_index = 2
@@ -179,6 +181,10 @@ texture_filter = 1
 position = Vector2(81, 0)
 rotation = 1.5707964
 scale = Vector2(2, 2)
+texture = ExtResource("92_sheet")
+hframes = 10
+vframes = 3
+frame = 15
 
 [node name="triggerParticles" type="GPUParticles2D" parent="Sprite2D" index="0" unique_id=486944506]
 z_index = 3
@@ -212,7 +218,7 @@ process_material = SubResource("ParticleProcessMaterial_x6o27")
 [node name="MuzzleParticles2" type="GPUParticles2D" parent="Sprite2D" index="2" unique_id=866009810]
 z_as_relative = false
 texture_filter = 1
-position = Vector2(0, -86)
+position = Vector2(-3.059797e-06, -70)
 scale = Vector2(0.5, 0.5)
 emitting = false
 amount = 79
@@ -227,7 +233,7 @@ process_material = SubResource("ParticleProcessMaterial_sjaox")
 [node name="MuzzleParticles" type="GPUParticles2D" parent="Sprite2D" index="3" unique_id=266623232]
 z_as_relative = false
 texture_filter = 1
-position = Vector2(0, -86)
+position = Vector2(-3.0379415e-06, -69.5)
 scale = Vector2(0.5, 0.5)
 emitting = false
 amount = 50
@@ -237,3 +243,6 @@ one_shot = true
 speed_scale = 4.41
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_trceg")
+
+[node name="Muzzle" parent="." index="2"]
+position = Vector2(267, 0)

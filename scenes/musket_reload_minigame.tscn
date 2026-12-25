@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://bmklwvavcel03" path="res://scripts/muzzle_zone.gd" id="4_qiea7"]
 [ext_resource type="Texture2D" uid="uid://5exypmhva2iy" path="res://assets/sprites/MuzzleMusketFrontHalf.png" id="5_bual5"]
 [ext_resource type="PackedScene" uid="uid://boar24ijmf2c8" path="res://scenes/BlackpowderHorn.tscn" id="5_srps1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/reload_hint.tscn" id="13_hint"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_rl8aq"]
 radius = 21.138824
@@ -154,8 +155,12 @@ shape = SubResource("WorldBoundaryShape2D_tg8xp")
 [node name="Label" type="Label" parent="." unique_id=731067017]
 offset_left = 24.0
 offset_top = 72.0
-offset_right = 840.0
-offset_bottom = 172.0
+offset_right = 24.0
+offset_bottom = 72.0
+theme_type_variation = &"HudLabel"
+text = "Powder 0 / 30"
 
 [node name="InteractableItem" parent="." unique_id=1400161391 instance=ExtResource("5_srps1")]
 position = Vector2(1486, 686)
+
+[node name="ReloadHint" parent="." instance=ExtResource("13_hint")]

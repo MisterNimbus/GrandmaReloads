@@ -4,8 +4,6 @@ class_name ReloadMinigame
 signal reload_finished
 signal minigame_closed
 
-const HINT_SCENE := preload("res://scenes/ui/reload_hint.tscn")
-
 ## Shows how far along the loading is ("Loaded 1 / 2").
 @export var instruction_label: Label
 ## If true, closing early (R / Esc) keeps the rounds_loaded so far.
@@ -14,8 +12,8 @@ const HINT_SCENE := preload("res://scenes/ui/reload_hint.tscn")
 ## Rounds inserted during this session; used for partial reloads.
 var rounds_loaded: int = 0
 
-## The arrows and rings that show what to do next.
-var hint: ReloadHint
+## The arrows and rings that show what to do next: the scene's "ReloadHint" (scenes/ui/reload_hint.tscn).
+@onready var hint: ReloadHint = get_node_or_null("ReloadHint")
 ## Name of the step the player is on. Tutorials look up their sentence for it (TutorialData.reload_texts).
 var current_step: StringName = &""
 
@@ -35,8 +33,10 @@ func is_gun_open() -> bool:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	hint = HINT_SCENE.instantiate()
-	add_child(hint)
+	if hint == null:
+		push_warning("%s has no ReloadHint (instance scenes/ui/reload_hint.tscn as its last child)" % name)
+		hint = load("res://scenes/ui/reload_hint.tscn").instantiate()
+		add_child(hint)
 
 ## Starts a step: clears the last step's hint. Follow it with the hint call for this one.
 func set_step(id: StringName) -> void:

@@ -35,6 +35,18 @@ func _init() -> void:
 	max_combo_multiplier = 3
 	screen_kick = 5.0
 
+func _ready() -> void:
+	super._ready()
+	fired.connect(_on_fired)
+
+## Restarts every GPUParticles2D under Sprite2D (muzzle sparks, smoke), so effects added there in
+## the scene play with the shot by themselves. A dry click never gets here.
+func _on_fired(_dmg: int, _spread: float) -> void:
+	for child in sprite.get_children():
+		var particles := child as GPUParticles2D
+		if particles:
+			particles.restart()
+
 ## Right mouse: cock the hammer, turning the next chamber under it. Does nothing if already cocked.
 func try_fire_alt() -> bool:
 	if not can_shoot or _cocked or firing_order.is_empty():

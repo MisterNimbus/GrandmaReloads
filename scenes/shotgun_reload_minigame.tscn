@@ -2,17 +2,18 @@
 
 [ext_resource type="Script" uid="uid://m41sfyrp4u6r" path="res://scripts/shotgun_minigame.gd" id="1_mg"]
 [ext_resource type="Script" uid="uid://b2ufc17hvpkcn" path="res://scripts/chamber_zone.gd" id="2_zone"]
-[ext_resource type="Script" uid="uid://by4qanbuaagnb" path="res://scripts/ammo_spawner.gd" id="3_spawner"]
+[ext_resource type="Script" path="res://scripts/ammo_box.gd" id="3_spawner"]
 [ext_resource type="PackedScene" path="res://scenes/items/shotgun_shell.tscn" id="4_item"]
 [ext_resource type="Texture2D" uid="uid://dkpgovahbbubj" path="res://assets/sprites/TableBoard.png" id="5_table"]
 [ext_resource type="Texture2D" uid="uid://0khak2ysj2su" path="res://assets/sprites/Shotgun/reload/DoubleBarreledReloadMinigame.png" id="6_sheet"]
-[ext_resource type="Texture2D" uid="uid://b8knurwug20ci" path="res://assets/sprites/placeholders/target.png" id="8_box"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Shotgun/reload/ammo_box.png" id="8_box"]
 [ext_resource type="AudioStream" uid="uid://5jtjphae8rhk" path="res://assets/sounds/ram-rod-slide-in.mp3" id="9_insert"]
 [ext_resource type="AudioStream" path="res://assets/sounds/Shotgun/barrel-close.wav" id="10_finish"]
 [ext_resource type="AudioStream" path="res://assets/sounds/Shotgun/shotgun-break-open.wav" id="10_open"]
 [ext_resource type="Script" uid="uid://bihvem4knn0hi" path="res://scripts/swipe_zone.gd" id="11_swipe"]
 [ext_resource type="PackedScene" uid="uid://tpuubtnu1ae4" path="res://scenes/items/ejected_shotgun_shell_left.tscn" id="12_eject_left"]
 [ext_resource type="PackedScene" uid="uid://1kmd87ewg4bv" path="res://scenes/items/ejected_shotgun_shell_right.tscn" id="12_eject_right"]
+[ext_resource type="PackedScene" path="res://scenes/ui/reload_hint.tscn" id="13_hint"]
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_open"]
 random_pitch = 1.04
@@ -80,22 +81,14 @@ region = Rect2(257, 809, 41, 40)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_swipe"]
 size = Vector2(500, 1000)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_box"]
-size = Vector2(200, 200)
-
 [sub_resource type="WorldBoundaryShape2D" id="WorldBoundaryShape2D_wall"]
 distance = 19.0
 
-[node name="ShotgunMinigame" type="CanvasLayer" unique_id=575191124 node_paths=PackedStringArray("swipe_zone", "barrel_sprite", "stage_shell_left", "stage_shell_right", "front_layer", "instruction_label")]
+[node name="ShotgunMinigame" type="CanvasLayer" unique_id=575191124 node_paths=PackedStringArray("swipe_zone", "stages", "instruction_label")]
 script = ExtResource("1_mg")
 swipe_zone = NodePath("SwipeZone")
-barrel_sprite = NodePath("Gun/Barrel")
-opening_frames = Array[Texture2D]([SubResource("Atlas_straight"), SubResource("Atlas_starts"), SubResource("Atlas_mid"), SubResource("Atlas_open")])
-left_shell_frames = Array[Texture2D]([null, SubResource("Atlas_starts_l"), SubResource("Atlas_mid_l"), null])
-right_shell_frames = Array[Texture2D]([null, SubResource("Atlas_starts_r"), SubResource("Atlas_mid_r"), null])
-stage_shell_left = NodePath("Gun/StageShellLeft")
-stage_shell_right = NodePath("Gun/StageShellRight")
-front_layer = NodePath("Gun/FrontLayer")
+stages = NodePath("Gun/Stages")
+ammo_ring_radius = 170.0
 insert_sound = ExtResource("9_insert")
 finish_sound = SubResource("AudioStreamRandomizer_close")
 open_sound = SubResource("AudioStreamRandomizer_open")
@@ -116,20 +109,53 @@ scale = Vector2(2.015, 2.015)
 [node name="Handle" type="Sprite2D" parent="Gun" unique_id=702495362]
 texture = SubResource("Atlas_handle")
 
-[node name="Barrel" type="Sprite2D" parent="Gun" unique_id=707377389]
+[node name="Stages" type="Node2D" parent="Gun"]
+editor_description = "The barrel from closed to fully open, one child per frame of the opening. The game shows one at a time: use the eye icons to see another. ShellLeft / ShellRight only show while that barrel holds a shell."
+
+[node name="Closed" type="Node2D" parent="Gun/Stages"]
+visible = false
+
+[node name="Barrel" type="Sprite2D" parent="Gun/Stages/Closed"]
 z_index = 1
 texture = SubResource("Atlas_straight")
 
-[node name="StageShellLeft" type="Sprite2D" parent="Gun" unique_id=1517105263]
+[node name="StartsOpening" type="Node2D" parent="Gun/Stages"]
 visible = false
-z_index = 4
 
-[node name="StageShellRight" type="Sprite2D" parent="Gun" unique_id=1363996275]
-visible = false
-z_index = 4
+[node name="Barrel" type="Sprite2D" parent="Gun/Stages/StartsOpening"]
+z_index = 1
+texture = SubResource("Atlas_starts")
 
-[node name="FrontLayer" type="Sprite2D" parent="Gun" unique_id=1303671379]
+[node name="ShellLeft" type="Sprite2D" parent="Gun/Stages/StartsOpening"]
+z_index = 4
+texture = SubResource("Atlas_starts_l")
+
+[node name="ShellRight" type="Sprite2D" parent="Gun/Stages/StartsOpening"]
+z_index = 4
+texture = SubResource("Atlas_starts_r")
+
+[node name="MidOpening" type="Node2D" parent="Gun/Stages"]
 visible = false
+
+[node name="Barrel" type="Sprite2D" parent="Gun/Stages/MidOpening"]
+z_index = 1
+texture = SubResource("Atlas_mid")
+
+[node name="ShellLeft" type="Sprite2D" parent="Gun/Stages/MidOpening"]
+z_index = 4
+texture = SubResource("Atlas_mid_l")
+
+[node name="ShellRight" type="Sprite2D" parent="Gun/Stages/MidOpening"]
+z_index = 4
+texture = SubResource("Atlas_mid_r")
+
+[node name="Open" type="Node2D" parent="Gun/Stages"]
+
+[node name="Barrel" type="Sprite2D" parent="Gun/Stages/Open"]
+z_index = 1
+texture = SubResource("Atlas_open")
+
+[node name="FrontLayer" type="Sprite2D" parent="Gun/Stages/Open"]
 z_index = 3
 texture = SubResource("Atlas_front")
 
@@ -146,7 +172,6 @@ accepted_item_ids = Array[String](["shotgun_shell"])
 shape = SubResource("CircleShape2D_chamber")
 
 [node name="LoadedVisual" type="Sprite2D" parent="Gun/Chamber1" unique_id=1810889333]
-visible = false
 z_index = 4
 position = Vector2(-20.5, -20)
 texture = SubResource("Atlas_open_l")
@@ -165,7 +190,6 @@ accepted_item_ids = Array[String](["shotgun_shell"])
 shape = SubResource("CircleShape2D_chamber")
 
 [node name="LoadedVisual" type="Sprite2D" parent="Gun/Chamber2" unique_id=1685983556]
-visible = false
 z_index = 4
 position = Vector2(-20.5, -20)
 texture = SubResource("Atlas_open_r")
@@ -179,22 +203,25 @@ script = ExtResource("11_swipe")
 shape = SubResource("RectangleShape2D_swipe")
 
 [node name="AmmoSpawner" type="Area2D" parent="." unique_id=91358995]
-position = Vector2(1500, 820)
+texture_filter = 1
+position = Vector2(1580, 840)
+scale = Vector2(2, 2)
 script = ExtResource("3_spawner")
+sheet = ExtResource("8_box")
+back_layers = 7
+round_count = 16
 item_scene = ExtResource("4_item")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="AmmoSpawner" unique_id=1942776816]
-shape = SubResource("RectangleShape2D_box")
-
-[node name="Sprite2D" type="Sprite2D" parent="AmmoSpawner" unique_id=1898731973]
-scale = Vector2(3, 3)
-texture = ExtResource("8_box")
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="AmmoSpawner" unique_id=1942776816]
+polygon = PackedVector2Array(-100, -64, 48, -66, 109, 46, 109, 103, -54, 105, -100, 22)
 
 [node name="InstructionLabel" type="Label" parent="." unique_id=1917854374]
 offset_left = 24.0
 offset_top = 72.0
-offset_right = 840.0
-offset_bottom = 172.0
+offset_right = 24.0
+offset_bottom = 72.0
+theme_type_variation = &"HudLabel"
+text = "Loaded 0 / 2"
 
 [node name="BottomBoundary" type="StaticBody2D" parent="." unique_id=1392057398]
 position = Vector2(0, 1080)
@@ -215,3 +242,5 @@ rotation = -1.5707964
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="RightBoundary" unique_id=1562522156]
 shape = SubResource("WorldBoundaryShape2D_wall")
+
+[node name="ReloadHint" parent="." instance=ExtResource("13_hint")]

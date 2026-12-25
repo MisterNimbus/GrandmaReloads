@@ -11,7 +11,8 @@ enum Row { LEFT, CENTER, RIGHT }
 ## spent rounds). Unset = always `sheet`.
 @export var empty_sheet: Texture2D
 ## Seconds each frame shows (the Aseprite frame durations). One entry per column of the sheet.
-@export var durations: PackedFloat32Array = []
+## No "= []" here: with that default, Godot 4.8 drops the values when exporting the game.
+@export var durations: PackedFloat32Array
 ## Animation name -> Vector2i(first frame, last frame), as tagged in the Aseprite file.
 @export var animations: Dictionary[StringName, Vector2i] = {}
 

@@ -4,7 +4,7 @@ extends ChamberMinigame
 ## drag shells into the barrels, swipe UP to close it again (ends the reload).
 ##
 ## Z-order, back to front (z_index): Handle 0 -> Barrel 1 -> ejected Loose-Shell 2 ->
-## Barrel-Open-Front-Z-Layer 3 -> Shell-Bottom / loaded rims 4 -> smoke 5.
+## FrontLayer 3 -> Shell-Bottom / loaded rims 4 -> smoke 5.
 ## Chambers in scene order = barrels in Shotgun order: first LEFT, then RIGHT.
 
 enum Step { CLOSED, OPENING, OPEN, CLOSING }
@@ -12,19 +12,11 @@ enum Step { CLOSED, OPENING, OPEN, CLOSING }
 @export var swipe_zone: SwipeZone
 
 @export_category("Animation")
-## Barrel sprite whose texture steps through opening_frames.
-@export var barrel_sprite: Sprite2D
-## Closed -> fully open, e.g. Barrel-Straight, Starts-Opening, Mid-Opening, Open.
-## The last frame is the open stage where shells can be loaded.
-@export var opening_frames: Array[Texture2D] = []
-## Loaded-shell overlays per opening frame for each barrel (null = none on that frame).
-## On the last (open) frame each chamber's own LoadedVisual is shown instead.
-@export var left_shell_frames: Array[Texture2D] = []
-@export var right_shell_frames: Array[Texture2D] = []
-@export var stage_shell_left: Sprite2D
-@export var stage_shell_right: Sprite2D
-## Shown only on the open frame, above ejected shells, below their rims.
-@export var front_layer: CanvasItem
+## The barrel's art from closed to fully open, one child per frame of the opening, in order. One shows
+## at a time; the last is the open stage where shells can be loaded. A stage's optional "ShellLeft" and
+## "ShellRight" show while that barrel holds a shell; on the open stage each chamber's own
+## LoadedVisual is shown instead.
+@export var stages: Node2D
 @export var frame_time: float = 0.06
 
 @export_category("Sounds")
@@ -55,12 +47,12 @@ func _on_swiped(direction: Vector2i, _speed: float) -> void:
 		_step = Step.OPENING
 		hint.clear()
 		play_sound(open_sound)
-		_play_frames(range(opening_frames.size()), _on_opened)
+		_play_frames(range(stages.get_child_count()), _on_opened)
 	elif _step == Step.OPEN and direction == Vector2i.UP:
 		_step = Step.CLOSING
 		set_chambers_accepting(false)
 		hint.clear()
-		var back := range(opening_frames.size())
+		var back := range(stages.get_child_count())
 		back.reverse()
 		_play_frames(back, close_and_finish)
 
@@ -95,22 +87,13 @@ func _play_frames(order: Array, done: Callable) -> void:
 	tween.tween_callback(done)
 
 func _show_frame(index: int) -> void:
-	var last := opening_frames.size() - 1
-	var open := index >= last
-	if barrel_sprite and index <= last and index >= 0:
-		barrel_sprite.texture = opening_frames[index]
-	if front_layer:
-		front_layer.visible = open
-	set_chambers_visible(open)
-	_show_stage_shell(stage_shell_left, left_shell_frames, index, 0, open)
-	_show_stage_shell(stage_shell_right, right_shell_frames, index, 1, open)
+	for i in stages.get_child_count():
+		stages.get_child(i).visible = i == index
+	set_chambers_visible(index == stages.get_child_count() - 1)
+	_show_stage_shell(stages.get_child(index).get_node_or_null("ShellLeft"), Shotgun.LEFT)
+	_show_stage_shell(stages.get_child(index).get_node_or_null("ShellRight"), Shotgun.RIGHT)
 
-func _show_stage_shell(sprite: Sprite2D, frames: Array[Texture2D], index: int, chamber: int, open: bool) -> void:
-	if not sprite:
-		return
-	# Live and spent shells both sit in the barrel until it is fully open.
-	var loaded := chamber < _chambers.size() and _chambers[chamber].state != Gun.Chamber.EMPTY
-	var texture: Texture2D = frames[index] if index < frames.size() else null
-	sprite.visible = loaded and not open and texture != null
-	if sprite.visible:
-		sprite.texture = texture
+## Live and spent shells both sit in the barrel until it is fully open.
+func _show_stage_shell(shell: CanvasItem, chamber: int) -> void:
+	if shell:
+		shell.visible = chamber < _chambers.size() and _chambers[chamber].state != Gun.Chamber.EMPTY

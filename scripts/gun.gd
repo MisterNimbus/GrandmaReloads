@@ -14,7 +14,7 @@ enum Chamber { EMPTY, LIVE, SPENT }
 
 @export_category("Gun Stats")
 @export var gun_id: String = "base_gun"
-## Name shown in the HUD.
+## Name shown in the HUD when there is no hud_icon.
 @export var display_name: String = "Gun"
 @export var max_ammo: int = 6
 @export var damage: int = 10
@@ -50,8 +50,6 @@ enum Chamber { EMPTY, LIVE, SPENT }
 @export var view_model_left_texture: Texture2D
 @export var view_model_right_texture: Texture2D
 @export var crosshair_texture: Texture2D 
-## Distance from the gun's pivot to the muzzle along the aim (tracers start here).
-@export var muzzle_distance: float = 180.0
 ## Shifts the sprite so it rotates from the stock/grip rather than the center
 @export var sprite_offset: Vector2 = Vector2.ZERO
 
@@ -63,6 +61,8 @@ enum Chamber { EMPTY, LIVE, SPENT }
 @export var reload_minigame_scene: PackedScene
 
 @export_category("HUD")
+## White side silhouette for the HUD's weapon list, tinted there. Unset = display_name as text.
+@export var hud_icon: Texture2D
 ## Shows this gun's rounds in the HUD: a scene whose root extends AmmoDisplay
 ## (see scenes/ui/ammo/). Unset = a line of text.
 @export var ammo_display_scene: PackedScene
@@ -175,6 +175,11 @@ func _show_view_frame(frame: int) -> void:
 	var empty := chambers.count(Chamber.EMPTY) == chambers.size()
 	sprite.texture = view_model.empty_sheet if empty and view_model.empty_sheet else view_model.sheet
 	sprite.frame_coords.x = frame
+
+## Where shots leave the barrel (tracers start here): the "Muzzle" marker in the gun's scene.
+func muzzle_position() -> Vector2:
+	var muzzle := get_node_or_null("Muzzle") as Node2D
+	return muzzle.global_position if muzzle else global_position
 
 ## The reload was left with the gun still open: snap it shut in the hands.
 func show_closing() -> void:

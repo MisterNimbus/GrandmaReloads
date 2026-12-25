@@ -1,8 +1,9 @@
 class_name CockingIndicator
 extends Sprite2D
 ## HUD picture of a hammer from behind: uncocked, cocking, cocked (amber light) and firing.
-## Display only: the gun's signals drive it (see RevolverAmmoDisplay). Art and frame timing are from
-## assets/sprites/Revolver/Ammo-Cocking-Animation/Revolver-Cocking-Godot-Handoff.md.
+## Display only: the gun's signals drive it (see RevolverAmmoDisplay). The node holds the sheet of 10
+## frames; its offset puts the middle of the drawn hammer on the node's position. Art and frame timing
+## are from assets/sprites/Revolver/Ammo-Cocking-Animation/Revolver-Cocking-Godot-Handoff.md.
 
 const UNCOCKED := 0
 const COCKED := 6 ## Amber light on: ready to fire
@@ -13,25 +14,8 @@ const DRY_FIRE_FRAMES: Array[int] = [7] ## Hammer falls without the flash (frame
 const DURATIONS: Array[float] = [0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.04, 0.06, 0.08]
 ## Seconds from the start of the cocking animation until frame COCKED shows, at the file's timing.
 const COCK_LIT_TIME := 0.6
-## Centre of the drawn art inside a 64x64 frame (it fills x 16-47, y 1-50).
-const ART_CENTER := Vector2(32, 26)
-
-const DEFAULT_SHEET := "res://assets/sprites/Revolver/Ammo-Cocking-Animation/cocking_indicator.png"
-
-## 640x64 sheet, 10 frames side by side. Empty = DEFAULT_SHEET.
-@export var sheet: Texture2D
 
 var _tween: Tween
-
-func _init() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	centered = false
-	offset = -ART_CENTER # The node's position is the middle of the drawn hammer
-
-func _ready() -> void:
-	texture = sheet if sheet else load(DEFAULT_SHEET)
-	hframes = DURATIONS.size()
-	frame = UNCOCKED
 
 ## Plays the cocking animation so the amber light comes on after `seconds` (the gun's cocking time).
 func cock(seconds: float) -> void:

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/weapon_row.gd" id="1_row"]
+[ext_resource type="Texture2D" path="res://assets/sprites/Silhouettes/Muzzleloader-Menu.png" id="2_icon"]
+
+[node name="WeaponRow" type="HBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("1_row")
+
+[node name="Key" type="Label" parent="."]
+custom_minimum_size = Vector2(14, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "1"
+
+[node name="Icon" type="TextureRect" parent="."]
+texture_filter = 1
+custom_minimum_size = Vector2(192, 96)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="."]
+visible = false
+layout_mode = 2
+text = "Weapon"

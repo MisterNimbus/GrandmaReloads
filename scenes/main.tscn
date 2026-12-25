@@ -29,8 +29,10 @@ ambience_volume_db = -11.76
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 2048.0
-offset_bottom = 1152.0
+offset_left = -64.0
+offset_top = -36.0
+offset_right = 1984.0
+offset_bottom = 1116.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -57,6 +59,7 @@ one_shot = true
 [node name="Hud" parent="." unique_id=2042507122 instance=ExtResource("30_hud")]
 
 [node name="PauseMenu" parent="." unique_id=72854826 instance=ExtResource("31_pause")]
+visible = false
 
 [node name="ScreenShake" type="Node" parent="." unique_id=689339542]
 script = ExtResource("33_shake")

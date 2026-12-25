@@ -13,7 +13,6 @@
 
 [node name="Tutorial" type="Node2D"]
 script = ExtResource("1_tutorial")
-target_scene = ExtResource("2_target")
 ambience = ExtResource("34_ambience")
 ambience_volume_db = -11.76
 
@@ -34,21 +33,22 @@ stretch_mode = 3
 
 [node name="TargetManager" parent="." instance=ExtResource("2_a8y0u")]
 
-[node name="TargetSpots" type="Node2D" parent="."]
+[node name="Targets" type="Node2D" parent="."]
+editor_description = "The targets of the range. Each one comes back where it stands here."
 
-[node name="Spot1" type="Marker2D" parent="TargetSpots"]
+[node name="Bottle1" parent="Targets" instance=ExtResource("2_target")]
 position = Vector2(330, 400)
 
-[node name="Spot2" type="Marker2D" parent="TargetSpots"]
+[node name="Bottle2" parent="Targets" instance=ExtResource("2_target")]
 position = Vector2(700, 300)
 
-[node name="Spot3" type="Marker2D" parent="TargetSpots"]
+[node name="Bottle3" parent="Targets" instance=ExtResource("2_target")]
 position = Vector2(960, 420)
 
-[node name="Spot4" type="Marker2D" parent="TargetSpots"]
+[node name="Bottle4" parent="Targets" instance=ExtResource("2_target")]
 position = Vector2(1050, 420)
 
-[node name="Spot5" type="Marker2D" parent="TargetSpots"]
+[node name="Bottle5" parent="Targets" instance=ExtResource("2_target")]
 position = Vector2(1330, 300)
 
 [node name="ShotFeedback" type="Node2D" parent="."]
@@ -68,6 +68,7 @@ offset_right = 1560.0
 offset_bottom = 184.0
 mouse_filter = 2
 theme_override_constants/outline_size = 10
+text = "What to do in this step."
 horizontal_alignment = 1
 autowrap_mode = 3
 
@@ -82,6 +83,7 @@ text = "Esc: menu"
 horizontal_alignment = 2
 
 [node name="PauseMenu" parent="." instance=ExtResource("31_pause")]
+visible = false
 
 [node name="ScreenShake" type="Node" parent="."]
 script = ExtResource("33_shake")

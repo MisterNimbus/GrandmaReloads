@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/level_row.gd" id="1_row"]
+
+[node name="LevelRow" type="VBoxContainer"]
+script = ExtResource("1_row")
+
+[node name="Button" type="Button" parent="."]
+layout_mode = 2
+text = "Level 1  -  0 / 3 stars  -  Best: 0 points"
+
+[node name="Badges" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Accuracy" type="Label" parent="Badges"]
+layout_mode = 2
+text = "Accuracy"
+
+[node name="Reload" type="Label" parent="Badges"]
+layout_mode = 2
+text = "Reload speed"
+
+[node name="Tempo" type="Label" parent="Badges"]
+layout_mode = 2
+text = "Shots per minute"

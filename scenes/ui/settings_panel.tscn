@@ -1,0 +1,95 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/settings_panel.gd" id="1_panel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/volume_row.tscn" id="2_row"]
+
+[node name="SettingsPanel" type="PanelContainer"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -300.0
+offset_right = 450.0
+offset_bottom = 300.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_panel")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Header" type="Label" parent="Margin/VBox"]
+layout_mode = 2
+text = "Settings"
+horizontal_alignment = 1
+
+[node name="Volumes" type="VBoxContainer" parent="Margin/VBox"]
+layout_mode = 2
+
+[node name="Master" parent="Margin/VBox/Volumes" instance=ExtResource("2_row")]
+layout_mode = 2
+
+[node name="Effects" parent="Margin/VBox/Volumes" instance=ExtResource("2_row")]
+layout_mode = 2
+bus = &"Effects"
+
+[node name="Name" parent="Margin/VBox/Volumes/Effects" index="0"]
+text = "Sound effects"
+
+[node name="Ambience" parent="Margin/VBox/Volumes" instance=ExtResource("2_row")]
+layout_mode = 2
+bus = &"Ambience"
+click_on_change = false
+
+[node name="Name" parent="Margin/VBox/Volumes/Ambience" index="0"]
+text = "Ambience"
+
+[node name="Countdown" type="CheckButton" parent="Margin/VBox"]
+layout_mode = 2
+button_pressed = true
+text = "3-2-1 countdown before a level"
+
+[node name="ResetButton" type="Button" parent="Margin/VBox"]
+layout_mode = 2
+text = "Reset Progress"
+
+[node name="ResetConfirm" type="VBoxContainer" parent="Margin/VBox"]
+visible = false
+layout_mode = 2
+
+[node name="Question" type="Label" parent="Margin/VBox/ResetConfirm"]
+layout_mode = 2
+text = "Erase all stars, scores and unlocked levels?
+This can't be undone."
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/VBox/ResetConfirm"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="EraseButton" type="Button" parent="Margin/VBox/ResetConfirm/Buttons"]
+layout_mode = 2
+text = "Erase"
+
+[node name="CancelButton" type="Button" parent="Margin/VBox/ResetConfirm/Buttons"]
+layout_mode = 2
+text = "Cancel"
+
+[node name="BackButton" type="Button" parent="Margin/VBox"]
+layout_mode = 2
+text = "Back"
+
+[editable path="Margin/VBox/Volumes/Effects"]
+[editable path="Margin/VBox/Volumes/Ambience"]

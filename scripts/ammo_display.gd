@@ -8,12 +8,9 @@ extends Control
 ## - calls show_reload() every frame while the gun's reload minigame is open, so loading shows live.
 ## Most displays only override show_states(); the defaults feed it the gun's chambers, or the
 ## minigame's chambers while reloading (ReloadMinigame.result_chambers()).
-## Draw the art under a child Node2D (make_art_root()); custom_minimum_size reserves the space.
+## Place the art in the scene, under an "Art" Node2D that scales it; the root's custom_minimum_size
+## reserves the space. All of them are 176 px high, so the HUD panel keeps its height between guns.
 
-## Scale of the art (it is drawn at its source pixel size times this).
-@export var display_scale: float = 1.0
-## Smooth (linear) filtering. Off = crisp pixels, but turned or scaled pixel art looks jagged.
-@export var smooth: bool = true
 ## Brightness of fired rounds once greyed out (1 = only drained of colour).
 @export_range(0.0, 1.0) var spent_brightness: float = 0.6
 
@@ -72,11 +69,3 @@ func set_spent(item: CanvasItem, spent: bool) -> void:
 		_spent_material.shader = shader
 		_spent_material.set_shader_parameter("brightness", spent_brightness)
 	item.material = _spent_material if spent else null
-
-## A Node2D child holding the art, scaled and filtered as set above.
-func make_art_root() -> Node2D:
-	var art := Node2D.new()
-	art.scale = Vector2.ONE * display_scale
-	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if smooth else CanvasItem.TEXTURE_FILTER_NEAREST
-	add_child(art)
-	return art

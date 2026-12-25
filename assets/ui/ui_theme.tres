@@ -1,4 +1,19 @@
 [gd_resource type="Theme" format=3 uid="uid://bg7o2t4rjai73"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hud"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.2, 0.2, 0.2, 0.45)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [resource]
 default_font_size = 32
+HudLabel/base_type = &"Label"
+HudLabel/styles/normal = SubResource("StyleBoxFlat_hud")
+HudPanel/base_type = &"PanelContainer"
+HudPanel/styles/panel = SubResource("StyleBoxFlat_hud")

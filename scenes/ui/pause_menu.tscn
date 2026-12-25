@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dayx24ltikgh7"]
 
 [ext_resource type="Script" uid="uid://4komb7nfvd62" path="res://scripts/pause_menu.gd" id="1_pause"]
+[ext_resource type="PackedScene" path="res://scenes/ui/settings_panel.tscn" id="2_settings"]
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=1098138195]
 layer = 10
@@ -30,6 +31,14 @@ text = "Resume"
 layout_mode = 2
 text = "Restart"
 
+[node name="SettingsButton" type="Button" parent="Center/VBox"]
+layout_mode = 2
+text = "Settings"
+
 [node name="MenuButton" type="Button" parent="Center/VBox" unique_id=1978687737]
 layout_mode = 2
 text = "Main Menu"
+
+[node name="SettingsPanel" parent="." instance=ExtResource("2_settings")]
+visible = false
+can_reset_progress = false
