@@ -12,8 +12,11 @@ extends Resource
 @export var property_overrides: Dictionary = {}
 
 @export_group("Group")
-## How many come together in one spawn: x = min, y = max. They fly side by side (Target.follow).
+## How many come in one spawn: x = min, y = max.
 @export var group_size: Vector2i = Vector2i(1, 1)
-## Pixels between neighbours in a group. For one shotgun blast to catch them all, stay below its
-## spread_radius.
+## 0 = all at once, flying side by side (Target.follow). More = a series: one after another from the
+## same spot, this many seconds apart, each on its own path. interval counts from the first one.
+@export var group_delay: float = 0.0
+## Pixels between neighbours that come at once (not for a series). For one shotgun blast to catch
+## them all, stay below its spread_radius.
 @export var group_spacing: float = 70.0

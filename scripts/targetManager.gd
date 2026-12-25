@@ -21,6 +21,8 @@ const POINT_HIT_RADIUS := 4.0
 var _spawn_markers: Array[Marker2D] = []
 ## Timer -> TargetSpawn
 var _timers: Dictionary = {}
+## Series still being thrown (TargetSpawn.group_delay).
+var _series: Array[Tween] = []
 var _resolving_shot: bool = false
 var _shot_kills: Array[Vector2] = []
 
@@ -55,6 +57,9 @@ func start() -> void:
 func stop() -> void:
 	for timer: Timer in _timers:
 		timer.stop()
+	for series in _series:
+		series.kill()
+	_series.clear()
 
 func spawn(entry: TargetSpawn) -> void:
 	if _spawn_markers.is_empty():
@@ -64,21 +69,42 @@ func spawn(entry: TargetSpawn) -> void:
 	var center := spawn_point.global_position + Vector2(
 		randf_range(-spawn_jitter.x, spawn_jitter.x), randf_range(-spawn_jitter.y, spawn_jitter.y))
 	var toward_center := 1.0 if center.x < Main.PLAYFIELD.get_center().x else -1.0
+	var count := randi_range(maxi(entry.group_size.x, 1), maxi(entry.group_size.x, entry.group_size.y))
+	if entry.group_delay > 0.0:
+		_launch(entry, center, toward_center)
+		if count > 1:
+			_start_series(entry, center, toward_center, count - 1)
+		return
 	var group: Array[Target] = []
-	for place in _group_places(entry, toward_center):
-		var target := _make_target(entry)
+	for place in _group_places(count, entry.group_spacing, toward_center):
+		var target := _launch(entry, center + place, toward_center)
 		if target == null:
 			return
-		add_child(target)
-		target.global_position = center + place
-		target.destroyed.connect(_on_target_destroyed)
-		target.launch(target.global_position, toward_center)
 		if not group.is_empty():
 			target.follow(group[0])
 		for other in group: # Targets bounce off each other, which would scatter the group
 			target.add_collision_exception_with(other)
 		group.append(target)
-		target.play_launch_sound()
+
+## Launches `count` more targets from the same spot, group_delay apart. stop() ends it early.
+func _start_series(entry: TargetSpawn, at: Vector2, toward_center: float, count: int) -> void:
+	_series = _series.filter(func(tween: Tween) -> bool: return tween.is_valid()) # Drop finished ones
+	var series := create_tween()
+	for i in count:
+		series.tween_callback(_launch.bind(entry, at, toward_center)).set_delay(entry.group_delay)
+	_series.append(series)
+
+## Puts one new target of the entry's kind at `at` and sends it off. Null if its scene isn't a Target.
+func _launch(entry: TargetSpawn, at: Vector2, toward_center: float) -> Target:
+	var target := _make_target(entry)
+	if target == null:
+		return null
+	add_child(target)
+	target.global_position = at
+	target.destroyed.connect(_on_target_destroyed)
+	target.launch(at, toward_center)
+	target.play_launch_sound()
+	return target
 
 ## A target of the entry's kind with its overrides set, or null if its scene isn't a Target.
 func _make_target(entry: TargetSpawn) -> Target:
@@ -92,13 +118,12 @@ func _make_target(entry: TargetSpawn) -> Target:
 		target.set(key, entry.property_overrides[key])
 	return target
 
-## Where each target of one spawn starts, relative to the spawn point: on a circle with neighbours
-## group_spacing apart, turned at random and kept off the screen. A single target is on the point.
-func _group_places(entry: TargetSpawn, toward_center: float) -> Array[Vector2]:
-	var count := randi_range(maxi(entry.group_size.x, 1), maxi(entry.group_size.x, entry.group_size.y))
+## Where each of `count` targets that come at once starts, relative to the spawn point: on a circle with
+## neighbours `spacing` apart, turned at random and kept off the screen. A single one is on the point.
+func _group_places(count: int, spacing: float, toward_center: float) -> Array[Vector2]:
 	if count <= 1:
 		return [Vector2.ZERO]
-	var radius := entry.group_spacing / (2.0 * sin(PI / count))
+	var radius := spacing / (2.0 * sin(PI / count))
 	var turn := randf() * TAU
 	var places: Array[Vector2] = []
 	for i in count:
