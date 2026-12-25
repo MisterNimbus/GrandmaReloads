@@ -4,28 +4,23 @@
 [ext_resource type="Script" uid="uid://0i5lk580vmxo" path="res://scripts/target_spawn.gd" id="2_spawn"]
 [ext_resource type="PackedScene" uid="uid://e3itc5mgm56t" path="res://scenes/bottle.tscn" id="3_bottle"]
 
-[sub_resource type="Resource" id="Resource_bottle"]
-script = ExtResource("2_spawn")
-scene = ExtResource("3_bottle")
-interval = Vector2(1.2, 2.5)
-
 [sub_resource type="Resource" id="Resource_bottle_series"]
 script = ExtResource("2_spawn")
 scene = ExtResource("3_bottle")
-interval = Vector2(7, 10)
-first_delay = 3.0
+interval = Vector2(12.5, 13)
+first_delay = 1.5
 property_overrides = {
-"throw_speed_x": Vector2(550, 800),
-"throw_speed_y": Vector2(800, 1050)
+"throw_speed_x": Vector2(550, 750),
+"throw_speed_y": Vector2(700, 900)
 }
 group_size = Vector2i(3, 5)
-group_delay = 0.6
+group_delay = 0.8
 
 [resource]
 script = ExtResource("1_level")
 level_name = "Level 2"
 hits_for_stars = Vector3i(20, 35, 50)
-target_shots_per_minute = 18.0
+target_shots_per_minute = 15.0
 weapon_ids = Array[String](["revolver"])
 new_weapon_note = "New: Revolver"
-target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle"), SubResource("Resource_bottle_series")])
+target_spawns = Array[ExtResource("2_spawn")]([SubResource("Resource_bottle_series")])
