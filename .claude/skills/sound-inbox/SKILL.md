@@ -13,8 +13,9 @@ Claude owns everything after the file lands in `sound_inbox/`.
 - Tool: `tools/audio/sound_tool.py`, run with `tools/audio/.venv/Scripts/python`.
   If the venv is missing: `python -m venv tools/audio/.venv` then
   `tools/audio/.venv/Scripts/python -m pip install -r tools/audio/requirements.txt`.
-- Godot binary on this machine is older than the project (4.8): never run it on the project.
-  The user verifies by play-testing.
+- Godot: the Steam copy, 4.8 like the project:
+  `D:\SteamLibrary\steamapps\common\Godot Engine\godot.windows.opt.tools.64.exe`. Use it to import the
+  new sounds and check the wiring (end of step 5). How they sound in play is still the user's to judge.
 
 ## Asking for a sound
 
@@ -79,6 +80,12 @@ For each audio file in `sound_inbox/` (skip README.txt, .gdignore):
    - Target sounds (`scripts/target.gd`): `launch_sound` (positional, at spawn), `break_sound`
      (pitched up by combo), and Drone `hum_sound` (positional loop, pitch follows acceleration).
      Sounds on a node that can be freed must fade out first (see `Target._remove`).
+   - **Check it in Godot**, from the project folder (`<godot>` = the path above, quoted):
+     `<godot> --headless --path . --import` imports the new sounds and writes their `.import` files, then
+     `<godot> --headless --path . --audio-driver Dummy --quit-after 60 res://scenes/<scene>.tscn` for
+     each scene you edited. Godot exits 0 even when something is wrong, so read the output: any
+     `ERROR` or `WARNING` line is a problem (bad file, wrong path), except the ones about things
+     leaked or still in use "at exit".
 6. **Credit**: append a line to `assets/sounds/Credits.txt` from the note's `credit:` (or the
    freesound ID in the file name), plus which game files were cut from it. If the license is
    unknown, say so to the user rather than guessing.
@@ -86,6 +93,6 @@ For each audio file in `sound_inbox/` (skip README.txt, .gdignore):
    its note once everything it asked for is done. Leave a file whose note asks for something you
    couldn't do, and tell the user why.
 8. **Mark DONE** in `docs/SOUNDS_NEEDED.md` with the output path(s); remove "(placeholder: ...)".
-9. **Commit** on branch `anil-claude` only the files this run touched.
+9. **Commit** on branch `anil-claude` only the files this run touched, with the `.import` files.
 10. **Report** to the user: what each sound became (count, lengths), where it plays, anything in the
     note you couldn't match, and what to listen for in the play-test.
